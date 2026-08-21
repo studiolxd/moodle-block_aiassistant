@@ -212,6 +212,26 @@ final class run_repository {
                     $this->save_usage($run, $event->payload, $now);
                     break;
 
+                case 'tool_call.requested':
+                    if (!in_array($run->status, ['queued', 'running'], true)) {
+                        throw new moodle_exception('error:invalidruntransition', 'block_aiassistant');
+                    }
+                    $this->record_tool_calls($run, $event->payload['toolcalls'] ?? [], $now);
+                    $run->status = 'waiting_tool';
+                    $DB->update_record('block_aiassistant_run', $run);
+                    break;
+
+                case 'tool_result.received':
+                    if ($run->status !== 'waiting_tool') {
+                        throw new moodle_exception('error:invalidruntransition', 'block_aiassistant');
+                    }
+                    $stillpending = $this->record_tool_result($run, $event->payload, $now);
+                    if (!$stillpending) {
+                        $run->status = 'running';
+                        $DB->update_record('block_aiassistant_run', $run);
+                    }
+                    break;
+
                 case 'response.completed':
                     $this->finish($run, 'completed', 'complete', $event->payload, $now);
                     break;
@@ -387,6 +407,28 @@ final class run_repository {
         ?int $parentmessageid,
         int $now
     ): int {
+        return $this->insert_message_content(
+            $conversationid,
+            $sequence,
+            $role,
+            $status,
+            message_content::encode_text($text),
+            $createdby,
+            $parentmessageid,
+            $now
+        );
+    }
+
+    private function insert_message_content(
+        int $conversationid,
+        int $sequence,
+        string $role,
+        string $status,
+        string $contentjson,
+        ?int $createdby,
+        ?int $parentmessageid,
+        int $now
+    ): int {
         global $DB;
 
         return (int) $DB->insert_record('block_aiassistant_msg', (object) [
@@ -395,10 +437,125 @@ final class run_repository {
             'sequence' => $sequence,
             'role' => $role,
             'status' => $status,
-            'contentjson' => message_content::encode_text($text),
+            'contentjson' => $contentjson,
             'createdby' => $createdby,
             'parentmessageid' => $parentmessageid,
             'timecreated' => $now,
+            'timemodified' => $now,
+        ]);
+    }
+
+    /**
+     * Persist an assistant tool-request turn as its own message and open toolcall rows.
+     *
+     * @param array<int, array{id: string, name: string, arguments: array<string, mixed>}> $toolcalls
+     */
+    private function record_tool_calls(stdClass $run, array $toolcalls, int $now): void {
+        global $DB;
+
+        if (!$toolcalls) {
+            return;
+        }
+        $conversation = $DB->get_record('block_aiassistant_conv', [
+            'id' => $run->conversationid,
+        ], '*', MUST_EXIST);
+        $sequence = (int) $conversation->nextsequence;
+        $this->insert_message_content(
+            (int) $run->conversationid,
+            $sequence,
+            'assistant',
+            'complete',
+            message_content::encode_tool_calls($toolcalls),
+            null,
+            (int) $run->requestmessageid,
+            $now
+        );
+        // Keep the run's final-answer draft message ordered after this tool round: it is
+        // reassigned to always be the highest sequence, since its real content is not
+        // known to be complete until every tool round has finished.
+        $this->push_response_message_to_end($run, $sequence + 1, $now);
+        foreach ($toolcalls as $toolcall) {
+            $DB->insert_record('block_aiassistant_toolcall', (object) [
+                'runid' => $run->id,
+                'providercallid' => (string) $toolcall['id'],
+                'toolname' => (string) $toolcall['name'],
+                'status' => 'proposed',
+                'argumentsjson' => json_encode($toolcall['arguments'] ?? [], JSON_THROW_ON_ERROR),
+                'resultjson' => null,
+                'authorisedby' => null,
+                'errorcode' => null,
+                'startedat' => $now,
+                'completedat' => null,
+            ]);
+        }
+        $DB->update_record('block_aiassistant_conv', (object) [
+            'id' => $run->conversationid,
+            'nextsequence' => $sequence + 2,
+            'timemodified' => $now,
+        ]);
+    }
+
+    /**
+     * Persist one tool's result as a 'tool' role message and close its toolcall row.
+     *
+     * @param array<string, mixed> $payload
+     * @return bool Whether toolcall rows for this run are still awaiting a result.
+     */
+    private function record_tool_result(stdClass $run, array $payload, int $now): bool {
+        global $DB;
+
+        $toolcallid = (string) ($payload['toolcallid'] ?? '');
+        $toolcall = $DB->get_record('block_aiassistant_toolcall', [
+            'runid' => $run->id,
+            'providercallid' => $toolcallid,
+        ], '*', MUST_EXIST);
+        $errorcode = $payload['errorcode'] ?? null;
+        $result = is_array($payload['result'] ?? null) ? $payload['result'] : [];
+        $DB->update_record('block_aiassistant_toolcall', (object) [
+            'id' => $toolcall->id,
+            'status' => $errorcode ? 'failed' : 'succeeded',
+            'resultjson' => json_encode($result, JSON_THROW_ON_ERROR),
+            'errorcode' => $errorcode !== null ? (string) $errorcode : null,
+            'completedat' => $now,
+        ]);
+
+        $conversation = $DB->get_record('block_aiassistant_conv', [
+            'id' => $run->conversationid,
+        ], '*', MUST_EXIST);
+        $sequence = (int) $conversation->nextsequence;
+        $this->insert_message_content(
+            (int) $run->conversationid,
+            $sequence,
+            'tool',
+            'complete',
+            message_content::encode_tool_result($toolcallid, (string) $toolcall->toolname, $result),
+            null,
+            null,
+            $now
+        );
+        $this->push_response_message_to_end($run, $sequence + 1, $now);
+        $DB->update_record('block_aiassistant_conv', (object) [
+            'id' => $run->conversationid,
+            'nextsequence' => $sequence + 2,
+            'timemodified' => $now,
+        ]);
+
+        return $DB->record_exists('block_aiassistant_toolcall', [
+            'runid' => $run->id,
+            'status' => 'proposed',
+        ]);
+    }
+
+    /**
+     * Reassign the run's final-answer draft message to a later sequence so it always
+     * sorts after the tool round messages that preceded it.
+     */
+    private function push_response_message_to_end(stdClass $run, int $sequence, int $now): void {
+        global $DB;
+
+        $DB->update_record('block_aiassistant_msg', (object) [
+            'id' => $run->responsemessageid,
+            'sequence' => $sequence,
             'timemodified' => $now,
         ]);
     }

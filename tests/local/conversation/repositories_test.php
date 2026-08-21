@@ -152,6 +152,60 @@ final class repositories_test extends advanced_testcase {
         $repository->apply_event((int) $run->id, new response_event('text.delta', 6, ['text' => '!']));
     }
 
+    /** A tool round persists its own messages and toolcall rows, then resumes the run. */
+    public function test_tool_call_round_trip_persists_messages_and_resumes(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        [$placementid, $connectionid] = $this->create_placement_and_connection();
+        $conversation = (new repository())->create($placementid);
+        $repository = new run_repository();
+        $run = $repository->start(
+            (int) $conversation->id,
+            'tool-round-1',
+            'What is my progress?',
+            $connectionid,
+            'test-chat-model'
+        );
+
+        $repository->apply_event((int) $run->id, new response_event('response.started', 0));
+        $waiting = $repository->apply_event((int) $run->id, new response_event('tool_call.requested', 1, [
+            'toolcalls' => [
+                ['id' => 'call_1', 'name' => 'course_progress', 'arguments' => []],
+            ],
+        ]));
+        $this->assertSame('waiting_tool', $waiting->status);
+
+        $resumed = $repository->apply_event((int) $run->id, new response_event('tool_result.received', 2, [
+            'toolcallid' => 'call_1',
+            'result' => ['available' => true, 'progresspercent' => 42.0],
+        ]));
+        $this->assertSame('running', $resumed->status);
+
+        $completed = $repository->apply_event((int) $run->id, new response_event('text.delta', 3, ['text' => 'You are 42% done.']));
+        $completed = $repository->apply_event((int) $run->id, new response_event('response.completed', 4, ['finishreason' => 'stop']));
+        $this->assertSame('completed', $completed->status);
+
+        $messages = array_values($DB->get_records(
+            'block_aiassistant_msg',
+            ['conversationid' => $conversation->id],
+            'sequence ASC'
+        ));
+        $this->assertSame(['user', 'assistant', 'tool', 'assistant'], array_column($messages, 'role'));
+        $this->assertSame('tool_calls', message_content::block_type($messages[1]->contentjson));
+        $this->assertSame('tool_result', message_content::block_type($messages[2]->contentjson));
+        $toolresult = message_content::get_tool_result($messages[2]->contentjson);
+        $this->assertSame('call_1', $toolresult['toolcallid']);
+        $this->assertEqualsWithDelta(42.0, $toolresult['result']['progresspercent'], 0.001);
+        $this->assertSame((int) $run->responsemessageid, (int) $messages[3]->id);
+        $this->assertSame('You are 42% done.', message_content::get_text($messages[3]->contentjson));
+
+        $toolcall = $DB->get_record('block_aiassistant_toolcall', ['runid' => $run->id], '*', MUST_EXIST);
+        $this->assertSame('succeeded', $toolcall->status);
+        $this->assertSame('course_progress', $toolcall->toolname);
+    }
+
     /** Users cannot read or write another user's placement conversation. */
     public function test_conversations_are_isolated_by_owner(): void {
         $this->resetAfterTest();

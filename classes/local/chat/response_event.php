@@ -16,7 +16,7 @@ defined('MOODLE_INTERNAL') || die();
 final class response_event {
     public const TYPES = [
         'response.started', 'text.delta', 'usage.updated', 'response.completed',
-        'response.cancelled', 'response.failed',
+        'response.cancelled', 'response.failed', 'tool_call.requested', 'tool_result.received',
     ];
 
     /** @param array<string, mixed> $payload */
