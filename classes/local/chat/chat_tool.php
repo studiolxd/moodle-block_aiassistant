@@ -1,0 +1,27 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+declare(strict_types=1);
+
+namespace block_aiassistant\local\chat;
+
+defined('MOODLE_INTERNAL') || die();
+
+/** A tool definition offered to the provider for one request. */
+final class chat_tool {
+    /** @param array<string, mixed> $parameters JSON schema object describing accepted arguments. */
+    public function __construct(
+        public string $name,
+        public string $description,
+        public array $parameters
+    ) {
+        if (trim($name) === '' || trim($description) === '') {
+            throw new \InvalidArgumentException('invalid_chat_tool');
+        }
+    }
+}

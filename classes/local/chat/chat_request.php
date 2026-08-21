@@ -17,13 +17,15 @@ final class chat_request {
     /**
      * @param chat_message[] $messages
      * @param array<string, string|int|float|bool> $metadata
+     * @param chat_tool[] $tools Tools the provider may call in its response.
      */
     public function __construct(
         public string $model,
         public array $messages,
         public string $instructions = '',
         public ?int $maxoutputtokens = null,
-        public array $metadata = []
+        public array $metadata = [],
+        public array $tools = []
     ) {
         if (trim($model) === '' || !$messages) {
             throw new \InvalidArgumentException('invalid_chat_request');
@@ -31,6 +33,11 @@ final class chat_request {
         foreach ($messages as $message) {
             if (!$message instanceof chat_message) {
                 throw new \InvalidArgumentException('invalid_chat_message');
+            }
+        }
+        foreach ($tools as $tool) {
+            if (!$tool instanceof chat_tool) {
+                throw new \InvalidArgumentException('invalid_chat_tool');
             }
         }
         if ($maxoutputtokens !== null && $maxoutputtokens < 1) {

@@ -12,10 +12,37 @@ namespace block_aiassistant\local\chat;
 
 defined('MOODLE_INTERNAL') || die();
 
-/** Normalised text message used at the provider boundary. */
+/** Normalised message used at the provider boundary, including tool rounds. */
 final class chat_message {
-    public function __construct(public string $role, public string $text) {
-        if (!in_array($role, ['user', 'assistant'], true) || trim($text) === '') {
+    /**
+     * @param string $role 'user' | 'assistant' | 'tool'.
+     * @param string $text Visible text. Empty for an assistant turn that only requests tools.
+     * @param chat_tool_call[] $toolcalls Tool calls requested by an assistant turn.
+     * @param string|null $toolcallid The call this tool-role message answers.
+     */
+    public function __construct(
+        public string $role,
+        public string $text = '',
+        public array $toolcalls = [],
+        public ?string $toolcallid = null
+    ) {
+        if (!in_array($role, ['user', 'assistant', 'tool'], true)) {
+            throw new \InvalidArgumentException('invalid_chat_message');
+        }
+        foreach ($toolcalls as $toolcall) {
+            if (!$toolcall instanceof chat_tool_call) {
+                throw new \InvalidArgumentException('invalid_chat_message');
+            }
+        }
+        if ($role === 'tool') {
+            if ($this->toolcallid === null || trim($text) === '') {
+                throw new \InvalidArgumentException('invalid_chat_message');
+            }
+        } else if ($role === 'assistant') {
+            if (trim($text) === '' && !$toolcalls) {
+                throw new \InvalidArgumentException('invalid_chat_message');
+            }
+        } else if (trim($text) === '') {
             throw new \InvalidArgumentException('invalid_chat_message');
         }
     }

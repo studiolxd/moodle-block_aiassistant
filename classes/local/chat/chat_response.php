@@ -14,15 +14,22 @@ defined('MOODLE_INTERNAL') || die();
 
 /** Completed normalised response. */
 final class chat_response {
+    /** @param chat_tool_call[] $toolcalls Present when the provider wants to call tools. */
     public function __construct(
         public string $providerrequestid,
         public string $model,
         public string $text,
         public string $finishreason,
-        public chat_usage $usage
+        public chat_usage $usage,
+        public array $toolcalls = []
     ) {
-        if ($text === '') {
+        if ($text === '' && !$toolcalls) {
             throw new \InvalidArgumentException('empty_chat_response');
+        }
+        foreach ($toolcalls as $toolcall) {
+            if (!$toolcall instanceof chat_tool_call) {
+                throw new \InvalidArgumentException('invalid_chat_tool_call');
+            }
         }
     }
 }
