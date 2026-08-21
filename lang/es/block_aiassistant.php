@@ -123,6 +123,11 @@ $string['error:startersrequired'] = 'Introduce entre 1 y 20 inicios, uno por lí
 $string['error:toolsrequired'] = 'Selecciona al menos una herramienta, o elige heredar o desactivar.';
 $string['error:welcomemessagerequired'] = 'Introduce un mensaje de bienvenida, o elige heredar o desactivar.';
 $string['error:unsupporteddocumentformat'] = 'Este formato de documento ({$a}) todavía no está soportado.';
+$string['error:documentrequired'] = 'Elige un archivo para subir.';
+$string['error:documentextractedempty'] = 'No se pudo extraer texto de este documento.';
+$string['error:embeddingdimensionmismatch'] = 'El proveedor de embeddings devolvió vectores de un tamaño inesperado.';
+$string['error:noembeddingconnection'] = 'No hay ninguna conexión de OpenAI, Gemini o Voyage AI activada para generar embeddings.';
+$string['error:documentfilemissing'] = 'No se encontró el archivo subido para esta versión del documento.';
 $string['error:unknownsetting'] = 'El ajuste solicitado del asistente no está reconocido.';
 
 $string['provider:openai'] = 'OpenAI';

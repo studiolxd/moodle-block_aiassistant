@@ -123,6 +123,11 @@ $string['error:startersrequired'] = 'Enter between 1 and 20 conversation starter
 $string['error:toolsrequired'] = 'Select at least one tool, or choose inherit or disable.';
 $string['error:welcomemessagerequired'] = 'Enter a welcome message, or choose inherit or disable.';
 $string['error:unsupporteddocumentformat'] = 'This document format ({$a}) is not supported yet.';
+$string['error:documentrequired'] = 'Choose a file to upload.';
+$string['error:documentextractedempty'] = 'No text could be extracted from this document.';
+$string['error:embeddingdimensionmismatch'] = 'The embedding provider returned vectors of an unexpected size.';
+$string['error:noembeddingconnection'] = 'No enabled OpenAI, Gemini, or Voyage AI connection is available to generate embeddings.';
+$string['error:documentfilemissing'] = 'The uploaded file for this document version could not be found.';
 $string['error:unknownsetting'] = 'The requested assistant setting is not recognised.';
 
 $string['provider:openai'] = 'OpenAI';
