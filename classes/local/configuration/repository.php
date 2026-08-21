@@ -168,6 +168,7 @@ final class repository {
             'conversationstarters' => 'conversationstartersmode',
             'tools' => 'toolsmode',
             'welcomemessage' => 'welcomemessagemode',
+            'websearch' => 'websearchmode',
         ];
         foreach ($settingschema as $settingkey => $modekey) {
             if (!array_key_exists($modekey, $data)) {
@@ -295,7 +296,7 @@ final class repository {
      * @param array<string, mixed> $data
      * @return string|float|int|string[]
      */
-    private function normalise_setting(string $settingkey, array $data): string|float|int|array {
+    private function normalise_setting(string $settingkey, array $data): string|float|int|bool|array {
         if ($settingkey === 'instructions') {
             $value = trim((string) ($data['instructions'] ?? ''));
             if ($value === '' || core_text::strlen($value) > 20000) {
@@ -327,6 +328,9 @@ final class repository {
             }
             return $lines;
         }
+        if ($settingkey === 'websearch') {
+            return true;
+        }
         if ($settingkey === 'welcomemessage') {
             $value = trim((string) ($data['welcomemessage'] ?? ''));
             if ($value === '' || core_text::strlen($value) > 2000) {
@@ -351,13 +355,13 @@ final class repository {
     /**
      * Insert or update one explicit setting row.
      *
-     * @param string|float|int|string[]|null $value
+     * @param string|float|int|bool|string[]|null $value
      */
     private function upsert_setting(
         int $scopeid,
         string $settingkey,
         string $mode,
-        string|float|int|array|null $value
+        string|float|int|bool|array|null $value
     ): void {
         global $DB;
 

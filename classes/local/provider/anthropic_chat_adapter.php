@@ -145,12 +145,16 @@ final class anthropic_chat_adapter extends base_chat_adapter {
         if ($request->instructions !== '') {
             $payload['system'] = $request->instructions;
         }
-        if ($request->tools) {
-            $payload['tools'] = array_map(static fn($tool): array => [
-                'name' => $tool->name,
-                'description' => $tool->description,
-                'input_schema' => $tool->parameters,
-            ], $request->tools);
+        $tools = array_map(static fn($tool): array => [
+            'name' => $tool->name,
+            'description' => $tool->description,
+            'input_schema' => $tool->parameters,
+        ], $request->tools);
+        if ($request->websearch) {
+            $tools[] = ['type' => 'web_search_20250305', 'name' => 'web_search'];
+        }
+        if ($tools) {
+            $payload['tools'] = $tools;
         }
         return $payload;
     }

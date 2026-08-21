@@ -128,13 +128,17 @@ final class openai_chat_adapter extends base_chat_adapter {
         if ($request->maxoutputtokens !== null) {
             $payload['max_output_tokens'] = $request->maxoutputtokens;
         }
-        if ($request->tools) {
-            $payload['tools'] = array_map(static fn($tool): array => [
-                'type' => 'function',
-                'name' => $tool->name,
-                'description' => $tool->description,
-                'parameters' => $tool->parameters,
-            ], $request->tools);
+        $tools = array_map(static fn($tool): array => [
+            'type' => 'function',
+            'name' => $tool->name,
+            'description' => $tool->description,
+            'parameters' => $tool->parameters,
+        ], $request->tools);
+        if ($request->websearch) {
+            $tools[] = ['type' => 'web_search'];
+        }
+        if ($tools) {
+            $payload['tools'] = $tools;
         }
         return $payload;
     }

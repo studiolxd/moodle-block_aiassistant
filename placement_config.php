@@ -118,6 +118,7 @@ $defaults = (object) [
     'conversationstartersmode' => 'inherit',
     'toolsmode' => 'inherit',
     'welcomemessagemode' => 'inherit',
+    'websearchmode' => 'inherit',
     'modelsource' => !empty($catalogues[(int) array_key_first($connections)]) ? 'catalogue' : 'manual',
 ];
 if ($currentbinding) {

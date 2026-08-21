@@ -118,14 +118,19 @@ final class gemini_chat_adapter extends base_chat_adapter {
         if ($request->maxoutputtokens !== null) {
             $payload['generationConfig'] = ['maxOutputTokens' => $request->maxoutputtokens];
         }
+        $tools = [];
         if ($request->tools) {
-            $payload['tools'] = [[
-                'functionDeclarations' => array_map(static fn($tool): array => [
-                    'name' => $tool->name,
-                    'description' => $tool->description,
-                    'parameters' => $tool->parameters,
-                ], $request->tools),
-            ]];
+            $tools[] = ['functionDeclarations' => array_map(static fn($tool): array => [
+                'name' => $tool->name,
+                'description' => $tool->description,
+                'parameters' => $tool->parameters,
+            ], $request->tools)];
+        }
+        if ($request->websearch) {
+            $tools[] = ['googleSearch' => new \stdClass()];
+        }
+        if ($tools) {
+            $payload['tools'] = $tools;
         }
         return $payload;
     }

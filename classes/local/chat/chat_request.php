@@ -18,6 +18,7 @@ final class chat_request {
      * @param chat_message[] $messages
      * @param array<string, string|int|float|bool> $metadata
      * @param chat_tool[] $tools Tools the provider may call in its response.
+     * @param bool $websearch Enable the provider's own native web search tool.
      */
     public function __construct(
         public string $model,
@@ -25,7 +26,8 @@ final class chat_request {
         public string $instructions = '',
         public ?int $maxoutputtokens = null,
         public array $metadata = [],
-        public array $tools = []
+        public array $tools = [],
+        public bool $websearch = false
     ) {
         if (trim($model) === '' || !$messages) {
             throw new \InvalidArgumentException('invalid_chat_request');

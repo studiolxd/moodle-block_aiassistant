@@ -75,8 +75,11 @@ documented in `planificacion-block-aiassistant-moodle.md`.
 - An optional assistant avatar image (Moodle file API upload, served through a
   dedicated pluginfile handler), shown next to the assistant's name in every
   presentation header and next to each of its chat message bubbles.
-- Remaining assistant settings (native provider web search, automatic Moodle
-  context) are not implemented yet.
+- An independently inheritable web search toggle that enables each chat provider's
+  own native web search tool (OpenAI `web_search`, Anthropic `web_search_20250305`,
+  Gemini `googleSearch` grounding), separate from and combinable with this plugin's
+  own Moodle tools, with a site-wide default admin setting.
+- Remaining assistant settings (automatic Moodle context) are not implemented yet.
 
 ## Requirements
 

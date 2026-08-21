@@ -136,6 +136,13 @@ final class chat_binding_form extends moodleform {
         $this->add_default_note('conversationstarters',
             $this->_customdata['defaultvalues']['conversationstarters'] ?? []);
 
+        $mform->addElement('header', 'websearchheader', get_string('configuration:websearch', 'block_aiassistant'));
+        $this->add_mode_select('websearchmode', get_string('configuration:websearch', 'block_aiassistant'));
+        $mform->addHelpButton('websearchmode', 'configuration:websearch', 'block_aiassistant');
+        $this->add_default_note('websearch', !empty($this->_customdata['defaultvalues']['websearch'])
+            ? get_string('configuration:mode:value', 'block_aiassistant')
+            : get_string('configuration:mode:disabled', 'block_aiassistant'));
+
         $mform->addElement('header', 'toolsheader', get_string('configuration:tools', 'block_aiassistant'));
         $this->add_mode_select('toolsmode');
         $toolchoices = [];

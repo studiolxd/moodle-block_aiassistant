@@ -522,6 +522,51 @@ final class chat_adapters_test extends advanced_testcase {
         $this->assertSame('course_progress', $events[1]->payload['toolcalls'][0]['name']);
     }
 
+    public function test_openai_websearch_flag_adds_the_native_tool(): void {
+        $mock = new MockHandler([new Response(200, [], json_encode([
+            'id' => 'resp_search', 'model' => 'gpt-test', 'status' => 'completed',
+            'output' => [['type' => 'message', 'content' => [['type' => 'output_text', 'text' => 'Answer']]]],
+            'usage' => ['input_tokens' => 1, 'output_tokens' => 1],
+        ], JSON_THROW_ON_ERROR))]);
+        $adapter = new openai_chat_adapter(new http_client(['mock' => $mock]));
+        $request = new chat_request('gpt-test', [new chat_message('user', 'Hi')], '', null, [], [], true);
+
+        $adapter->create_response((object) ['nonsecretjson' => '{}'], 'secret-test', $request);
+        $payload = json_decode((string) $mock->getLastRequest()->getBody(), true);
+
+        $this->assertSame([['type' => 'web_search']], $payload['tools']);
+    }
+
+    public function test_anthropic_websearch_flag_adds_the_native_tool(): void {
+        $mock = new MockHandler([new Response(200, [], json_encode([
+            'id' => 'msg_search', 'model' => 'claude-test',
+            'content' => [['type' => 'text', 'text' => 'Answer']],
+            'stop_reason' => 'end_turn', 'usage' => ['input_tokens' => 1, 'output_tokens' => 1],
+        ], JSON_THROW_ON_ERROR))]);
+        $adapter = new anthropic_chat_adapter(new http_client(['mock' => $mock]));
+        $request = new chat_request('claude-test', [new chat_message('user', 'Hi')], '', null, [], [], true);
+
+        $adapter->create_response((object) [], 'secret-test', $request);
+        $payload = json_decode((string) $mock->getLastRequest()->getBody(), true);
+
+        $this->assertSame('web_search', $payload['tools'][0]['name']);
+    }
+
+    public function test_gemini_websearch_flag_adds_the_native_tool(): void {
+        $mock = new MockHandler([new Response(200, [], json_encode([
+            'responseId' => 'resp_search', 'modelVersion' => 'gemini-test-001',
+            'candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => 'Answer']]]]],
+            'usageMetadata' => ['promptTokenCount' => 1, 'candidatesTokenCount' => 1],
+        ], JSON_THROW_ON_ERROR))]);
+        $adapter = new gemini_chat_adapter(new http_client(['mock' => $mock]));
+        $request = new chat_request('gemini-test', [new chat_message('user', 'Hi')], '', null, [], [], true);
+
+        $adapter->create_response((object) [], 'secret-test', $request);
+        $payload = json_decode((string) $mock->getLastRequest()->getBody(), true);
+
+        $this->assertArrayHasKey('googleSearch', $payload['tools'][0]);
+    }
+
     public function test_chat_manager_exposes_all_initial_providers(): void {
         $manager = new chat_provider_manager();
 

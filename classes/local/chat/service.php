@@ -222,7 +222,8 @@ final class service {
             (string) ($settings['instructions'] ?? ''),
             isset($settings['maxoutputtokens']) ? (int) $settings['maxoutputtokens'] : null,
             ['runid' => (string) $run->publicid],
-            $this->resolve_tools_for_run($run, $config)
+            $this->resolve_tools_for_run($run, $config),
+            (bool) ($settings['websearch'] ?? false)
         );
     }
 

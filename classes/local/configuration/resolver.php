@@ -124,9 +124,11 @@ final class resolver {
                     continue;
                 }
                 if ($setting->valuemode === 'disabled') {
-                    $settings[$setting->settingkey] = in_array($setting->settingkey, ['conversationstarters', 'tools'], true)
-                        ? []
-                        : null;
+                    $settings[$setting->settingkey] = match ($setting->settingkey) {
+                        'conversationstarters', 'tools' => [],
+                        'websearch' => false,
+                        default => null,
+                    };
                     continue;
                 }
                 $settings[$setting->settingkey] = json_decode(
@@ -164,7 +166,7 @@ final class resolver {
     /**
      * Return the functional defaults configured by the site administrator.
      *
-     * @return array{instructions: string, maxoutputtokens: int|null, conversationstarters: string[], tools: string[], welcomemessage: string}
+     * @return array{instructions: string, maxoutputtokens: int|null, conversationstarters: string[], tools: string[], welcomemessage: string, websearch: bool}
      */
     public static function global_defaults(): array {
         $starters = preg_split('/\R/u', (string) get_config(
@@ -190,6 +192,7 @@ final class resolver {
             'conversationstarters' => array_slice($starters, 0, 20),
             'tools' => array_values(array_intersect($tools, \block_aiassistant\local\tools\registry::names())),
             'welcomemessage' => (string) get_config('block_aiassistant', 'defaultwelcomemessage'),
+            'websearch' => (bool) get_config('block_aiassistant', 'defaultwebsearch'),
         ];
     }
 
