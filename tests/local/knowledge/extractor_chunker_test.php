@@ -18,24 +18,126 @@ defined('MOODLE_INTERNAL') || die();
 /** Text extraction and chunking tests. */
 final class extractor_chunker_test extends advanced_testcase {
     /** Plain text and HTML are extracted; unsupported formats are rejected. */
-    public function test_extractor_supports_the_conservative_v1_format_set(): void {
+    public function test_extractor_supports_the_v1_format_set(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
         $extractor = new extractor();
 
         $this->assertTrue($extractor->supports('text/plain'));
         $this->assertTrue($extractor->supports('text/html'));
-        $this->assertFalse($extractor->supports('application/pdf'));
+        $this->assertTrue($extractor->supports('application/pdf'));
+        $this->assertTrue($extractor->supports(
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        ));
+        // Legacy binary Word (.doc) remains out of scope.
+        $this->assertFalse($extractor->supports('application/msword'));
 
         $textfile = $this->create_file('note.txt', 'text/plain', 'Plain text content.');
         $this->assertSame('Plain text content.', $extractor->extract($textfile));
 
         $htmlfile = $this->create_file('note.html', 'text/html', '<p>Hello there</p>');
         $this->assertSame('Hello there', $extractor->extract($htmlfile));
+    }
 
-        $pdffile = $this->create_file('note.pdf', 'application/pdf', '%PDF-1.4 fake');
+    /** A malformed/corrupt PDF fails cleanly with a sanitised moodle_exception. */
+    public function test_corrupt_pdf_fails_cleanly(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $extractor = new extractor();
+
+        $pdffile = $this->create_file('note.pdf', 'application/pdf', '%PDF-1.4 not a real pdf');
         $this->expectException(\moodle_exception::class);
         $extractor->extract($pdffile);
+    }
+
+    /** A real PDF (generated with Moodle's bundled TCPDF) is parsed back to its text. */
+    public function test_pdf_text_is_extracted(): void {
+        global $CFG;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        require_once($CFG->libdir . '/pdflib.php');
+
+        $pdf = new \pdf();
+        $pdf->SetCreator('block_aiassistant tests');
+        $pdf->SetPrintHeader(false);
+        $pdf->SetPrintFooter(false);
+        $pdf->AddPage();
+        $pdf->SetFont('helvetica', '', 12);
+        $pdf->Write(0, 'Photosynthesis converts sunlight into chemical energy.');
+        $content = $pdf->Output('note.pdf', 'S');
+
+        $pdffile = $this->create_file('note.pdf', 'application/pdf', $content);
+        $extractor = new extractor();
+        $text = $extractor->extract($pdffile);
+
+        $this->assertStringContainsString('Photosynthesis converts sunlight', $text);
+    }
+
+    /** A .docx package is parsed back to its paragraph text. */
+    public function test_docx_text_is_extracted(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $docx = $this->build_docx(['First paragraph.', 'Second paragraph with more detail.']);
+        $docxfile = $this->create_file(
+            'note.docx',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            $docx
+        );
+        $extractor = new extractor();
+        $text = $extractor->extract($docxfile);
+
+        $this->assertStringContainsString('First paragraph.', $text);
+        $this->assertStringContainsString('Second paragraph with more detail.', $text);
+    }
+
+    /** A .docx package with no extractable text fails cleanly. */
+    public function test_empty_docx_fails_cleanly(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $docx = $this->build_docx([]);
+        $docxfile = $this->create_file(
+            'empty.docx',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            $docx
+        );
+        $extractor = new extractor();
+        $this->expectException(\moodle_exception::class);
+        $extractor->extract($docxfile);
+    }
+
+    /** Build a minimal valid .docx package containing the given paragraphs. */
+    private function build_docx(array $paragraphs): string {
+        $tmpfile = tempnam(sys_get_temp_dir(), 'aiassistant_docx');
+        $zip = new \ZipArchive();
+        $zip->open($tmpfile, \ZipArchive::OVERWRITE);
+        $zip->addFromString('[Content_Types].xml',
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            . '<Override PartName="/word/document.xml"'
+            . ' ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+            . '</Types>');
+        $zip->addFromString('_rels/.rels',
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            . '<Relationship Id="rId1"'
+            . ' Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument"'
+            . ' Target="word/document.xml"/></Relationships>');
+        $body = '';
+        foreach ($paragraphs as $paragraph) {
+            $body .= '<w:p><w:r><w:t>' . htmlspecialchars($paragraph, ENT_XML1) . '</w:t></w:r></w:p>';
+        }
+        $zip->addFromString('word/document.xml',
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+            . '<w:body>' . $body . '</w:body></w:document>');
+        $zip->close();
+        $content = file_get_contents($tmpfile);
+        unlink($tmpfile);
+        return $content;
     }
 
     /** Chunking respects the size limit, preserves order, and carries overlap context. */

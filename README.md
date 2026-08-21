@@ -93,13 +93,15 @@ documented in `planificacion-block-aiassistant-moodle.md`.
   limit, web search, automatic context). The same mechanism is intended to be
   reused for base + overlay knowledge bases once RAG is implemented.
 - A portable RAG pipeline: OpenAI, Gemini, and Voyage AI embedding provider
-  adapters; a conservative-v1 text extractor (plain text, Markdown, HTML, CSV —
-  PDF/Word are not supported yet, pending a text-extraction library); a
-  paragraph-aware overlapping chunker; a knowledge document repository with
-  SHA-256-based version deduplication; an ad-hoc task that extracts, chunks,
-  embeds, and indexes each document version into the Moodle-database-backed
-  vector store (external Qdrant storage is not wired yet); and an exact
-  cosine-similarity retriever. Automatically offered to the model as a
+  adapters; a text extractor covering plain text, Markdown, HTML, CSV, PDF
+  (via the vendored `smalot/pdfparser` library — pure PHP, no system binaries),
+  and modern Word `.docx` (parsed directly with `ZipArchive`/`DOMDocument`;
+  legacy binary `.doc` and scanned/image-only PDFs remain out of scope, since
+  OCR is not implemented); a paragraph-aware overlapping chunker; a knowledge
+  document repository with SHA-256-based version deduplication; an ad-hoc task
+  that extracts, chunks, embeds, and indexes each document version into a
+  pluggable vector store; and an exact cosine-similarity retriever.
+  Automatically offered to the model as a
   `search_knowledge_base` tool — independent of the on-demand Tools setting —
   whenever an assistant's base or a placement's overlay knowledge base has ready
   documents, reusing the same multi-provider tool-calling loop built for the
@@ -130,6 +132,17 @@ documented in `planificacion-block-aiassistant-moodle.md`.
   cannot be resolved on restore (a genuinely different site, or the original
   was deleted) falls back to a minimal `pending_configuration` placeholder
   assistant instead of failing the restore.
+- A pluggable RAG vector storage backend: the Moodle database remains the
+  default (`moodle_vector_store`), and an optional external Qdrant backend
+  (`qdrant_vector_store`) can be selected globally once an enabled Qdrant
+  connection has passed a successful connection test. Each knowledge index
+  gets its own dedicated, deterministically named Qdrant collection (tenant
+  isolation by collection, never by a caller-supplied filter). Switching the
+  global backend only affects newly created indexes — existing indexes keep
+  their backend, since changing backends always requires an explicit
+  re-index, never a silent migration — and a Qdrant failure during indexing
+  or retrieval is always surfaced as a clean error, never a silent fallback
+  to the Moodle backend.
 
 ## Requirements
 

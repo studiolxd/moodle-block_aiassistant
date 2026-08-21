@@ -1,0 +1,61 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+declare(strict_types=1);
+
+namespace block_aiassistant\local\contract;
+
+use stdClass;
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * Backend-neutral vector storage and search for one RAG knowledge index.
+ *
+ * Implementations receive the {@see block_aiassistant_kindex} record directly
+ * (this codebase already passes plain DB records through the knowledge pipeline
+ * rather than dedicated value objects — kept consistent here) instead of the
+ * dedicated index_definition/index_handle value objects sketched in the design
+ * doc, to stay consistent with the rest of the knowledge module.
+ */
+interface vector_store_interface {
+    /**
+     * Ensure the backend-side index/collection exists for this Moodle index,
+     * sized for the given embedding dimension. Idempotent: safe to call before
+     * every upsert once the dimension is known.
+     */
+    public function create_index(stdClass $index, int $dimension): void;
+
+    /**
+     * Upsert vectors for a batch of chunks.
+     *
+     * @param array<int, float[]> $vectorsbychunkid chunkid => embedding vector
+     */
+    public function upsert(stdClass $index, array $vectorsbychunkid): void;
+
+    /**
+     * Remove vectors for the given chunk ids.
+     *
+     * @param int[] $chunkids
+     */
+    public function delete(stdClass $index, array $chunkids): void;
+
+    /**
+     * Search this index for the chunks most similar to the query vector.
+     *
+     * @param float[] $queryvector
+     * @return array<int, float> chunkid => similarity score, highest first
+     */
+    public function search(stdClass $index, array $queryvector, int $topk): array;
+
+    /** Permanently remove the backend-side index/collection and all its vectors. */
+    public function drop_index(stdClass $index): void;
+
+    /** Whether the backend is currently reachable for this index. */
+    public function health_check(stdClass $index): bool;
+}

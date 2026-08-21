@@ -23,10 +23,12 @@ defined('MOODLE_INTERNAL') || die();
 final class retriever {
     public function __construct(
         private ?connection_repository $connections = null,
-        private ?embedding_provider_manager $providers = null
+        private ?embedding_provider_manager $providers = null,
+        private ?vector_store_manager $vectorstores = null
     ) {
         $this->connections = $connections ?? new connection_repository();
         $this->providers = $providers ?? new embedding_provider_manager();
+        $this->vectorstores = $vectorstores ?? new vector_store_manager($this->connections);
     }
 
     /**
@@ -49,7 +51,7 @@ final class retriever {
 
         $scored = [];
         foreach ($indexes as $index) {
-            foreach ($this->score_index($index, $query) as $chunkid => $similarity) {
+            foreach ($this->score_index($index, $query, $topk) as $chunkid => $similarity) {
                 $scored[$chunkid] = $similarity;
             }
         }
@@ -62,9 +64,7 @@ final class retriever {
     }
 
     /** @return array<int, float> chunkid => cosine similarity */
-    private function score_index(\stdClass $index, string $query): array {
-        global $DB;
-
+    private function score_index(\stdClass $index, string $query, int $topk): array {
         $connection = $this->connections->get((int) $index->embeddingconnid);
         $apikey = $this->connections->get_api_key($connection);
         $provider = $this->providers->get($connection->providercode);
@@ -75,24 +75,9 @@ final class retriever {
             return [];
         }
 
-        $scored = [];
-        $vectorrows = $DB->get_records('block_aiassistant_vector', ['indexid' => $index->id]);
-        foreach ($vectorrows as $vectorrow) {
-            $vector = json_decode((string) $vectorrow->vectorblob, true);
-            if (!is_array($vector) || count($vector) !== count($queryvector)) {
-                continue;
-            }
-            $dot = 0.0;
-            foreach ($vector as $position => $value) {
-                $dot += ((float) $value) * $queryvector[$position];
-            }
-            $norm = (float) $vectorrow->normvalue;
-            if ($norm <= 0.0) {
-                continue;
-            }
-            $scored[(int) $vectorrow->chunkid] = $dot / ($norm * $querynorm);
-        }
-        return $scored;
+        // Never falls back to another backend on failure: a broken external
+        // vector store must surface as a clean error, not silently-empty results.
+        return $this->vectorstores->for_index($index)->search($index, $queryvector, $topk);
     }
 
     /**

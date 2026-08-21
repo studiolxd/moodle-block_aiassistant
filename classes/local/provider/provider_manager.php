@@ -42,6 +42,7 @@ final class provider_manager {
             'openai' => new openai_adapter($this->client),
             'anthropic' => new anthropic_adapter($this->client),
             'gemini' => new gemini_adapter($this->client),
+            'qdrant' => new qdrant_adapter($this->client),
             default => throw new moodle_exception('error:providercheckunsupported', 'block_aiassistant'),
         };
     }

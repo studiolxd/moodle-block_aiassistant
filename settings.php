@@ -282,6 +282,50 @@ if ($ADMIN->fulltree) {
     ));
 
     $settings->add(new admin_setting_heading(
+        'block_aiassistant/ragheading',
+        get_string('settings:rag', 'block_aiassistant'),
+        get_string('settings:rag_desc', 'block_aiassistant')
+    ));
+    $ragbackendchoices = [
+        'moodle' => get_string('settings:ragvectorbackend:moodle', 'block_aiassistant'),
+        'qdrant' => get_string('settings:ragvectorbackend:qdrant', 'block_aiassistant'),
+    ];
+    $settings->add(new admin_setting_configselect(
+        'block_aiassistant/ragvectorbackend',
+        get_string('settings:ragvectorbackend', 'block_aiassistant'),
+        get_string('settings:ragvectorbackend_desc', 'block_aiassistant'),
+        'moodle',
+        $ragbackendchoices
+    ));
+    $qdrantconnectionchoices = [
+        0 => get_string('settings:ragqdrantconnectionnone', 'block_aiassistant'),
+    ];
+    if ($DB->get_manager()->table_exists('block_aiassistant_conn')) {
+        $qdrantconnections = $DB->get_records('block_aiassistant_conn', [
+            'providercode' => 'qdrant',
+            'enabled' => 1,
+            'status' => 'ready',
+        ], 'name ASC, id ASC');
+        foreach ($qdrantconnections as $qdrantconnection) {
+            $qdrantconnectionchoices[(int) $qdrantconnection->id] = format_string($qdrantconnection->name);
+        }
+    }
+    $settings->add(new admin_setting_configselect(
+        'block_aiassistant/ragqdrantconnection',
+        get_string('settings:ragqdrantconnection', 'block_aiassistant'),
+        get_string('settings:ragqdrantconnection_desc', 'block_aiassistant'),
+        0,
+        $qdrantconnectionchoices
+    ));
+    $settings->add(new admin_setting_configtext(
+        'block_aiassistant/ragqdrantcollectionprefix',
+        get_string('settings:ragqdrantcollectionprefix', 'block_aiassistant'),
+        get_string('settings:ragqdrantcollectionprefix_desc', 'block_aiassistant'),
+        'aiassistant',
+        PARAM_ALPHANUMEXT
+    ));
+
+    $settings->add(new admin_setting_heading(
         'block_aiassistant/limitsheading',
         get_string('settings:limits', 'block_aiassistant'),
         get_string('settings:limits_desc', 'block_aiassistant')

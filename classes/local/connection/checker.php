@@ -38,7 +38,8 @@ final class checker {
         if (!$connection->enabled) {
             return new health_result(false, [], 'disabled');
         }
-        if (!$this->repository->has_api_key($connectionid)) {
+        $haskey = $this->repository->has_api_key($connectionid);
+        if (!$haskey && provider_registry::requires_api_key((string) $connection->providercode)) {
             $result = new health_result(false, [], 'missing_credentials');
             $this->repository->save_failed_check($connectionid, $result->errorcode);
             return $result;
@@ -47,7 +48,7 @@ final class checker {
             $adapter = $this->providers->get((string) $connection->providercode);
             $result = $adapter->health_check(
                 $connection,
-                $this->repository->get_api_key($connection)
+                $haskey ? $this->repository->get_api_key($connection) : ''
             );
         } catch (\Throwable $exception) {
             $result = new health_result(false, [], 'unsupported');

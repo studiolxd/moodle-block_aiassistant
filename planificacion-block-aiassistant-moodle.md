@@ -3512,10 +3512,10 @@ y el razonamiento detallados.
 
 ```text
 Fecha                 21 de agosto de 2026
-Versión                0.21.0-alpha (2026082117)
+Versión                0.22.0-alpha (2026082118)
 Moodle probado         5.2.2 (build 20260810)
 PHP de PHPUnit         8.4.22
-Suite                  103 pruebas, 501 aserciones, 0 fallos
+Suite                  121 pruebas, 551 aserciones, 0 fallos
 Instalación local      /Users/suvi/Dev/studiolxd/learn/moodle
 Plugin fuente          /Users/suvi/Dev/studiolxd/moodle-block_ai_assistant
 URL administrativa     https://learn.studiolxd.test/blocks/aiassistant/general.php
@@ -3749,10 +3749,11 @@ aserciones y 0 fallos, además del notice externo conocido.
   participantes; más búsqueda web nativa por proveedor. Tool-calling
   multiproveedor completo (OpenAI, Anthropic, Gemini) en modo buffered y
   streaming, con bucle de herramientas persistente y reintentable.
-- [x] Archivos y RAG: File API, extracción (texto/Markdown/HTML/CSV; PDF/Word
-  pendiente por falta de librería), chunking, embeddings (OpenAI/Gemini/Voyage),
-  backend Moodle. Backend Qdrant externo definido en el esquema pero no cableado
-  todavía (pendiente).
+- [x] Archivos y RAG: File API, extracción (texto/Markdown/HTML/CSV, PDF vía
+  `smalot/pdfparser` vendorizada, y Word moderno `.docx`; `.doc` legado y PDF
+  escaneado/sin capa de texto quedan fuera de alcance por falta de OCR),
+  chunking, embeddings (OpenAI/Gemini/Voyage), backend vectorial intercambiable
+  (Moodle por defecto; Qdrant externo opcional, ver 36.7).
 - [x] Tareas programadas/ad hoc: indexación de documentos vía tarea ad hoc,
   limpieza/retención diaria programada. Sincronización y borrado remoto de
   recursos en proveedores externos no aplica todavía (v1 no persiste threads
@@ -3843,6 +3844,131 @@ backup/moodle2/backup_aiassistant_stepslib.php
 backup/moodle2/restore_aiassistant_block_task.class.php
 backup/moodle2/restore_aiassistant_stepslib.php
 tests/backup/backup_restore_test.php
+```
+
+### 36.7 Incremento completado — extracción PDF/Word y backend vectorial Qdrant
+
+**Estado: terminado en `0.22.0-alpha` (`2026082118`).**
+
+Objetivo: ampliar el extractor documental del RAG portable a PDF y Word
+moderno (`.docx`), y hacer que el almacenamiento vectorial del RAG portable
+sea intercambiable entre la base de datos Moodle (por defecto) y un backend
+Qdrant externo opcional, seleccionable globalmente, sin romper el backend
+Moodle existente ni exigir Qdrant para el funcionamiento normal del plugin.
+Diseño de referencia: 33.7 y el contrato `vector_store_interface` de 34.8.
+
+Orden de implementación:
+
+1. [x] `classes/local/knowledge/extractor.php`: soporte de `application/pdf`
+   vía la librería `smalot/pdfparser` (pura PHP, LGPL-3.0, vendorizada en
+   `thirdpartylibs/smalot/pdfparser` con su propio autoloader ligero y
+   declarada en `thirdpartylibs.xml` en la raíz del plugin, siguiendo la
+   convención de Moodle) y de `.docx` (ZIP + `word/document.xml`, parseado
+   directamente con `ZipArchive`/`DOMDocument`, sin librería externa, con
+   `LIBXML_NONET` frente a XXE). PDF cifrado/dañado o sin capa de texto
+   (escaneado) y `.docx` sin párrafos fallan limpiamente por la misma vía de
+   `moodle_exception` saneada que ya usaba `indexer.php::process()`. `.doc`
+   legado (binario OLE) queda explícitamente fuera de alcance.
+2. [x] `classes/local/knowledge/repository.php::UPLOAD_FILE_OPTIONS` amplía
+   `accepted_types` con `.pdf` y `.docx`.
+3. [x] `classes/local/contract/vector_store_interface.php`: contrato
+   `create_index`/`upsert`/`delete`/`search`/`drop_index`/`health_check`,
+   recibiendo el registro `block_aiassistant_kindex` directamente en vez de
+   los value objects `index_definition`/`index_handle` del boceto de 34.8,
+   para mantener el estilo ya usado en todo el módulo de conocimiento.
+4. [x] `moodle_vector_store.php`: extracción sin cambio de comportamiento de
+   la lógica que antes vivía en `indexer.php`/`retriever.php` (misma tabla
+   `block_aiassistant_vector`, mismo cálculo de coseno por fuerza bruta).
+5. [x] `qdrant_vector_store.php`: cliente REST a Qdrant (crear/comprobar
+   colección, upsert de puntos usando el `chunkid` de Moodle como id de
+   punto, búsqueda, borrado de puntos, borrado de colección, salud), con una
+   colección dedicada por índice (`{prefijo}_idx_{indexid}`) para aislamiento
+   de tenant sin depender de filtros. Nunca hace fallback silencioso: todo
+   fallo de transporte o HTTP se propaga como `remote_exception` saneada.
+6. [x] `qdrant_adapter.php` (registrado en `provider_manager`): comprobación
+   de conectividad para el "probar conexión" del CRUD de conexiones ya
+   existente, sin depender del catálogo de modelos genérico de
+   `base_adapter` (Qdrant no tiene modelos). Se corrigió además
+   `checker.php`, que exigía incondicionalmente una API key para cualquier
+   proveedor antes de esta corrección — ahora solo la exige cuando
+   `provider_registry::requires_api_key()` es cierto, lo que ya era el caso
+   documentado para Qdrant autoalojado sin autenticación.
+7. [x] `vector_store_manager.php`: resuelve el backend de un índice según su
+   columna `vectorbackend`, con soporte de overrides inyectables para tests.
+   `indexer.php` decide el backend de un índice **nuevo** según los ajustes
+   globales `ragvectorbackend`/`ragqdrantconnection` (sección "RAG vector
+   storage" en `settings.php`), y falla explícitamente
+   (`error:qdrantbackendnotconfigured`) si Qdrant está seleccionado pero la
+   conexión no está activada o no ha superado una comprobación de conexión
+   exitosa — nunca crea el índice en Moodle silenciosamente como alternativa.
+   Los índices ya existentes conservan su backend sin migración automática.
+8. [x] Limpieza: `knowledge/repository.php::delete_document()` enruta el
+   borrado de vectores por el backend de cada índice afectado (elimina
+   también los puntos remotos en Qdrant, no solo la fila local); se añadió
+   `delete_knowledge_base_indexes()`, invocado desde `assistant/repository.php`
+   y `placement/repository.php` al borrar un asistente o colocación, que
+   elimina también la colección Qdrant vacía resultante (el borrado de un
+   asistente/colocación ya exige que no queden documentos, así que solo
+   sobra la colección/índice vacíos). El borrado remoto queda **síncrono**,
+   dentro de la misma transacción de borrado — no se creó ninguna tarea ad
+   hoc ni se usó la tabla `block_aiassistant_remote` (sigue sin ningún uso
+   real en el plugin), por simplicidad aceptable en v1; un fallo de red al
+   borrar la colección remota se registra con `debugging()` pero nunca
+   bloquea el borrado del asistente/colocación en Moodle.
+9. [x] Pruebas: `tests/local/knowledge/qdrant_vector_store_test.php` y
+   `tests/local/provider/qdrant_adapter_test.php` (fixtures HTTP con
+   `GuzzleHttp\Handler\MockHandler`, sin red real); ampliación de
+   `tests/local/knowledge/extractor_chunker_test.php` con un PDF real
+   generado con el TCPDF que ya trae Moodle y un `.docx` real construido con
+   `ZipArchive` en el propio test; dos pruebas nuevas de extremo a extremo en
+   `tests/local/knowledge/indexer_retriever_test.php` que inyectan un
+   `fake_vector_store` en memoria en `vector_store_manager` para probar
+   indexación + recuperación con un backend Qdrant simulado sin tocar la red,
+   y el caso de fallo cuando Qdrant está seleccionado sin conexión válida.
+
+Simplificaciones frente al diseño ideal, documentadas explícitamente:
+- El borrado de recursos remotos en Qdrant es síncrono, no vía tarea ad hoc
+  ni la tabla `block_aiassistant_remote` (ver punto 8).
+- `vector_store_interface` usa registros `stdClass` de Moodle en vez de los
+  value objects `index_definition`/`index_handle`/`embedding_vector`
+  esbozados en 34.8 (ver punto 3).
+- El cambio de un asistente compartido/reindexado entre backends sigue sin
+  automatizarse: crear un índice nuevo con otro backend y reindexar sigue
+  siendo una operación manual (subir de nuevo los documentos), tal como el
+  propio diseño de 33.7 exige explícitamente ("nunca migración silenciosa").
+
+Verificación: 121 pruebas, 551 aserciones, 0 fallos (11 avisos externos ya
+conocidos del tema `theme_studiolxd`, 1 deprecación de PHPUnit ya presente
+antes de este incremento, ajena al plugin). No se necesitó ningún paso nuevo
+de `db/upgrade.php`: el esquema ya preveía `vectorbackend`/`vectorconnid` en
+`block_aiassistant_kindex` y `vectorblob`/`remoteid` en
+`block_aiassistant_vector`. `2026082118` se aplicó con
+`admin/cli/upgrade.php --non-interactive` y se purgaron cachés en
+`https://learn.studiolxd.test/` (verificado con `curl` devolviendo HTTP 200).
+
+Archivos principales:
+
+```text
+thirdpartylibs.xml
+thirdpartylibs/smalot/pdfparser/...
+classes/local/knowledge/extractor.php
+classes/local/knowledge/repository.php
+classes/local/knowledge/indexer.php
+classes/local/knowledge/retriever.php
+classes/local/knowledge/moodle_vector_store.php
+classes/local/knowledge/qdrant_vector_store.php
+classes/local/knowledge/vector_store_manager.php
+classes/local/contract/vector_store_interface.php
+classes/local/provider/qdrant_adapter.php
+classes/local/provider/provider_manager.php
+classes/local/connection/checker.php
+classes/local/assistant/repository.php
+classes/local/placement/repository.php
+settings.php
+tests/local/knowledge/qdrant_vector_store_test.php
+tests/local/provider/qdrant_adapter_test.php
+tests/local/knowledge/extractor_chunker_test.php
+tests/local/knowledge/indexer_retriever_test.php
 ```
 
 ### 36.5 Regla de mantenimiento del plan

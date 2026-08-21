@@ -28,7 +28,7 @@ final class repository {
         'subdirs' => 0,
         'maxfiles' => 1,
         'maxbytes' => 0,
-        'accepted_types' => ['.txt', '.md', '.markdown', '.html', '.htm', '.csv'],
+        'accepted_types' => ['.txt', '.md', '.markdown', '.html', '.htm', '.csv', '.pdf', '.docx'],
     ];
 
     /** @return stdClass[] Documents in a knowledge base, most recently modified first. */
@@ -138,7 +138,32 @@ final class repository {
         return $doc;
     }
 
-    /** Delete a document, its versions, chunks, vectors, and stored files. */
+    /** Delete a document, its versions, chunks, vectors (local and remote), and stored files. */
+    /**
+     * Drop every index (and its backend-side collection, for external backends
+     * such as Qdrant) belonging to one knowledge base. Callers are responsible for
+     * ensuring no documents remain first (assistant/placement deletion already
+     * enforces this) so there are no chunks/vectors left to clean up here beyond
+     * the empty backend collection itself.
+     */
+    public function delete_knowledge_base_indexes(int $knowledgebaseid): void {
+        global $DB;
+
+        $vectorstores = new vector_store_manager();
+        $indexes = $DB->get_records('block_aiassistant_kindex', ['knowledgebaseid' => $knowledgebaseid]);
+        foreach ($indexes as $index) {
+            try {
+                $vectorstores->for_index($index)->drop_index($index);
+            } catch (\Throwable $exception) {
+                // Best-effort remote cleanup: never block deleting the assistant or
+                // placement itself over an unreachable external vector backend.
+                debugging('block_aiassistant: failed to drop vector index ' . $index->id . ': '
+                    . $exception->getMessage(), DEBUG_DEVELOPER);
+            }
+        }
+        $DB->delete_records('block_aiassistant_kindex', ['knowledgebaseid' => $knowledgebaseid]);
+    }
+
     public function delete_document(int $documentid, context $context): void {
         global $DB;
 
@@ -151,6 +176,7 @@ final class repository {
             ['documentid' => $documentid]
         );
         $fs = get_file_storage();
+        $vectorstores = new vector_store_manager();
         $transaction = $DB->start_delegated_transaction();
         foreach ($versionids as $versionid) {
             $chunkids = $DB->get_fieldset_select(
@@ -159,16 +185,50 @@ final class repository {
                 'documentversionid = :documentversionid',
                 ['documentversionid' => $versionid]
             );
-            if ($chunkids) {
-                [$insql, $inparams] = $DB->get_in_or_equal($chunkids, SQL_PARAMS_NAMED);
-                $DB->delete_records_select('block_aiassistant_vector', "chunkid $insql", $inparams);
-            }
+            $this->delete_vectors_for_chunks($vectorstores, $chunkids);
             $DB->delete_records('block_aiassistant_chunk', ['documentversionid' => $versionid]);
             $this->delete_version_files($fs, $versionid);
         }
         $DB->delete_records('block_aiassistant_docver', ['documentid' => $documentid]);
         $DB->delete_records('block_aiassistant_doc', ['id' => $documentid]);
         $transaction->allow_commit();
+    }
+
+    /**
+     * Delete vectors for the given chunk ids, routing each affected index through
+     * its own vector store backend so external (e.g. Qdrant) points are removed
+     * remotely, not just orphaned in the local mapping table.
+     *
+     * @param int[] $chunkids
+     */
+    private function delete_vectors_for_chunks(vector_store_manager $vectorstores, array $chunkids): void {
+        global $DB;
+
+        if (!$chunkids) {
+            return;
+        }
+        [$insql, $inparams] = $DB->get_in_or_equal($chunkids, SQL_PARAMS_NAMED);
+        $indexids = array_unique(array_map('intval', $DB->get_fieldset_select(
+            'block_aiassistant_vector',
+            'indexid',
+            "chunkid $insql",
+            $inparams
+        )));
+        foreach ($indexids as $indexid) {
+            $index = $DB->get_record('block_aiassistant_kindex', ['id' => $indexid]);
+            if (!$index) {
+                continue;
+            }
+            $indexedchunkids = array_map('intval', $DB->get_fieldset_select(
+                'block_aiassistant_vector',
+                'chunkid',
+                "indexid = :indexid AND chunkid $insql",
+                ['indexid' => $indexid] + $inparams
+            ));
+            if ($indexedchunkids) {
+                $vectorstores->for_index($index)->delete($index, $indexedchunkids);
+            }
+        }
     }
 
     /** Delete the stored file(s) for one document version, wherever their context lives. */

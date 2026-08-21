@@ -204,6 +204,10 @@ final class repository {
         }
         $DB->delete_records('block_aiassistant_binding', ['scopeid' => $placement->configscopeid]);
         $DB->delete_records('block_aiassistant_setting', ['scopeid' => $placement->configscopeid]);
+        if ($knowledgebase) {
+            (new \block_aiassistant\local\knowledge\repository())
+                ->delete_knowledge_base_indexes((int) $knowledgebase->id);
+        }
         $DB->delete_records('block_aiassistant_kbase', ['scopeid' => $placement->configscopeid]);
         $DB->delete_records('block_aiassistant_place', ['id' => $placement->id]);
         $DB->delete_records('block_aiassistant_cfgscope', ['id' => $placement->configscopeid]);

@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<libraries>
+    <library>
+        <location>thirdpartylibs/smalot/pdfparser</location>
+        <name>smalot/pdfparser</name>
+        <version>2.12.5</version>
+        <license>LGPL-3.0</license>
+        <licenseversion>3</licenseversion>
+    </library>
+</libraries>

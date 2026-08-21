@@ -1,0 +1,98 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+declare(strict_types=1);
+
+namespace block_aiassistant\local\knowledge;
+
+use block_aiassistant\local\contract\vector_store_interface;
+use stdClass;
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * Default portable vector backend: stores vectors in the Moodle database and
+ * searches them by brute-force cosine similarity. Safe for the modest knowledge
+ * base sizes expected in v1.
+ */
+final class moodle_vector_store implements vector_store_interface {
+    /** No backend-side index/collection to provision; the generic table is shared. */
+    public function create_index(stdClass $index, int $dimension): void {
+    }
+
+    public function upsert(stdClass $index, array $vectorsbychunkid): void {
+        global $DB;
+
+        $now = time();
+        foreach ($vectorsbychunkid as $chunkid => $vector) {
+            $DB->delete_records('block_aiassistant_vector', ['indexid' => $index->id, 'chunkid' => $chunkid]);
+            $DB->insert_record('block_aiassistant_vector', (object) [
+                'indexid' => $index->id,
+                'chunkid' => $chunkid,
+                'vectorformat' => 'json_float32',
+                'vectorblob' => json_encode($vector, JSON_THROW_ON_ERROR),
+                'normvalue' => sqrt(array_sum(array_map(static fn(float $v): float => $v * $v, $vector))),
+                'remoteid' => null,
+                'timecreated' => $now,
+            ]);
+        }
+    }
+
+    public function delete(stdClass $index, array $chunkids): void {
+        global $DB;
+
+        if (!$chunkids) {
+            return;
+        }
+        [$insql, $inparams] = $DB->get_in_or_equal($chunkids, SQL_PARAMS_NAMED);
+        $inparams['indexid'] = $index->id;
+        $DB->delete_records_select('block_aiassistant_vector', "indexid = :indexid AND chunkid $insql", $inparams);
+    }
+
+    public function search(stdClass $index, array $queryvector, int $topk): array {
+        global $DB;
+
+        $querynorm = sqrt(array_sum(array_map(static fn(float $v): float => $v * $v, $queryvector)));
+        if ($querynorm <= 0.0) {
+            return [];
+        }
+
+        $scored = [];
+        $vectorrows = $DB->get_records('block_aiassistant_vector', ['indexid' => $index->id]);
+        foreach ($vectorrows as $vectorrow) {
+            $vector = json_decode((string) $vectorrow->vectorblob, true);
+            if (!is_array($vector) || count($vector) !== count($queryvector)) {
+                continue;
+            }
+            $dot = 0.0;
+            foreach ($vector as $position => $value) {
+                $dot += ((float) $value) * $queryvector[$position];
+            }
+            $norm = (float) $vectorrow->normvalue;
+            if ($norm <= 0.0) {
+                continue;
+            }
+            $scored[(int) $vectorrow->chunkid] = $dot / ($norm * $querynorm);
+        }
+        // The caller merges scores across several indexes before slicing to the
+        // final top-k, so this backend deliberately returns every match rather
+        // than pre-truncating (kept identical to the pre-refactor behaviour).
+        return $scored;
+    }
+
+    public function drop_index(stdClass $index): void {
+        global $DB;
+
+        $DB->delete_records('block_aiassistant_vector', ['indexid' => $index->id]);
+    }
+
+    /** Always available: it is the Moodle database the plugin already depends on. */
+    public function health_check(stdClass $index): bool {
+        return true;
+    }
+}

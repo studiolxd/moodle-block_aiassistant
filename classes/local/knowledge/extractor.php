@@ -15,15 +15,24 @@ use stored_file;
 defined('MOODLE_INTERNAL') || die();
 
 /**
- * Extract plain text from the conservative v1 set of knowledge document formats.
+ * Extract plain text from the v1 set of knowledge document formats.
  *
- * PDF, Word, and other binary document formats are intentionally out of scope
- * until a text-extraction library is available to the plugin; only formats whose
- * text can be read directly or derived safely from markup are supported.
+ * Plain text, Markdown, HTML, and CSV are read directly. PDF is parsed with the
+ * vendored smalot/pdfparser library (pure PHP, no system binaries). Modern Word
+ * documents (.docx, a ZIP of XML parts) are parsed directly with ZipArchive and
+ * DOMDocument. Legacy binary .doc, scanned/image-only PDFs (would require OCR),
+ * and encrypted PDFs remain intentionally out of scope.
  */
 final class extractor {
     /** @var string[] Mimetypes this extractor can process. */
-    public const SUPPORTED_MIMETYPES = ['text/plain', 'text/markdown', 'text/html', 'text/csv'];
+    public const SUPPORTED_MIMETYPES = [
+        'text/plain',
+        'text/markdown',
+        'text/html',
+        'text/csv',
+        'application/pdf',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    ];
 
     /** Whether this extractor supports the given mimetype. */
     public function supports(string $mimetype): bool {
@@ -36,6 +45,12 @@ final class extractor {
         if (!$this->supports($mimetype)) {
             throw new \moodle_exception('error:unsupporteddocumentformat', 'block_aiassistant', '', $mimetype);
         }
+        if ($mimetype === 'application/pdf') {
+            return $this->extract_pdf($file);
+        }
+        if ($mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+            return $this->extract_docx($file);
+        }
         $content = $file->get_content();
         if ($mimetype === 'text/html') {
             return trim(html_to_text($content, 0, false));
@@ -47,5 +62,69 @@ final class extractor {
             $content = $converted !== false ? $converted : $content;
         }
         return trim($content);
+    }
+
+    /** Parse PDF text with the vendored smalot/pdfparser library. */
+    private function extract_pdf(stored_file $file): string {
+        require_once(__DIR__ . '/../../../thirdpartylibs/smalot/pdfparser/autoload.php');
+
+        try {
+            $parser = new \Smalot\PdfParser\Parser();
+            $document = $parser->parseContent($file->get_content());
+            $text = trim((string) $document->getText());
+        } catch (\Throwable $exception) {
+            throw new \moodle_exception('error:documentextractionfailed', 'block_aiassistant', '', $exception->getMessage());
+        }
+        if ($text === '') {
+            // Most commonly a scanned/image-only PDF with no embedded text layer;
+            // OCR is out of scope, so this surfaces as an ordinary empty-extraction failure.
+            throw new \moodle_exception('error:documentextractedempty', 'block_aiassistant');
+        }
+        return $text;
+    }
+
+    /** Parse a modern Word (.docx) package: unzip and read word/document.xml. */
+    private function extract_docx(stored_file $file): string {
+        $tmppath = $file->copy_content_to_temp('block_aiassistant_docx');
+        try {
+            $zip = new \ZipArchive();
+            if ($zip->open($tmppath) !== true) {
+                throw new \moodle_exception('error:documentextractionfailed', 'block_aiassistant', '', 'zip_open_failed');
+            }
+            $xml = $zip->getFromName('word/document.xml');
+            $zip->close();
+            if ($xml === false) {
+                throw new \moodle_exception('error:documentextractionfailed', 'block_aiassistant', '', 'document_xml_missing');
+            }
+
+            $previous = libxml_use_internal_errors(true);
+            $dom = new \DOMDocument();
+            // Untrusted input: disable network/entity resolution to prevent XXE.
+            $loaded = $dom->loadXML($xml, LIBXML_NONET);
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+            if (!$loaded) {
+                throw new \moodle_exception('error:documentextractionfailed', 'block_aiassistant', '', 'invalid_xml');
+            }
+
+            $paragraphs = [];
+            foreach ($dom->getElementsByTagName('p') as $paragraphnode) {
+                $text = '';
+                foreach ($paragraphnode->getElementsByTagName('t') as $textnode) {
+                    $text .= $textnode->textContent;
+                }
+                $text = trim($text);
+                if ($text !== '') {
+                    $paragraphs[] = $text;
+                }
+            }
+        } finally {
+            @unlink($tmppath);
+        }
+        $result = trim(implode("\n\n", $paragraphs));
+        if ($result === '') {
+            throw new \moodle_exception('error:documentextractedempty', 'block_aiassistant');
+        }
+        return $result;
     }
 }

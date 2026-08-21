@@ -285,6 +285,10 @@ final class repository {
         $this->audit($context, 'assistant.deleted', $assistantid, []);
         $DB->delete_records('block_aiassistant_binding', ['scopeid' => $assistant->configscopeid]);
         $DB->delete_records('block_aiassistant_setting', ['scopeid' => $assistant->configscopeid]);
+        if ($knowledgebase) {
+            (new \block_aiassistant\local\knowledge\repository())
+                ->delete_knowledge_base_indexes((int) $knowledgebase->id);
+        }
         $DB->delete_records('block_aiassistant_kbase', ['scopeid' => $assistant->configscopeid]);
         $DB->delete_records('block_aiassistant_asst', ['id' => $assistantid]);
         $DB->delete_records('block_aiassistant_cfgscope', ['id' => $assistant->configscopeid]);

@@ -118,6 +118,99 @@ final class indexer_retriever_test extends advanced_testcase {
         $this->assertSame(1, $DB->count_records('block_aiassistant_docver'));
     }
 
+    /** End-to-end indexing and retrieval against a simulated Qdrant backend (no real network). */
+    public function test_document_is_indexed_and_retrieved_with_a_qdrant_backend(): void {
+        global $DB, $USER;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $context = context_course::instance($course->id);
+        $this->create_openai_connection();
+        $qdrantconnectionid = $this->create_qdrant_connection();
+        set_config('ragvectorbackend', 'qdrant', 'block_aiassistant');
+        set_config('ragqdrantconnection', $qdrantconnectionid, 'block_aiassistant');
+
+        $assistantid = (new \block_aiassistant\local\assistant\repository())->create($context, [
+            'name' => 'Qdrant-backed assistant',
+            'description' => '',
+            'enabled' => 1,
+        ]);
+        $assistant = $DB->get_record('block_aiassistant_asst', ['id' => $assistantid], '*', MUST_EXIST);
+        $kbase = $DB->get_record('block_aiassistant_kbase', ['scopeid' => $assistant->configscopeid], '*', MUST_EXIST);
+
+        $repository = new repository();
+        $relevanttext = 'Photosynthesis converts sunlight into chemical energy in plants.';
+        $doc = $repository->upload_document(
+            (int) $kbase->id,
+            $context,
+            $this->create_draft_file('biology.txt', $relevanttext),
+            (int) $USER->id
+        );
+
+        $query = 'How do plants get energy from sunlight?';
+        $fakeprovider = new fake_embedding_provider([
+            $relevanttext => [1.0, 0.0, 0.0],
+            $query => [0.9, 0.1, 0.0],
+        ]);
+        $embeddings = new embedding_provider_manager(['openai' => $fakeprovider]);
+        $fakestore = new fake_vector_store();
+        $vectorstores = new vector_store_manager(overrides: ['qdrant' => $fakestore]);
+        $indexer = new indexer(providers: $embeddings, vectorstores: $vectorstores);
+
+        $doc = $DB->get_record('block_aiassistant_doc', ['id' => $doc->id], '*', MUST_EXIST);
+        $indexer->process((int) $doc->currentversion);
+
+        $index = $DB->get_record('block_aiassistant_kindex', ['knowledgebaseid' => $kbase->id, 'isactive' => 1], '*', MUST_EXIST);
+        $this->assertSame('qdrant', $index->vectorbackend);
+        $this->assertSame($qdrantconnectionid, (int) $index->vectorconnid);
+        $this->assertSame('ready', $index->status);
+        $this->assertTrue($fakestore->indexcreated);
+        $this->assertNotEmpty($fakestore->vectors);
+        // Nothing is written to the local vector table for an externally-backed index.
+        $this->assertSame(0, $DB->count_records('block_aiassistant_vector', ['indexid' => $index->id]));
+
+        $retriever = new retriever(providers: $embeddings, vectorstores: $vectorstores);
+        $results = $retriever->search([(int) $kbase->id], $query, 5);
+
+        $this->assertNotEmpty($results);
+        $this->assertSame('biology.txt', $results[0]['document']);
+    }
+
+    /** A knowledge index is not created with the Qdrant backend unless it is fully configured. */
+    public function test_qdrant_backend_selected_without_a_ready_connection_fails_indexing(): void {
+        global $DB, $USER;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $context = context_course::instance($course->id);
+        $this->create_openai_connection();
+        set_config('ragvectorbackend', 'qdrant', 'block_aiassistant');
+        set_config('ragqdrantconnection', 0, 'block_aiassistant');
+
+        $assistantid = (new \block_aiassistant\local\assistant\repository())->create($context, [
+            'name' => 'Misconfigured Qdrant assistant',
+            'description' => '',
+            'enabled' => 1,
+        ]);
+        $assistant = $DB->get_record('block_aiassistant_asst', ['id' => $assistantid], '*', MUST_EXIST);
+        $kbase = $DB->get_record('block_aiassistant_kbase', ['scopeid' => $assistant->configscopeid], '*', MUST_EXIST);
+        $repository = new repository();
+        $doc = $repository->upload_document(
+            (int) $kbase->id, $context, $this->create_draft_file('notes.txt', 'Some content.'), (int) $USER->id
+        );
+        $doc = $DB->get_record('block_aiassistant_doc', ['id' => $doc->id], '*', MUST_EXIST);
+
+        $indexer = new indexer(providers: new embedding_provider_manager([
+            'openai' => new fake_embedding_provider(['Some content.' => [1.0]]),
+        ]));
+        $this->expectException(\moodle_exception::class);
+        $indexer->process((int) $doc->currentversion);
+    }
+
     private function create_draft_file(string $filename, string $content): int {
         global $USER;
 
@@ -146,6 +239,25 @@ final class indexer_retriever_test extends advanced_testcase {
             'apikey' => 'unit-test-embedding-key',
         ]);
     }
+
+    private function create_qdrant_connection(): int {
+        $connections = new \block_aiassistant\local\connection\repository();
+        $connectionid = $connections->create([
+            'name' => 'Knowledge test Qdrant',
+            'providercode' => 'qdrant',
+            'enabled' => 1,
+            'endpoint' => 'https://qdrant.example',
+            'organization' => '',
+            'project' => '',
+            'region' => '',
+            'apikey' => '',
+        ]);
+        // Simulate a successful "test connection" without a real network call: only
+        // an enabled connection with status 'ready' is offered as the active backend.
+        global $DB;
+        $DB->set_field('block_aiassistant_conn', 'status', 'ready', ['id' => $connectionid]);
+        return $connectionid;
+    }
 }
 
 /** Deterministic embedding double keyed by exact input text. */
@@ -162,5 +274,52 @@ final class fake_embedding_provider implements embedding_provider_interface {
         $vectors = array_map(fn(string $text): array => $this->vectorsbytext[$text]
             ?? throw new \coding_exception('Unexpected embedding input: ' . $text), $texts);
         return ['vectors' => $vectors, 'dimension' => count(reset($vectors))];
+    }
+}
+
+/** In-memory double standing in for an external vector store (e.g. Qdrant) in tests. */
+final class fake_vector_store implements \block_aiassistant\local\contract\vector_store_interface {
+    public bool $indexcreated = false;
+    /** @var array<int, float[]> */
+    public array $vectors = [];
+
+    public function create_index(stdClass $index, int $dimension): void {
+        $this->indexcreated = true;
+    }
+
+    public function upsert(stdClass $index, array $vectorsbychunkid): void {
+        $this->vectors += $vectorsbychunkid;
+    }
+
+    public function delete(stdClass $index, array $chunkids): void {
+        foreach ($chunkids as $chunkid) {
+            unset($this->vectors[$chunkid]);
+        }
+    }
+
+    public function search(stdClass $index, array $queryvector, int $topk): array {
+        $querynorm = sqrt(array_sum(array_map(static fn(float $v): float => $v * $v, $queryvector)));
+        $scored = [];
+        foreach ($this->vectors as $chunkid => $vector) {
+            $norm = sqrt(array_sum(array_map(static fn(float $v): float => $v * $v, $vector)));
+            if ($norm <= 0.0 || $querynorm <= 0.0) {
+                continue;
+            }
+            $dot = 0.0;
+            foreach ($vector as $position => $value) {
+                $dot += $value * $queryvector[$position];
+            }
+            $scored[$chunkid] = $dot / ($norm * $querynorm);
+        }
+        arsort($scored);
+        return array_slice($scored, 0, max(1, $topk), true);
+    }
+
+    public function drop_index(stdClass $index): void {
+        $this->vectors = [];
+    }
+
+    public function health_check(stdClass $index): bool {
+        return true;
     }
 }

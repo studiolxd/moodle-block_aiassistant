@@ -34,12 +34,14 @@ final class indexer {
         private ?connection_repository $connections = null,
         private ?embedding_provider_manager $providers = null,
         private ?chunker $chunker = null,
-        private ?extractor $extractor = null
+        private ?extractor $extractor = null,
+        private ?vector_store_manager $vectorstores = null
     ) {
         $this->connections = $connections ?? new connection_repository();
         $this->providers = $providers ?? new embedding_provider_manager();
         $this->chunker = $chunker ?? new chunker();
         $this->extractor = $extractor ?? new extractor();
+        $this->vectorstores = $vectorstores ?? new vector_store_manager($this->connections);
     }
 
     /** Process one pending or failed document version end to end. */
@@ -130,7 +132,9 @@ final class indexer {
         $connection = $this->connections->get((int) $index->embeddingconnid);
         $apikey = $this->connections->get_api_key($connection);
         $provider = $this->providers->get($connection->providercode);
+        $store = $this->vectorstores->for_index($index);
         $dimension = $index->dimension ? (int) $index->dimension : null;
+        $collectionready = $dimension !== null;
 
         foreach (array_chunk($chunkids, self::EMBED_BATCH_SIZE, true) as $batch) {
             $texts = array_map(static fn(int $position): string => $chunktexts[$position], array_keys($batch));
@@ -139,20 +143,15 @@ final class indexer {
             if ($result['dimension'] !== $dimension) {
                 throw new moodle_exception('error:embeddingdimensionmismatch', 'block_aiassistant');
             }
-            $now = time();
-            foreach (array_values($batch) as $offset => $chunkid) {
-                $vector = $result['vectors'][$offset];
-                $DB->delete_records('block_aiassistant_vector', ['indexid' => $index->id, 'chunkid' => $chunkid]);
-                $DB->insert_record('block_aiassistant_vector', (object) [
-                    'indexid' => $index->id,
-                    'chunkid' => $chunkid,
-                    'vectorformat' => 'json_float32',
-                    'vectorblob' => json_encode($vector, JSON_THROW_ON_ERROR),
-                    'normvalue' => sqrt(array_sum(array_map(static fn(float $v): float => $v * $v, $vector))),
-                    'remoteid' => null,
-                    'timecreated' => $now,
-                ]);
+            if (!$collectionready) {
+                $store->create_index($index, $dimension);
+                $collectionready = true;
             }
+            $vectorsbychunkid = [];
+            foreach (array_values($batch) as $offset => $chunkid) {
+                $vectorsbychunkid[$chunkid] = $result['vectors'][$offset];
+            }
+            $store->upsert($index, $vectorsbychunkid);
         }
         if ($dimension !== null && (int) $index->dimension !== $dimension) {
             $DB->update_record('block_aiassistant_kindex', (object) ['id' => $index->id, 'dimension' => $dimension]);
@@ -172,6 +171,7 @@ final class indexer {
         }
         [$providercode, $connection] = $this->pick_embedding_connection($context);
         $model = self::DEFAULT_MODELS[$providercode] ?? '';
+        [$vectorbackend, $vectorconnid] = $this->pick_vector_backend();
         $nextgeneration = 1 + (int) $DB->get_field_sql(
             'SELECT COALESCE(MAX(generation), 0) FROM {block_aiassistant_kindex} WHERE knowledgebaseid = :id',
             ['id' => $kbase->id]
@@ -183,8 +183,8 @@ final class indexer {
             'enginecode' => 'portable',
             'embeddingconnid' => $connection->id,
             'embeddingmodel' => $model,
-            'vectorbackend' => 'moodle',
-            'vectorconnid' => null,
+            'vectorbackend' => $vectorbackend,
+            'vectorconnid' => $vectorconnid,
             'dimension' => null,
             'configjson' => json_encode(['provider' => $providercode], JSON_THROW_ON_ERROR),
             'status' => 'building',
@@ -195,6 +195,33 @@ final class indexer {
             'timeready' => null,
         ]);
         return $DB->get_record('block_aiassistant_kindex', ['id' => $indexid], '*', MUST_EXIST);
+    }
+
+    /**
+     * Choose the active RAG vector storage backend. Qdrant is only chosen when
+     * explicitly selected as the global backend and its connection is enabled and
+     * has passed a successful connection test — otherwise this fails loudly
+     * (the plan explicitly forbids a silent fallback to the Moodle backend once
+     * Qdrant has been selected) rather than silently indexing into Moodle.
+     *
+     * @return array{0: string, 1: ?int}
+     */
+    private function pick_vector_backend(): array {
+        global $DB;
+
+        $backend = (string) get_config('block_aiassistant', 'ragvectorbackend');
+        if ($backend !== 'qdrant') {
+            return ['moodle', null];
+        }
+        $connectionid = (int) get_config('block_aiassistant', 'ragqdrantconnection');
+        if (!$connectionid) {
+            throw new moodle_exception('error:qdrantbackendnotconfigured', 'block_aiassistant');
+        }
+        $connection = $DB->get_record('block_aiassistant_conn', ['id' => $connectionid]);
+        if (!$connection || !$connection->enabled || $connection->status !== 'ready') {
+            throw new moodle_exception('error:qdrantbackendnotconfigured', 'block_aiassistant');
+        }
+        return ['qdrant', $connectionid];
     }
 
     /** @return array{0: string, 1: stdClass} */
