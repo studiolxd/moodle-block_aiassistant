@@ -55,7 +55,20 @@ documented in `planificacion-block-aiassistant-moodle.md`.
   rate limiting, server errors) on buffered responses and on establishing a
   streaming connection, bounded by the configured maximum retries. Failures that
   occur after a stream has started delivering content are never retried.
-- Remaining assistant settings are not implemented yet.
+- A v1 read-only Moodle tool set (course info, calendar, own progress, own grades,
+  own assignment submissions, course participants), each capability-checked and
+  scoped to the acting user's own data, independently inheritable per
+  assistant/placement and configurable from the same admin forms as the other
+  parameters.
+- A durable tool-call loop in the chat orchestrator: persists each tool request and
+  result as its own conversation message, replays full tool history on every
+  provider turn, and enforces the configured maximum tool iterations and maximum
+  parallel tool calls per turn.
+- OpenAI Responses API tool-calling wired end to end: tool definitions sent with the
+  request, `function_call` output parsed and replayed for both buffered and
+  streaming generation. Anthropic and Gemini tool-calling are not wired yet.
+- Remaining assistant settings, and Anthropic/Gemini tool-calling, are not
+  implemented yet.
 
 ## Requirements
 

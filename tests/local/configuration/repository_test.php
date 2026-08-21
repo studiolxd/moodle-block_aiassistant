@@ -159,6 +159,43 @@ final class repository_test extends advanced_testcase {
         ], MUST_EXIST));
     }
 
+    /** Tools are validated against the registry, persisted, and resolvable per scope. */
+    public function test_tools_setting_is_validated_and_resolved(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $context = context_course::instance($course->id);
+        $block = $generator->create_block('aiassistant', ['parentcontextid' => $context->id]);
+        $assistantid = (new \block_aiassistant\local\assistant\repository())->create($context, [
+            'name' => 'Tools assistant',
+            'description' => '',
+            'enabled' => 1,
+        ]);
+        $placementid = (new \block_aiassistant\local\placement\repository())->save((int) $block->id, $assistantid);
+        $repository = new repository();
+
+        $repository->save_assistant_configuration($assistantid, [
+            'toolsmode' => 'value',
+            'tools' => ['course_progress', 'not_a_real_tool', 'course_grades'],
+        ]);
+        $settings = $repository->get_settings($assistantid);
+        $this->assertSame(['course_progress', 'course_grades'], json_decode($settings['tools']->valuejson, true));
+
+        $inherited = (new resolver())->resolve($placementid);
+        $this->assertSame(['course_progress', 'course_grades'], $inherited->settings->tools);
+
+        $repository->save_placement_configuration($placementid, ['toolsmode' => 'disabled']);
+        $disabled = (new resolver())->resolve($placementid);
+        $this->assertSame([], $disabled->settings->tools);
+
+        $this->expectException(\moodle_exception::class);
+        $repository->save_assistant_configuration($assistantid, [
+            'toolsmode' => 'value',
+            'tools' => [],
+        ]);
+    }
+
     /**
      * Placement values override assistant values and the resolver snapshots revisions.
      */

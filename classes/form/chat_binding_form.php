@@ -125,6 +125,22 @@ final class chat_binding_form extends moodleform {
         $this->add_default_note('conversationstarters',
             $this->_customdata['defaultvalues']['conversationstarters'] ?? []);
 
+        $mform->addElement('header', 'toolsheader', get_string('configuration:tools', 'block_aiassistant'));
+        $this->add_mode_select('toolsmode');
+        $toolchoices = [];
+        foreach (\block_aiassistant\local\tools\registry::names() as $toolname) {
+            $toolchoices[$toolname] = get_string('tool:' . $toolname, 'block_aiassistant');
+        }
+        $mform->addElement('select', 'tools',
+            get_string('configuration:toolsvalue', 'block_aiassistant'), $toolchoices, ['multiple' => true]);
+        $mform->setType('tools', PARAM_ALPHA);
+        $mform->addHelpButton('tools', 'configuration:tools', 'block_aiassistant');
+        $mform->hideIf('tools', 'toolsmode', 'ne', 'value');
+        $this->add_default_note('tools', array_map(
+            static fn(string $name): string => get_string('tool:' . $name, 'block_aiassistant'),
+            $this->_customdata['defaultvalues']['tools'] ?? []
+        ));
+
         $this->add_action_buttons(true, get_string('savechanges'));
     }
 
@@ -210,6 +226,9 @@ final class chat_binding_form extends moodleform {
         if (($data['conversationstartersmode'] ?? '') === 'value'
                 && trim((string) ($data['conversationstarters'] ?? '')) === '') {
             $errors['conversationstarters'] = get_string('error:startersrequired', 'block_aiassistant');
+        }
+        if (($data['toolsmode'] ?? '') === 'value' && empty($data['tools'])) {
+            $errors['tools'] = get_string('error:toolsrequired', 'block_aiassistant');
         }
         return $errors;
     }

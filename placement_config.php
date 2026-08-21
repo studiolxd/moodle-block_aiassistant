@@ -93,7 +93,7 @@ foreach ($assistantsettings as $settingkey => $setting) {
         continue;
     }
     if ($setting->valuemode === 'disabled') {
-        $assistantdefaults[$settingkey] = $settingkey === 'conversationstarters' ? [] : null;
+        $assistantdefaults[$settingkey] = in_array($settingkey, ['conversationstarters', 'tools'], true) ? [] : null;
         continue;
     }
     $assistantdefaults[$settingkey] = json_decode($setting->valuejson, true, 512, JSON_THROW_ON_ERROR);
@@ -116,6 +116,7 @@ $defaults = (object) [
     'instructionsmode' => 'inherit',
     'maxoutputtokensmode' => 'inherit',
     'conversationstartersmode' => 'inherit',
+    'toolsmode' => 'inherit',
     'modelsource' => !empty($catalogues[(int) array_key_first($connections)]) ? 'catalogue' : 'manual',
 ];
 if ($currentbinding) {

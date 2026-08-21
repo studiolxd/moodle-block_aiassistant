@@ -60,6 +60,15 @@ $string['configuration:maxoutputtokensvalue'] = 'Custom token maximum';
 $string['configuration:conversationstarters'] = 'Conversation starters';
 $string['configuration:conversationstarters_help'] = 'One suggested first message per line, with a maximum of 20.';
 $string['configuration:conversationstartersvalue'] = 'Custom starters';
+$string['configuration:tools'] = 'Tools';
+$string['configuration:tools_help'] = 'Read-only tools the model may call to answer questions using the user\'s own course data. Requires the "Execute read tools" capability, which is granted to students and teachers by default.';
+$string['configuration:toolsvalue'] = 'Enabled tools';
+$string['tool:course_info'] = 'Course information';
+$string['tool:calendar_events'] = 'Calendar events';
+$string['tool:course_progress'] = 'Course progress';
+$string['tool:course_grades'] = 'Course grades';
+$string['tool:course_submissions'] = 'Assignment submissions';
+$string['tool:course_participants'] = 'Course participants';
 
 $string['assistant:add'] = 'Create assistant';
 $string['assistant:edit'] = 'Edit assistant';

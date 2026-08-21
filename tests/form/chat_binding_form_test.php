@@ -41,6 +41,7 @@ final class chat_binding_form_test extends advanced_testcase {
                 'instructions' => 'Site-wide instructions',
                 'maxoutputtokens' => 4096,
                 'conversationstarters' => ['First question', 'Second question'],
+                'tools' => ['course_progress'],
             ],
         ]);
         $html = $form->render();
@@ -49,7 +50,34 @@ final class chat_binding_form_test extends advanced_testcase {
         $this->assertStringContainsString('Site-wide instructions', $html);
         $this->assertStringContainsString('4096', $html);
         $this->assertStringContainsString('First question', $html);
+        $this->assertStringContainsString('Course progress', $html);
         $this->assertStringNotContainsString('temperature', strtolower($html));
+    }
+
+    /** Submitting the tools value mode without selecting any tool is rejected. */
+    public function test_tools_value_mode_requires_a_selection(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $form = new chat_binding_form(null, [
+            'assistantid' => 1,
+            'returncontextid' => context_system::instance()->id,
+            'assistantname' => 'Test assistant',
+            'connections' => [1 => 'OpenAI'],
+            'catalogues' => [],
+            'defaultvalues' => [],
+        ]);
+
+        $errors = $form->validation([
+            'chatmode' => 'inherit',
+            'maxoutputtokensmode' => 'inherit',
+            'instructionsmode' => 'inherit',
+            'conversationstartersmode' => 'inherit',
+            'toolsmode' => 'value',
+            'tools' => [],
+        ], []);
+
+        $this->assertArrayHasKey('tools', $errors);
     }
 
     /**

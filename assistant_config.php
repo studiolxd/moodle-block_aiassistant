@@ -98,6 +98,7 @@ $defaults = (object) [
     'instructionsmode' => 'inherit',
     'maxoutputtokensmode' => 'inherit',
     'conversationstartersmode' => 'inherit',
+    'toolsmode' => 'inherit',
     'modelsource' => !empty($catalogues[(int) array_key_first($connections)]) ? 'catalogue' : 'manual',
 ];
 if ($currentbinding) {

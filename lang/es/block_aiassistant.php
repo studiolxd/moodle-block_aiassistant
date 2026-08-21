@@ -60,6 +60,15 @@ $string['configuration:maxoutputtokensvalue'] = 'Máximo propio de tokens';
 $string['configuration:conversationstarters'] = 'Inicios de conversación';
 $string['configuration:conversationstarters_help'] = 'Un primer mensaje sugerido por línea, con un máximo de 20.';
 $string['configuration:conversationstartersvalue'] = 'Inicios propios';
+$string['configuration:tools'] = 'Herramientas';
+$string['configuration:tools_help'] = 'Herramientas de solo lectura que el modelo puede invocar para responder usando los datos propios del usuario en el curso. Requiere la capacidad "Ejecutar herramientas de lectura", concedida por defecto a estudiantes y profesores.';
+$string['configuration:toolsvalue'] = 'Herramientas activadas';
+$string['tool:course_info'] = 'Información del curso';
+$string['tool:calendar_events'] = 'Eventos del calendario';
+$string['tool:course_progress'] = 'Progreso del curso';
+$string['tool:course_grades'] = 'Calificaciones del curso';
+$string['tool:course_submissions'] = 'Entregas de tareas';
+$string['tool:course_participants'] = 'Participantes del curso';
 
 $string['assistant:add'] = 'Crear asistente';
 $string['assistant:edit'] = 'Editar asistente';
