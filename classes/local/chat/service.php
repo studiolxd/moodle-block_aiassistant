@@ -30,13 +30,20 @@ defined('MOODLE_INTERNAL') || die();
 
 /** Orchestrates effective config, durable runs, credentials, and providers. */
 final class service {
+    /** Synthetic tool name for the portable RAG knowledge base search, outside the tools registry. */
+    private const KNOWLEDGE_TOOL_NAME = 'search_knowledge_base';
+
+    /** Chunks returned per knowledge base search. */
+    private const KNOWLEDGE_TOP_K = 5;
+
     public function __construct(
         private ?resolver $resolver = null,
         private ?conversation_repository $conversations = null,
         private ?run_repository $runs = null,
         private ?connection_repository $connections = null,
         private ?chat_provider_manager $providers = null,
-        private ?rate_limiter $limiter = null
+        private ?rate_limiter $limiter = null,
+        private ?\block_aiassistant\local\knowledge\retriever $retriever = null
     ) {
         $this->resolver = $resolver ?? new resolver();
         $this->conversations = $conversations ?? new conversation_repository();
@@ -44,6 +51,7 @@ final class service {
         $this->connections = $connections ?? new connection_repository();
         $this->providers = $providers ?? new chat_provider_manager();
         $this->limiter = $limiter ?? new rate_limiter();
+        $this->retriever = $retriever ?? new \block_aiassistant\local\knowledge\retriever();
     }
 
     /** Execute a buffered provider response, running any tool rounds, and persist the outcome. */
@@ -270,7 +278,8 @@ final class service {
     private function resolve_tools_for_run(stdClass $run, array $config): array {
         $settings = is_array($config['settings'] ?? null) ? $config['settings'] : [];
         $enablednames = is_array($settings['tools'] ?? null) ? $settings['tools'] : [];
-        if (!$enablednames) {
+        $knowledgebaseids = $this->knowledge_base_ids_for_run($run);
+        if (!$enablednames && !$knowledgebaseids) {
             return [];
         }
         $conversation = $this->conversations->get_for_use((int) $run->conversationid);
@@ -278,11 +287,58 @@ final class service {
         if (!has_capability('block/aiassistant:executereadtools', $context)) {
             return [];
         }
-        return array_map(static fn(tool_interface $tool): chat_tool => new chat_tool(
+        $tools = array_map(static fn(tool_interface $tool): chat_tool => new chat_tool(
             $tool->get_name(),
             $tool->get_description(),
             $tool->get_parameters_schema()
         ), tool_registry::resolve($enablednames));
+        if ($knowledgebaseids && $this->knowledge_base_has_ready_documents($knowledgebaseids)) {
+            $tools[] = new chat_tool(
+                self::KNOWLEDGE_TOOL_NAME,
+                'Search this assistant\'s uploaded knowledge base documents for information relevant to '
+                    . 'the user\'s question. Always mention which document an answer came from.',
+                [
+                    'type' => 'object',
+                    'properties' => ['query' => [
+                        'type' => 'string',
+                        'description' => 'The search query, in the same language as the conversation.',
+                    ]],
+                    'required' => ['query'],
+                ]
+            );
+        }
+        return $tools;
+    }
+
+    /** @return int[] The run's assistant base and placement overlay knowledge base ids, if any. */
+    private function knowledge_base_ids_for_run(stdClass $run): array {
+        global $DB;
+
+        $ids = [];
+        $assistantscopeid = $DB->get_field('block_aiassistant_asst', 'configscopeid', ['id' => $run->assistantid]);
+        $placementscopeid = $DB->get_field('block_aiassistant_place', 'configscopeid', ['id' => $run->placementid]);
+        foreach ([$assistantscopeid, $placementscopeid] as $scopeid) {
+            if (!$scopeid) {
+                continue;
+            }
+            $kbaseid = $DB->get_field('block_aiassistant_kbase', 'id', ['scopeid' => $scopeid]);
+            if ($kbaseid) {
+                $ids[] = (int) $kbaseid;
+            }
+        }
+        return $ids;
+    }
+
+    /** @param int[] $knowledgebaseids */
+    private function knowledge_base_has_ready_documents(array $knowledgebaseids): bool {
+        global $DB;
+
+        [$insql, $inparams] = $DB->get_in_or_equal($knowledgebaseids, SQL_PARAMS_NAMED);
+        return $DB->record_exists_select(
+            'block_aiassistant_doc',
+            "knowledgebaseid $insql AND status = 'ready'",
+            $inparams
+        );
     }
 
     /** Apply the tool-call request event, then execute and persist each result. */
@@ -401,7 +457,8 @@ final class service {
                 ]));
                 continue;
             }
-            if (!$cancallexecute || !in_array($name, $enablednames, true)) {
+            $isknowledgetool = $name === self::KNOWLEDGE_TOOL_NAME;
+            if (!$cancallexecute || (!$isknowledgetool && !in_array($name, $enablednames, true))) {
                 $this->runs->apply_event($runid, new response_event('tool_result.received', $index + 1, [
                     'toolcallid' => $toolcallid,
                     'result' => [],
@@ -410,8 +467,18 @@ final class service {
                 continue;
             }
             try {
-                $tool = tool_registry::get($name);
-                $result = $tool->execute($context, (int) $conversation->userid, $arguments);
+                if ($isknowledgetool) {
+                    $knowledgebaseids = $this->knowledge_base_ids_for_run($run);
+                    $matches = $this->retriever->search(
+                        $knowledgebaseids,
+                        (string) ($arguments['query'] ?? ''),
+                        self::KNOWLEDGE_TOP_K
+                    );
+                    $result = ['matches' => $matches];
+                } else {
+                    $tool = tool_registry::get($name);
+                    $result = $tool->execute($context, (int) $conversation->userid, $arguments);
+                }
                 $errorcode = null;
             } catch (\Throwable $exception) {
                 $result = [];

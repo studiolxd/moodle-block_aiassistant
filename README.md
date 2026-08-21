@@ -92,7 +92,19 @@ documented in `planificacion-block-aiassistant-moodle.md`.
   for settings where extending has no clear meaning (chat binding, output token
   limit, web search, automatic context). The same mechanism is intended to be
   reused for base + overlay knowledge bases once RAG is implemented.
-- RAG/knowledge base is not implemented yet.
+- A portable RAG pipeline: OpenAI, Gemini, and Voyage AI embedding provider
+  adapters; a conservative-v1 text extractor (plain text, Markdown, HTML, CSV —
+  PDF/Word are not supported yet, pending a text-extraction library); a
+  paragraph-aware overlapping chunker; a knowledge document repository with
+  SHA-256-based version deduplication; an ad-hoc task that extracts, chunks,
+  embeds, and indexes each document version into the Moodle-database-backed
+  vector store (external Qdrant storage is not wired yet); and an exact
+  cosine-similarity retriever. Automatically offered to the model as a
+  `search_knowledge_base` tool — independent of the on-demand Tools setting —
+  whenever an assistant's base or a placement's overlay knowledge base has ready
+  documents, reusing the same multi-provider tool-calling loop built for the
+  Moodle tools. No management UI yet; documents are uploaded through the
+  repository API.
 
 ## Requirements
 

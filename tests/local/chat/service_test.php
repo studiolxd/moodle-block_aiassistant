@@ -13,10 +13,16 @@ namespace block_aiassistant\local\chat;
 use advanced_testcase;
 use block_aiassistant\local\contract\cancellation_interface;
 use block_aiassistant\local\contract\chat_provider_interface;
+use block_aiassistant\local\contract\embedding_provider_interface;
 use block_aiassistant\local\conversation\message_content;
+use block_aiassistant\local\knowledge\indexer;
+use block_aiassistant\local\knowledge\repository as knowledge_repository;
+use block_aiassistant\local\knowledge\retriever;
 use block_aiassistant\local\provider\chat_provider_manager;
+use block_aiassistant\local\provider\embedding_provider_manager;
 use block_aiassistant\local\provider\remote_exception;
 use context_course;
+use context_user;
 use stdClass;
 
 defined('MOODLE_INTERNAL') || die();
@@ -182,6 +188,60 @@ final class service_test extends advanced_testcase {
 
         $this->assertStringContainsString('Use course facts only.', $provider->lastrequest->instructions);
         $this->assertStringContainsString('Current Moodle course context:', $provider->lastrequest->instructions);
+    }
+
+    /** A ready knowledge base is offered as a search tool and its results reach the final answer. */
+    public function test_knowledge_base_is_searchable_as_a_tool(): void {
+        global $DB, $USER;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        [$conversationid, , $assistantid] = $this->create_configured_conversation();
+        $assistant = $DB->get_record('block_aiassistant_asst', ['id' => $assistantid], '*', MUST_EXIST);
+        $kbase = $DB->get_record('block_aiassistant_kbase', ['scopeid' => $assistant->configscopeid], '*', MUST_EXIST);
+        $context = \context::instance_by_id((int) $assistant->contextid, MUST_EXIST);
+
+        $documenttext = 'The enrolment key for this course is "moodle-rocks".';
+        $draftitemid = file_get_unused_draft_itemid();
+        get_file_storage()->create_file_from_string([
+            'contextid' => context_user::instance($USER->id)->id,
+            'component' => 'user',
+            'filearea' => 'draft',
+            'itemid' => $draftitemid,
+            'filepath' => '/',
+            'filename' => 'enrolment.txt',
+            'mimetype' => 'text/plain',
+        ], $documenttext);
+        $doc = (new knowledge_repository())->upload_document(
+            (int) $kbase->id,
+            $context,
+            $draftitemid,
+            (int) $USER->id
+        );
+        $query = 'What is the enrolment key?';
+        $embeddingmanager = new embedding_provider_manager([
+            'openai' => new test_embedding_provider([
+                $documenttext => [1.0, 0.0],
+                $query => [1.0, 0.0],
+            ]),
+        ]);
+        (new indexer(providers: $embeddingmanager))->process((int) $doc->currentversion);
+
+        $chatprovider = new test_knowledge_tool_provider();
+        $service = new service(
+            providers: new chat_provider_manager(['openai' => $chatprovider]),
+            retriever: new retriever(providers: $embeddingmanager)
+        );
+
+        $run = $service->execute($conversationid, 'knowledge-1', $query);
+
+        $this->assertSame('completed', $run->status);
+        $message = $DB->get_record('block_aiassistant_msg', ['id' => $run->responsemessageid], '*', MUST_EXIST);
+        $this->assertSame('The enrolment key is moodle-rocks.', message_content::get_text($message->contentjson));
+        $toolcall = $DB->get_record('block_aiassistant_toolcall', ['runid' => $run->id], '*', MUST_EXIST);
+        $this->assertSame('search_knowledge_base', $toolcall->toolname);
+        $this->assertSame('succeeded', $toolcall->status);
+        $this->assertStringContainsString('enrolment key', json_decode($toolcall->resultjson, true)['matches'][0]['text']);
     }
 
     /** @return array{0: int, 1: int} */
@@ -371,5 +431,62 @@ final class test_tool_calling_provider implements chat_provider_interface {
             'providerrequestid' => 'remote-tool-stream-2',
             'finishreason' => 'stop',
         ]);
+    }
+}
+
+/** Provider double that requests the knowledge base search tool, then answers using its result. */
+final class test_knowledge_tool_provider implements chat_provider_interface {
+    public int $bufferedcalls = 0;
+
+    public function get_provider_code(): string {
+        return 'openai';
+    }
+
+    public function create_response(stdClass $connection, string $apikey, chat_request $request): chat_response {
+        $this->bufferedcalls++;
+        if ($this->bufferedcalls === 1) {
+            return new chat_response(
+                'remote-knowledge-1',
+                $request->model,
+                '',
+                'tool_call',
+                new chat_usage(4, 0, 0, 0, []),
+                [new chat_tool_call('call_kb_1', 'search_knowledge_base', ['query' => 'What is the enrolment key?'])]
+            );
+        }
+        return new chat_response(
+            'remote-knowledge-2',
+            $request->model,
+            'The enrolment key is moodle-rocks.',
+            'stop',
+            new chat_usage(6, 4, 0, 0, [])
+        );
+    }
+
+    public function stream_response(
+        stdClass $connection,
+        string $apikey,
+        chat_request $request,
+        cancellation_interface $cancellation
+    ): \Traversable {
+        throw new \coding_exception('not used by this test');
+        yield;
+    }
+}
+
+/** Deterministic embedding double keyed by exact input text. */
+final class test_embedding_provider implements embedding_provider_interface {
+    /** @param array<string, float[]> $vectorsbytext */
+    public function __construct(private array $vectorsbytext) {
+    }
+
+    public function get_provider_code(): string {
+        return 'openai';
+    }
+
+    public function embed(stdClass $connection, string $apikey, string $model, array $texts): array {
+        $vectors = array_map(fn(string $text): array => $this->vectorsbytext[$text]
+            ?? throw new \coding_exception('Unexpected embedding input: ' . $text), $texts);
+        return ['vectors' => $vectors, 'dimension' => count(reset($vectors))];
     }
 }
