@@ -59,6 +59,10 @@ final class assistant_form extends moodleform {
         $mform->setDefault('enabled', 1);
         $mform->addHelpButton('enabled', 'assistant:enabled', 'block_aiassistant');
 
+        $mform->addElement('filemanager', 'avatarfile', get_string('assistant:avatar', 'block_aiassistant'),
+            null, \block_aiassistant\local\assistant\repository::AVATAR_FILE_OPTIONS);
+        $mform->addHelpButton('avatarfile', 'assistant:avatar', 'block_aiassistant');
+
         $this->add_action_buttons(true, get_string('savechanges'));
     }
 }

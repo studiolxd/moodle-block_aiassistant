@@ -13,6 +13,7 @@ namespace block_aiassistant\local\assistant;
 use context;
 use core\uuid;
 use moodle_exception;
+use moodle_url;
 use stdClass;
 
 defined('MOODLE_INTERNAL') || die();
@@ -27,6 +28,14 @@ defined('MOODLE_INTERNAL') || die();
 final class repository {
     /** @var int[] Context levels that may own an assistant. */
     private const ALLOWED_CONTEXT_LEVELS = [CONTEXT_SYSTEM, CONTEXT_COURSECAT, CONTEXT_COURSE];
+
+    /** @var array<string, mixed> Filemanager options shared by the form and file API calls. */
+    public const AVATAR_FILE_OPTIONS = [
+        'subdirs' => 0,
+        'maxfiles' => 1,
+        'maxbytes' => 2097152,
+        'accepted_types' => ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
+    ];
 
     /**
      * Return assistants owned by one context.
@@ -152,6 +161,7 @@ final class repository {
             'status' => empty($data['enabled']) ? 'disabled' : 'pending_configuration',
         ]);
         $transaction->allow_commit();
+        $this->save_avatar($context, $assistantid, $data);
 
         return $assistantid;
     }
@@ -183,6 +193,70 @@ final class repository {
             'timemodified' => time(),
         ]);
         $this->audit($context, 'assistant.updated', $assistantid, ['status' => $status]);
+        $this->save_avatar($context, $assistantid, $data);
+    }
+
+    /**
+     * Populate a filemanager draft area with the assistant's current avatar, if any.
+     *
+     * @param stdClass $defaults Form defaults, mutated with the draft item id.
+     */
+    public function prepare_avatar_draft_area(stdClass $assistant, stdClass $defaults): void {
+        $context = context::instance_by_id((int) $assistant->contextid, MUST_EXIST);
+        $draftitemid = 0;
+        file_prepare_draft_area(
+            $draftitemid,
+            $context->id,
+            'block_aiassistant',
+            'avatar',
+            (int) $assistant->id,
+            self::AVATAR_FILE_OPTIONS
+        );
+        $defaults->avatarfile = $draftitemid;
+    }
+
+    /** Return the assistant's avatar URL, or null when none has been uploaded. */
+    public function get_avatar_url(stdClass $assistant): ?moodle_url {
+        $fs = get_file_storage();
+        $files = $fs->get_area_files(
+            (int) $assistant->contextid,
+            'block_aiassistant',
+            'avatar',
+            (int) $assistant->id,
+            'itemid, filepath, filename',
+            false
+        );
+        $file = reset($files);
+        if (!$file) {
+            return null;
+        }
+        return moodle_url::make_pluginfile_url(
+            $file->get_contextid(),
+            'block_aiassistant',
+            'avatar',
+            $file->get_itemid(),
+            $file->get_filepath(),
+            $file->get_filename()
+        );
+    }
+
+    /**
+     * Persist the avatar filemanager draft area into permanent assistant-scoped storage.
+     *
+     * @param array<string, mixed> $data
+     */
+    private function save_avatar(context $context, int $assistantid, array $data): void {
+        if (!isset($data['avatarfile'])) {
+            return;
+        }
+        file_save_draft_area_files(
+            (int) $data['avatarfile'],
+            $context->id,
+            'block_aiassistant',
+            'avatar',
+            $assistantid,
+            self::AVATAR_FILE_OPTIONS
+        );
     }
 
     /**
@@ -215,6 +289,12 @@ final class repository {
         $DB->delete_records('block_aiassistant_asst', ['id' => $assistantid]);
         $DB->delete_records('block_aiassistant_cfgscope', ['id' => $assistant->configscopeid]);
         $transaction->allow_commit();
+        get_file_storage()->delete_area_files(
+            (int) $assistant->contextid,
+            'block_aiassistant',
+            'avatar',
+            $assistantid
+        );
     }
 
     /**

@@ -29,6 +29,10 @@ final class chat_view {
         $assistantcontext = context::instance_by_id((int) $placement->assistantcontextid, IGNORE_MISSING)
             ?: $usecontext;
         $name = format_string($placement->assistantname, true, ['context' => $assistantcontext]);
+        $avatarurl = (new \block_aiassistant\local\assistant\repository())->get_avatar_url((object) [
+            'id' => $placement->assistantid,
+            'contextid' => $placement->assistantcontextid,
+        ]);
         $effective = (new resolver())->resolve((int) $placement->id);
         $isdisabled = $effective->chatdisabled;
         $ispending = !$isdisabled && $effective->chat === null;
@@ -38,6 +42,7 @@ final class chat_view {
         return [
             'rootid' => $rootid,
             'name' => $name,
+            'avatarurl' => $avatarurl ? $avatarurl->out(false) : null,
             'description' => format_text($placement->assistantdescription, FORMAT_PLAIN, [
                 'context' => $assistantcontext,
             ]),
@@ -65,6 +70,7 @@ final class chat_view {
                 'hideBlockShell' => $hideblockshell,
                 'chatReady' => !$isdisabled && !$ispending && !$isguest,
                 'welcomeMessage' => (string) ($effective->settings->welcomemessage ?? ''),
+                'avatarUrl' => $avatarurl ? $avatarurl->out(false) : null,
             ], JSON_THROW_ON_ERROR),
         ];
     }

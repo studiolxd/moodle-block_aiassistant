@@ -146,6 +146,64 @@ final class repository_test extends advanced_testcase {
         $repository->create(context_module::instance($page->cmid), $this->assistant_data());
     }
 
+    /** The avatar filemanager area round-trips: save, resolve URL, replace, and delete. */
+    public function test_avatar_is_saved_resolved_and_cleaned_up(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $repository = new repository();
+        $context = context_system::instance();
+
+        $assistantid = $repository->create($context, $this->assistant_data([
+            'avatarfile' => $this->create_draft_avatar('first.png'),
+        ]));
+        $assistant = $repository->get_managed($assistantid);
+        $this->assertNotNull($repository->get_avatar_url($assistant));
+
+        $defaults = (object) [];
+        $repository->prepare_avatar_draft_area($assistant, $defaults);
+        $this->assertNotEmpty($defaults->avatarfile);
+
+        $repository->update($assistantid, $this->assistant_data([
+            'avatarfile' => $this->create_draft_avatar('second.png'),
+        ]));
+        $files = get_file_storage()->get_area_files(
+            $context->id,
+            'block_aiassistant',
+            'avatar',
+            $assistantid,
+            'itemid',
+            false
+        );
+        $this->assertCount(1, $files);
+        $this->assertSame('second.png', reset($files)->get_filename());
+
+        $repository->delete($assistantid);
+        $this->assertSame([], get_file_storage()->get_area_files(
+            $context->id,
+            'block_aiassistant',
+            'avatar',
+            $assistantid,
+            'itemid',
+            false
+        ));
+    }
+
+    /** Create a draft-area image file and return its draft item id. */
+    private function create_draft_avatar(string $filename): int {
+        global $USER;
+
+        $draftitemid = file_get_unused_draft_itemid();
+        get_file_storage()->create_file_from_string([
+            'contextid' => \context_user::instance($USER->id)->id,
+            'component' => 'user',
+            'filearea' => 'draft',
+            'itemid' => $draftitemid,
+            'filepath' => '/',
+            'filename' => $filename,
+        ], 'fake image bytes');
+        return $draftitemid;
+    }
+
     /**
      * Construct valid repository input with selected overrides.
      *

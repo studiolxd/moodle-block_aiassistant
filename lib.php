@@ -54,3 +54,46 @@ function block_aiassistant_print_admin_tabs(
         echo $OUTPUT->tabtree($tabs, $current);
     }
 }
+
+/**
+ * Serve an assistant's uploaded avatar image.
+ *
+ * Avatars are not sensitive; any authenticated, non-guest user may view one.
+ *
+ * @param stdClass|null $course
+ * @param stdClass|null $cm
+ * @param context $context
+ * @param string $filearea
+ * @param array $args
+ * @param bool $forcedownload
+ * @param array $options
+ * @return bool
+ */
+function block_aiassistant_pluginfile(
+    $course,
+    $cm,
+    context $context,
+    string $filearea,
+    array $args,
+    bool $forcedownload,
+    array $options = []
+): bool {
+    if ($filearea !== 'avatar') {
+        return false;
+    }
+    require_login();
+    if (isguestuser()) {
+        return false;
+    }
+    $itemid = (int) array_shift($args);
+    $filename = array_pop($args);
+    $filepath = $args ? '/' . implode('/', $args) . '/' : '/';
+
+    $fs = get_file_storage();
+    $file = $fs->get_file($context->id, 'block_aiassistant', 'avatar', $itemid, $filepath, $filename);
+    if (!$file || $file->is_directory()) {
+        return false;
+    }
+    send_stored_file($file, DAYSECS, 0, $forcedownload, $options);
+    return true;
+}

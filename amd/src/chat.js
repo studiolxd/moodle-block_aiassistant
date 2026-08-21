@@ -17,11 +17,24 @@ const randomId = () => {
     return `request-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 };
 
-const appendMessage = (container, role, text = '', formattedText = '') => {
+const appendMessage = (container, role, text = '', formattedText = '', avatarUrl = '') => {
+    const wrapper = document.createElement('div');
+    wrapper.className = role === 'user'
+        ? 'align-self-end d-flex flex-row-reverse align-items-start gap-2 mw-100'
+        : 'align-self-start d-flex align-items-start gap-2 mw-100';
+    if (role === 'assistant' && avatarUrl) {
+        const avatar = document.createElement('img');
+        avatar.src = avatarUrl;
+        avatar.alt = '';
+        avatar.width = 24;
+        avatar.height = 24;
+        avatar.className = 'rounded-circle flex-shrink-0 mt-1';
+        wrapper.append(avatar);
+    }
     const message = document.createElement('div');
     message.className = role === 'user'
-        ? 'align-self-end bg-primary text-white rounded p-2 mw-100'
-        : 'align-self-start bg-light border rounded p-2 mw-100';
+        ? 'bg-primary text-white rounded p-2 mw-100'
+        : 'bg-light border rounded p-2 mw-100';
     message.dataset.role = role;
     if (role === 'assistant' && formattedText !== '') {
         // This HTML has already been converted and sanitised by Moodle's format_text().
@@ -29,7 +42,8 @@ const appendMessage = (container, role, text = '', formattedText = '') => {
     } else {
         message.textContent = text;
     }
-    container.append(message);
+    wrapper.append(message);
+    container.append(wrapper);
     return message;
 };
 
@@ -135,7 +149,7 @@ export const init = (config) => {
         );
         messages.replaceChildren();
         if (!state.messages.length && config.welcomeMessage) {
-            const welcome = appendMessage(messages, 'assistant', config.welcomeMessage);
+            const welcome = appendMessage(messages, 'assistant', config.welcomeMessage, '', config.avatarUrl);
             welcome.dataset.role = 'welcome';
         }
         state.messages.forEach((item) => {
@@ -143,7 +157,9 @@ export const init = (config) => {
                 return;
             }
             const text = item.text || (item.role === 'assistant' ? config.responseFailed : '');
-            const element = appendMessage(messages, item.role, text, item.formattedtext || '');
+            const element = appendMessage(
+                messages, item.role, text, item.formattedtext || '', config.avatarUrl
+            );
             if (item.status === 'failed') {
                 element.classList.add('text-danger');
             } else if (item.status === 'cancelled') {
@@ -202,7 +218,7 @@ export const init = (config) => {
             return;
         }
         appendMessage(messages, 'user', text);
-        const responseMessage = appendMessage(messages, 'assistant');
+        const responseMessage = appendMessage(messages, 'assistant', '', '', config.avatarUrl);
         input.value = '';
         input.disabled = true;
         submit.disabled = true;

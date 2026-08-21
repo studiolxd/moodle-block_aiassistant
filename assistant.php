@@ -64,6 +64,7 @@ if ($form->is_cancelled()) {
 if ($assistant) {
     $defaults = clone $assistant;
     $defaults->enabled = $assistant->status !== 'disabled';
+    $repository->prepare_avatar_draft_area($assistant, $defaults);
     $form->set_data($defaults);
 }
 if ($data = $form->get_data()) {

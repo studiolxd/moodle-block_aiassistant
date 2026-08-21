@@ -72,8 +72,11 @@ documented in `planificacion-block-aiassistant-moodle.md`.
   buffered and streaming generation.
 - An independently inheritable welcome message shown to the user before their first
   message in a new conversation, with a site-wide default admin setting.
-- Remaining assistant settings (visible name/avatar, native provider web search,
-  automatic Moodle context) are not implemented yet.
+- An optional assistant avatar image (Moodle file API upload, served through a
+  dedicated pluginfile handler), shown next to the assistant's name in every
+  presentation header and next to each of its chat message bubbles.
+- Remaining assistant settings (native provider web search, automatic Moodle
+  context) are not implemented yet.
 
 ## Requirements
 

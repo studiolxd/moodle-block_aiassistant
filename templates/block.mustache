@@ -18,7 +18,10 @@
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2 class="modal-title fs-5" id="{{rootid}}-modal-title">{{name}}</h2>
+                    <h2 class="modal-title fs-5 d-flex align-items-center gap-2" id="{{rootid}}-modal-title">
+                        {{#avatarurl}}<img src="{{avatarurl}}" alt="" width="24" height="24" class="rounded-circle">{{/avatarurl}}
+                        {{name}}
+                    </h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"
                             aria-label="{{#str}} closebuttontitle {{/str}}"></button>
                 </div>
@@ -38,7 +41,10 @@
     <div class="offcanvas offcanvas-end" tabindex="-1" id="{{rootid}}-drawer" data-aiassistant-portal
          aria-labelledby="{{rootid}}-drawer-title">
         <div class="offcanvas-header">
-            <h2 class="offcanvas-title fs-5" id="{{rootid}}-drawer-title">{{name}}</h2>
+            <h2 class="offcanvas-title fs-5 d-flex align-items-center gap-2" id="{{rootid}}-drawer-title">
+                {{#avatarurl}}<img src="{{avatarurl}}" alt="" width="24" height="24" class="rounded-circle">{{/avatarurl}}
+                {{name}}
+            </h2>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
                     aria-label="{{#str}} closebuttontitle {{/str}}"></button>
         </div>
@@ -54,7 +60,10 @@
         <div class="collapse mb-2" id="{{rootid}}-floating-panel">
             <section class="card shadow block-aiassistant-floating-panel" aria-labelledby="{{rootid}}-floating-title">
                 <div class="card-header d-flex align-items-center justify-content-between gap-2">
-                    <h2 class="h6 mb-0" id="{{rootid}}-floating-title">{{name}}</h2>
+                    <h2 class="h6 mb-0 d-flex align-items-center gap-2" id="{{rootid}}-floating-title">
+                        {{#avatarurl}}<img src="{{avatarurl}}" alt="" width="20" height="20" class="rounded-circle">{{/avatarurl}}
+                        {{name}}
+                    </h2>
                     <button type="button" class="btn-close" data-bs-toggle="collapse"
                             data-bs-target="#{{rootid}}-floating-panel"
                             aria-controls="{{rootid}}-floating-panel"
