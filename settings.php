@@ -124,6 +124,17 @@ if ($ADMIN->fulltree) {
         70,
         6
     ));
+    $defaulttoolchoices = [];
+    foreach (\block_aiassistant\local\tools\registry::names() as $toolname) {
+        $defaulttoolchoices[$toolname] = get_string('tool:' . $toolname, 'block_aiassistant');
+    }
+    $settings->add(new admin_setting_configmulticheckbox(
+        'block_aiassistant/defaulttools',
+        get_string('settings:defaulttools', 'block_aiassistant'),
+        get_string('settings:defaulttools_desc', 'block_aiassistant'),
+        [],
+        $defaulttoolchoices
+    ));
     $defaultpresentationchoices = [];
     foreach (['inline', 'modal', 'drawer', 'floating', 'fullpage'] as $presentation) {
         $defaultpresentationchoices[$presentation] = get_string(

@@ -59,7 +59,7 @@ documented in `planificacion-block-aiassistant-moodle.md`.
   own assignment submissions, course participants), each capability-checked and
   scoped to the acting user's own data, independently inheritable per
   assistant/placement and configurable from the same admin forms as the other
-  parameters.
+  parameters, plus a site-wide default tools admin setting.
 - A durable tool-call loop in the chat orchestrator: persists each tool request and
   result as its own conversation message, replays full tool history on every
   provider turn, and enforces the configured maximum tool iterations and maximum

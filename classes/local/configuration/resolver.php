@@ -179,12 +179,16 @@ final class resolver {
         if ($tokens < 1) {
             $tokens = 4096;
         }
+        $tools = array_values(array_filter(
+            explode(',', (string) get_config('block_aiassistant', 'defaulttools')),
+            static fn(string $name): bool => $name !== ''
+        ));
 
         return [
             'instructions' => (string) get_config('block_aiassistant', 'defaultinstructions'),
             'maxoutputtokens' => $tokens,
             'conversationstarters' => array_slice($starters, 0, 20),
-            'tools' => [],
+            'tools' => array_values(array_intersect($tools, \block_aiassistant\local\tools\registry::names())),
         ];
     }
 

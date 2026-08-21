@@ -261,12 +261,13 @@ final class repository_test extends advanced_testcase {
         set_config('defaultinstructions', 'Site-wide instructions', 'block_aiassistant');
         set_config('defaultconversationstarters', "First question\nSecond question", 'block_aiassistant');
         set_config('maxoutputtokens', 3072, 'block_aiassistant');
+        set_config('defaulttools', 'course_progress,not_a_real_tool,course_grades', 'block_aiassistant');
 
         $this->assertSame([
             'instructions' => 'Site-wide instructions',
             'maxoutputtokens' => 3072,
             'conversationstarters' => ['First question', 'Second question'],
-            'tools' => [],
+            'tools' => ['course_progress', 'course_grades'],
         ], resolver::global_defaults());
     }
 
