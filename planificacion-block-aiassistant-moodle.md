@@ -3737,9 +3737,13 @@ aserciones y 0 fallos, además del notice externo conocido.
 
 - [x] Repositorio y servicios de conversaciones, mensajes y runs sobre las tablas
   existentes; historial completo normalizado en Moodle y separado por colocación.
-- [ ] Primera UI de chat Bootstrap/Mustache con modo de presentación configurable,
-  varios bloques por página, accesibilidad, móvil, starters, detener respuesta y
-  estados de error.
+- [x] Primera UI de chat Bootstrap/Mustache con modo de presentación configurable
+  (bloque, modal, drawer, ventana flotante, página completa), varios bloques por
+  página, starters, detener respuesta y estados de error. Esta casilla llevaba
+  desde `0.12.2-alpha` sin marcarse pese a que el trabajo ya estaba terminado —
+  corregido el 21 de agosto de 2026 al poner al día esta sección. Pendiente
+  exclusivamente: pruebas de accesibilidad dedicadas (ver 36.8) y la prueba
+  manual con conexiones Anthropic/Gemini reales (línea siguiente).
 - [x] Transporte autenticado para streaming con capability, contexto y `sesskey`.
 - [x] Registro de tokens, coste estimado (uso normalizado), latencia, proveedor y
   modelo desde la primera ejecución; cuotas, rate limiting y límites de
