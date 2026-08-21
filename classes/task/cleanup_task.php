@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace block_aiassistant\task;
 
+use block_aiassistant\local\conversation\cascade_deleter;
+
 defined('MOODLE_INTERNAL') || die();
 
 /**
@@ -44,36 +46,7 @@ final class cleanup_task extends \core\task\scheduled_task {
             'expiresat IS NOT NULL AND expiresat < :now',
             ['now' => $now]
         );
-        foreach (array_chunk($conversationids, 200) as $chunk) {
-            $this->delete_conversations($chunk);
-        }
-    }
-
-    /**
-     * Cascade-delete a batch of conversations and everything that references them.
-     *
-     * @param int[] $conversationids
-     */
-    private function delete_conversations(array $conversationids): void {
-        global $DB;
-
-        if (!$conversationids) {
-            return;
-        }
-        [$insql, $inparams] = $DB->get_in_or_equal($conversationids, SQL_PARAMS_NAMED);
-        $DB->delete_records_select(
-            'block_aiassistant_toolcall',
-            "runid IN (SELECT id FROM {block_aiassistant_run} WHERE conversationid $insql)",
-            $inparams
-        );
-        $DB->delete_records_select(
-            'block_aiassistant_usage',
-            "runid IN (SELECT id FROM {block_aiassistant_run} WHERE conversationid $insql)",
-            $inparams
-        );
-        $DB->delete_records_select('block_aiassistant_run', "conversationid $insql", $inparams);
-        $DB->delete_records_select('block_aiassistant_msg', "conversationid $insql", $inparams);
-        $DB->delete_records_select('block_aiassistant_conv', "id $insql", $inparams);
+        cascade_deleter::delete($conversationids);
     }
 
     /** Drop raw usage records once they age past the configured retention window. */

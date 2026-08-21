@@ -45,7 +45,10 @@ documented in `planificacion-block-aiassistant-moodle.md`.
   retention deadline (cascading messages, runs, and usage), prunes usage and audit
   records past their configured retention windows, and scrubs stale failed-run error
   detail.
-- Remaining assistant settings and Privacy API operations are not implemented yet.
+- A Privacy API provider covering conversations, messages, runs, usage, and audit
+  records: per-user context discovery, data export, and erasure (with the security
+  audit trail anonymised rather than deleted), plus bulk user-list support.
+- Remaining assistant settings are not implemented yet.
 
 ## Requirements
 
