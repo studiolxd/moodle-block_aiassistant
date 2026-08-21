@@ -103,8 +103,9 @@ documented in `planificacion-block-aiassistant-moodle.md`.
   `search_knowledge_base` tool — independent of the on-demand Tools setting —
   whenever an assistant's base or a placement's overlay knowledge base has ready
   documents, reusing the same multi-provider tool-calling loop built for the
-  Moodle tools. No management UI yet; documents are uploaded through the
-  repository API.
+  Moodle tools. A shared `knowledge.php` page (linked from both the assistant and
+  placement configuration pages) lets `manageknowledge` users upload, view the
+  processing status of, and delete documents in the base or overlay knowledge base.
 
 ## Requirements
 

@@ -144,5 +144,15 @@ if ($data = $form->get_configuration_data()) {
 echo $OUTPUT->header();
 block_aiassistant_print_admin_tabs('assistants', $context);
 echo $OUTPUT->heading(get_string('configuration:assistant', 'block_aiassistant'));
+if (has_capability('block/aiassistant:manageknowledge', $context)) {
+    echo html_writer::div(
+        html_writer::link(
+            new moodle_url('/blocks/aiassistant/knowledge.php', ['assistantid' => $assistantid]),
+            get_string('knowledge:managelink', 'block_aiassistant'),
+            ['class' => 'btn btn-outline-secondary']
+        ),
+        'mb-3'
+    );
+}
 $form->display();
 echo $OUTPUT->footer();

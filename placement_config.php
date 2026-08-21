@@ -159,5 +159,15 @@ if ($data = $form->get_configuration_data()) {
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('configuration:placement', 'block_aiassistant'));
 echo $OUTPUT->notification(get_string('configuration:placementinheritance', 'block_aiassistant'), 'info');
+if (has_capability('block/aiassistant:manageknowledge', $context)) {
+    echo html_writer::div(
+        html_writer::link(
+            new moodle_url('/blocks/aiassistant/knowledge.php', ['blockinstanceid' => $blockinstanceid]),
+            get_string('knowledge:managelink', 'block_aiassistant'),
+            ['class' => 'btn btn-outline-secondary']
+        ),
+        'mb-3'
+    );
+}
 $form->display();
 echo $OUTPUT->footer();

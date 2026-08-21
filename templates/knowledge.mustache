@@ -1,0 +1,34 @@
+{{!
+    @template block_aiassistant/knowledge
+
+    Knowledge base document listing for one assistant or placement.
+}}
+{{#hasdocuments}}
+<table class="generaltable w-100">
+    <thead>
+        <tr>
+            <th scope="col">{{#str}} knowledge:name, block_aiassistant {{/str}}</th>
+            <th scope="col">{{#str}} knowledge:statuscolumn, block_aiassistant {{/str}}</th>
+            <th scope="col">{{#str}} knowledge:modified, block_aiassistant {{/str}}</th>
+            <th scope="col"><span class="visually-hidden">{{#str}} actions {{/str}}</span></th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#documents}}
+        <tr>
+            <td>{{name}}</td>
+            <td><span class="badge bg-{{statusclass}}">{{status}}</span></td>
+            <td>{{timemodified}}</td>
+            <td>
+                <a href="{{deleteurl}}" class="btn btn-sm btn-outline-danger">
+                    {{#str}} knowledge:delete, block_aiassistant {{/str}}
+                </a>
+            </td>
+        </tr>
+        {{/documents}}
+    </tbody>
+</table>
+{{/hasdocuments}}
+{{^hasdocuments}}
+<p class="text-muted">{{#str}} knowledge:nodocuments, block_aiassistant {{/str}}</p>
+{{/hasdocuments}}
