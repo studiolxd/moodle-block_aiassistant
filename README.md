@@ -41,8 +41,11 @@ documented in `planificacion-block-aiassistant-moodle.md`.
 - Per-block placement overrides and an effective configuration resolver for the
   global → assistant → placement chain.
 - Installation and block loading verified on Moodle 5.2.2.
-- Remaining assistant settings, background tasks, and Privacy API operations are not
-  implemented yet.
+- A daily scheduled task that deletes conversations past their per-conversation
+  retention deadline (cascading messages, runs, and usage), prunes usage and audit
+  records past their configured retention windows, and scrubs stale failed-run error
+  detail.
+- Remaining assistant settings and Privacy API operations are not implemented yet.
 
 ## Requirements
 
