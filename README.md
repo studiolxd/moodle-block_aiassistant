@@ -51,6 +51,10 @@ documented in `planificacion-block-aiassistant-moodle.md`.
 - Enforced global rate, daily quota, and concurrency limits (per user and per
   course) ahead of every new generation request, using the previously
   configuration-only limit settings.
+- Automatic retry with backoff for transient provider failures (network errors,
+  rate limiting, server errors) on buffered responses and on establishing a
+  streaming connection, bounded by the configured maximum retries. Failures that
+  occur after a stream has started delivering content are never retried.
 - Remaining assistant settings are not implemented yet.
 
 ## Requirements

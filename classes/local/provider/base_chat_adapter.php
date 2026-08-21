@@ -30,31 +30,67 @@ abstract class base_chat_adapter implements chat_provider_interface {
     protected function post_json(string $url, array $headers, array $payload): array {
         $timeout = (int) get_config('block_aiassistant', 'requesttimeout');
         $timeout = max(5, $timeout > 0 ? $timeout : 120);
-        try {
-            $response = $this->client->post($url, [
-                'headers' => ['Content-Type' => 'application/json'] + $headers,
-                'json' => $payload,
-                'connect_timeout' => min(10, $timeout),
-                'timeout' => $timeout,
-                'http_errors' => false,
-                'allow_redirects' => false,
-            ]);
-        } catch (GuzzleException $exception) {
-            throw new remote_exception('transport');
+        return $this->with_retries(function () use ($url, $headers, $payload, $timeout): array {
+            try {
+                $response = $this->client->post($url, [
+                    'headers' => ['Content-Type' => 'application/json'] + $headers,
+                    'json' => $payload,
+                    'connect_timeout' => min(10, $timeout),
+                    'timeout' => $timeout,
+                    'http_errors' => false,
+                    'allow_redirects' => false,
+                ]);
+            } catch (GuzzleException $exception) {
+                throw new remote_exception('transport');
+            }
+            $status = $response->getStatusCode();
+            if ($status < 200 || $status >= 300) {
+                throw new remote_exception('http_' . $status);
+            }
+            try {
+                $decoded = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+            } catch (\JsonException $exception) {
+                throw new remote_exception('invalid_response');
+            }
+            if (!is_array($decoded)) {
+                throw new remote_exception('invalid_response');
+            }
+            return $decoded;
+        });
+    }
+
+    /**
+     * Retry only the categories of failure that a fresh identical request could plausibly
+     * fix: network transport failures, provider rate limiting, and provider server errors.
+     * Never retries once any response content has been produced (see post_sse).
+     *
+     * @template T
+     * @param callable(): T $attempt
+     * @return T
+     */
+    private function with_retries(callable $attempt) {
+        $maxretries = max(0, (int) get_config('block_aiassistant', 'maxretries'));
+        for ($attemptnumber = 0; ; $attemptnumber++) {
+            try {
+                return $attempt();
+            } catch (remote_exception $exception) {
+                if ($attemptnumber >= $maxretries || !$this->is_retryable($exception)) {
+                    throw $exception;
+                }
+                usleep(min(2000000, 200000 * (2 ** $attemptnumber)));
+            }
         }
-        $status = $response->getStatusCode();
-        if ($status < 200 || $status >= 300) {
-            throw new remote_exception('http_' . $status);
+    }
+
+    private function is_retryable(remote_exception $exception): bool {
+        if ($exception->errorcategory === 'transport') {
+            return true;
         }
-        try {
-            $decoded = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
-        } catch (\JsonException $exception) {
-            throw new remote_exception('invalid_response');
+        if (preg_match('/^http_(\d{3})$/', $exception->errorcategory, $matches) === 1) {
+            $status = (int) $matches[1];
+            return $status === 429 || $status >= 500;
         }
-        if (!is_array($decoded)) {
-            throw new remote_exception('invalid_response');
-        }
-        return $decoded;
+        return false;
     }
 
     /**
@@ -73,24 +109,30 @@ abstract class base_chat_adapter implements chat_provider_interface {
         $timeout = (int) get_config('block_aiassistant', 'requesttimeout');
         $timeout = max(5, $timeout > 0 ? $timeout : 120);
         $cancellation->throw_if_cancelled();
-        try {
-            $response = $this->client->post($url, [
-                'headers' => ['Content-Type' => 'application/json', 'Accept' => 'text/event-stream'] + $headers,
-                'json' => $payload,
-                'connect_timeout' => min(10, $timeout),
-                'timeout' => $timeout,
-                'read_timeout' => min(15, $timeout),
-                'stream' => true,
-                'http_errors' => false,
-                'allow_redirects' => false,
-            ]);
-        } catch (GuzzleException $exception) {
-            throw new remote_exception('transport');
-        }
-        $status = $response->getStatusCode();
-        if ($status < 200 || $status >= 300) {
-            throw new remote_exception('http_' . $status);
-        }
+        // Only the connection attempt itself is retried: once headers are back with a
+        // success status, any failure while reading the body may follow partially
+        // delivered output, so it must surface as a terminal failure, not a retry.
+        $response = $this->with_retries(function () use ($url, $headers, $payload, $timeout) {
+            try {
+                $response = $this->client->post($url, [
+                    'headers' => ['Content-Type' => 'application/json', 'Accept' => 'text/event-stream'] + $headers,
+                    'json' => $payload,
+                    'connect_timeout' => min(10, $timeout),
+                    'timeout' => $timeout,
+                    'read_timeout' => min(15, $timeout),
+                    'stream' => true,
+                    'http_errors' => false,
+                    'allow_redirects' => false,
+                ]);
+            } catch (GuzzleException $exception) {
+                throw new remote_exception('transport');
+            }
+            $status = $response->getStatusCode();
+            if ($status < 200 || $status >= 300) {
+                throw new remote_exception('http_' . $status);
+            }
+            return $response;
+        });
 
         $body = $response->getBody();
         $buffer = '';

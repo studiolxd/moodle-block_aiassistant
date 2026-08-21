@@ -211,6 +211,56 @@ final class chat_adapters_test extends advanced_testcase {
         $this->assertSame([], $events[0]->payload);
     }
 
+    public function test_buffered_request_retries_transient_failures_and_succeeds(): void {
+        $this->resetAfterTest();
+        set_config('maxretries', 2, 'block_aiassistant');
+        $mock = new MockHandler([
+            new Response(503, [], 'Service unavailable'),
+            new Response(200, [], json_encode([
+                'id' => 'resp_retry',
+                'model' => 'gpt-test',
+                'status' => 'completed',
+                'output' => [[
+                    'type' => 'message',
+                    'content' => [['type' => 'output_text', 'text' => 'Recovered']],
+                ]],
+                'usage' => ['input_tokens' => 1, 'output_tokens' => 1],
+            ], JSON_THROW_ON_ERROR)),
+        ]);
+        $adapter = new openai_chat_adapter(new http_client(['mock' => $mock]));
+
+        $result = $adapter->create_response(
+            (object) ['nonsecretjson' => '{}'],
+            'secret-test',
+            $this->request('gpt-test')
+        );
+
+        $this->assertSame('Recovered', $result->text);
+        $this->assertSame(0, count($mock));
+    }
+
+    public function test_buffered_request_does_not_retry_non_transient_failures(): void {
+        $this->resetAfterTest();
+        set_config('maxretries', 3, 'block_aiassistant');
+        $mock = new MockHandler([
+            new Response(400, [], 'Bad request'),
+            new Response(200, [], json_encode(['id' => 'unused'], JSON_THROW_ON_ERROR)),
+        ]);
+        $adapter = new openai_chat_adapter(new http_client(['mock' => $mock]));
+
+        try {
+            $adapter->create_response(
+                (object) ['nonsecretjson' => '{}'],
+                'secret-test',
+                $this->request('gpt-test')
+            );
+            $this->fail('Expected a remote_exception for a non-retryable failure.');
+        } catch (remote_exception $exception) {
+            $this->assertSame('http_400', $exception->errorcategory);
+        }
+        $this->assertSame(1, count($mock));
+    }
+
     public function test_chat_manager_exposes_all_initial_providers(): void {
         $manager = new chat_provider_manager();
 
