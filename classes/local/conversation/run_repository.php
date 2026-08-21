@@ -22,7 +22,11 @@ defined('MOODLE_INTERNAL') || die();
 
 /** Transactional lifecycle for one provider response execution. */
 final class run_repository {
+    /** @var string[] Statuses that will never receive another event. */
     private const TERMINAL_STATUSES = ['completed', 'cancelled', 'failed'];
+
+    /** @var string[] Statuses counted as an active, in-progress generation. */
+    public const ACTIVE_STATUSES = ['queued', 'running', 'waiting_tool', 'cancel_requested'];
 
     public function __construct(private ?repository $conversations = null) {
         $this->conversations = $conversations ?? new repository();

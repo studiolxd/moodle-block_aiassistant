@@ -48,6 +48,9 @@ documented in `planificacion-block-aiassistant-moodle.md`.
 - A Privacy API provider covering conversations, messages, runs, usage, and audit
   records: per-user context discovery, data export, and erasure (with the security
   audit trail anonymised rather than deleted), plus bulk user-list support.
+- Enforced global rate, daily quota, and concurrency limits (per user and per
+  course) ahead of every new generation request, using the previously
+  configuration-only limit settings.
 - Remaining assistant settings are not implemented yet.
 
 ## Requirements

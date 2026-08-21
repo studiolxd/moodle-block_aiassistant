@@ -99,6 +99,26 @@ final class service_test extends advanced_testcase {
         $this->assertSame('failed', $message->status);
     }
 
+    /** A rate limit blocks a genuinely new request but never an idempotent retry. */
+    public function test_rate_limit_blocks_new_requests_not_retries(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        set_config('ratelimitwindow', 600, 'block_aiassistant');
+        set_config('ratelimitrequests', 1, 'block_aiassistant');
+        [$conversationid] = $this->create_configured_conversation();
+        $provider = new test_chat_provider();
+        $service = new service(providers: new chat_provider_manager(['openai' => $provider]));
+
+        $first = $service->execute($conversationid, 'limited-1', 'Hello provider');
+        $this->assertSame('completed', $first->status);
+
+        $retry = $service->execute($conversationid, 'limited-1', 'Ignored retry body');
+        $this->assertSame((int) $first->id, (int) $retry->id);
+
+        $this->expectException(\moodle_exception::class);
+        $service->execute($conversationid, 'limited-2', 'This should be blocked');
+    }
+
     /** @return array{0: int, 1: int} */
     private function create_configured_conversation(): array {
         global $DB;

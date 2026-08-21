@@ -17,8 +17,10 @@ use block_aiassistant\local\contract\chat_provider_interface;
 use block_aiassistant\local\conversation\message_content;
 use block_aiassistant\local\conversation\repository as conversation_repository;
 use block_aiassistant\local\conversation\run_repository;
+use block_aiassistant\local\limits\rate_limiter;
 use block_aiassistant\local\provider\chat_provider_manager;
 use block_aiassistant\local\provider\remote_exception;
+use context;
 use moodle_exception;
 use stdClass;
 
@@ -31,13 +33,15 @@ final class service {
         private ?conversation_repository $conversations = null,
         private ?run_repository $runs = null,
         private ?connection_repository $connections = null,
-        private ?chat_provider_manager $providers = null
+        private ?chat_provider_manager $providers = null,
+        private ?rate_limiter $limiter = null
     ) {
         $this->resolver = $resolver ?? new resolver();
         $this->conversations = $conversations ?? new conversation_repository();
         $this->runs = $runs ?? new run_repository($this->conversations);
         $this->connections = $connections ?? new connection_repository();
         $this->providers = $providers ?? new chat_provider_manager();
+        $this->limiter = $limiter ?? new rate_limiter();
     }
 
     /** Execute a buffered provider response and persist every normalised outcome. */
@@ -123,6 +127,10 @@ final class service {
         if ($configuration->chat === null || $configuration->chatdisabled) {
             throw new moodle_exception('error:chatnotconfigured', 'block_aiassistant');
         }
+        $this->limiter->enforce(
+            context::instance_by_id((int) $conversation->contextid, MUST_EXIST),
+            (int) $conversation->userid
+        );
         $snapshot = [
             'provider' => $configuration->chat->providercode,
             'connectionid' => $configuration->chat->connectionid,
