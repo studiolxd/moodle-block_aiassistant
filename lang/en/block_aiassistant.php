@@ -101,6 +101,7 @@ $string['error:cataloguemodelrequired'] = 'Select an available catalogue model o
 $string['error:instructionsrequired'] = 'Enter custom instructions, or choose inherit or disable.';
 $string['error:maxoutputtokens'] = 'Enter a token maximum between 1 and the global maximum ({$a}).';
 $string['error:startersrequired'] = 'Enter between 1 and 20 conversation starters, one per line and no more than 500 characters each.';
+$string['error:toolsrequired'] = 'Select at least one tool, or choose inherit or disable.';
 $string['error:unknownsetting'] = 'The requested assistant setting is not recognised.';
 
 $string['provider:openai'] = 'OpenAI';

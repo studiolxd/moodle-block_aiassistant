@@ -124,7 +124,7 @@ final class resolver {
                     continue;
                 }
                 if ($setting->valuemode === 'disabled') {
-                    $settings[$setting->settingkey] = $setting->settingkey === 'conversationstarters'
+                    $settings[$setting->settingkey] = in_array($setting->settingkey, ['conversationstarters', 'tools'], true)
                         ? []
                         : null;
                     continue;
@@ -164,7 +164,7 @@ final class resolver {
     /**
      * Return the functional defaults configured by the site administrator.
      *
-     * @return array{instructions: string, maxoutputtokens: int|null, conversationstarters: string[]}
+     * @return array{instructions: string, maxoutputtokens: int|null, conversationstarters: string[], tools: string[]}
      */
     public static function global_defaults(): array {
         $starters = preg_split('/\R/u', (string) get_config(
@@ -184,6 +184,7 @@ final class resolver {
             'instructions' => (string) get_config('block_aiassistant', 'defaultinstructions'),
             'maxoutputtokens' => $tokens,
             'conversationstarters' => array_slice($starters, 0, 20),
+            'tools' => [],
         ];
     }
 

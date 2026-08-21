@@ -166,6 +166,7 @@ final class repository {
             'instructions' => 'instructionsmode',
             'maxoutputtokens' => 'maxoutputtokensmode',
             'conversationstarters' => 'conversationstartersmode',
+            'tools' => 'toolsmode',
         ];
         foreach ($settingschema as $settingkey => $modekey) {
             if (!array_key_exists($modekey, $data)) {
@@ -324,6 +325,17 @@ final class repository {
                 }
             }
             return $lines;
+        }
+        if ($settingkey === 'tools') {
+            $requested = (array) ($data['tools'] ?? []);
+            $names = array_values(array_intersect(
+                array_map('strval', $requested),
+                \block_aiassistant\local\tools\registry::names()
+            ));
+            if (!$names) {
+                throw new moodle_exception('error:toolsrequired', 'block_aiassistant');
+            }
+            return $names;
         }
         throw new moodle_exception('error:unknownsetting', 'block_aiassistant');
     }

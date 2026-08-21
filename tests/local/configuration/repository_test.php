@@ -229,6 +229,7 @@ final class repository_test extends advanced_testcase {
             'instructions' => 'Site-wide instructions',
             'maxoutputtokens' => 3072,
             'conversationstarters' => ['First question', 'Second question'],
+            'tools' => [],
         ], resolver::global_defaults());
     }
 

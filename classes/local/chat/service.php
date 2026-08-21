@@ -20,6 +20,8 @@ use block_aiassistant\local\conversation\run_repository;
 use block_aiassistant\local\limits\rate_limiter;
 use block_aiassistant\local\provider\chat_provider_manager;
 use block_aiassistant\local\provider\remote_exception;
+use block_aiassistant\local\tools\registry as tool_registry;
+use block_aiassistant\local\tools\tool_interface;
 use context;
 use moodle_exception;
 use stdClass;
@@ -44,7 +46,7 @@ final class service {
         $this->limiter = $limiter ?? new rate_limiter();
     }
 
-    /** Execute a buffered provider response and persist every normalised outcome. */
+    /** Execute a buffered provider response, running any tool rounds, and persist the outcome. */
     public function execute(int $conversationid, string $clientrequestid, string $text): stdClass {
         $run = $this->prepare($conversationid, $clientrequestid, $text);
         if (!$this->runs->claim((int) $run->id)) {
@@ -52,25 +54,38 @@ final class service {
         }
 
         try {
-            [$provider, $connection, $apikey, $request] = $this->provider_request($run);
-            $response = $provider->create_response($connection, $apikey, $request);
-            $this->runs->apply_event((int) $run->id, new response_event('response.started', 0, [
-                'providerrequestid' => $response->providerrequestid,
-            ]));
-            $this->runs->apply_event((int) $run->id, new response_event('text.delta', 1, [
-                'text' => $response->text,
-            ]));
-            $this->runs->apply_event((int) $run->id, new response_event('usage.updated', 2, [
-                'inputtokens' => $response->usage->inputtokens,
-                'outputtokens' => $response->usage->outputtokens,
-                'cachedtokens' => $response->usage->cachedtokens,
-                'reasoningtokens' => $response->usage->reasoningtokens,
-                'providerusage' => $response->usage->providerusage,
-            ]));
-            return $this->runs->apply_event((int) $run->id, new response_event('response.completed', 3, [
-                'providerrequestid' => $response->providerrequestid,
-                'finishreason' => $response->finishreason,
-            ]));
+            [$provider, $connection, $apikey] = $this->provider_request($run);
+            $sequence = 0;
+            $this->runs->apply_event((int) $run->id, new response_event('response.started', $sequence++));
+            $iterations = 0;
+            $maxiterations = $this->max_tool_iterations();
+            while (true) {
+                $request = $this->build_request($run);
+                $response = $provider->create_response($connection, $apikey, $request);
+                if ($response->toolcalls) {
+                    if (++$iterations > $maxiterations) {
+                        return $this->runs->apply_event((int) $run->id, new response_event('response.failed', $sequence, [
+                            'errorcode' => 'tool_iteration_limit',
+                        ]));
+                    }
+                    $this->execute_tool_round((int) $run->id, $response->toolcalls);
+                    continue;
+                }
+                $this->runs->apply_event((int) $run->id, new response_event('text.delta', $sequence++, [
+                    'text' => $response->text,
+                ]));
+                $this->runs->apply_event((int) $run->id, new response_event('usage.updated', $sequence++, [
+                    'inputtokens' => $response->usage->inputtokens,
+                    'outputtokens' => $response->usage->outputtokens,
+                    'cachedtokens' => $response->usage->cachedtokens,
+                    'reasoningtokens' => $response->usage->reasoningtokens,
+                    'providerusage' => $response->usage->providerusage,
+                ]));
+                return $this->runs->apply_event((int) $run->id, new response_event('response.completed', $sequence, [
+                    'providerrequestid' => $response->providerrequestid,
+                    'finishreason' => $response->finishreason,
+                ]));
+            }
         } catch (remote_exception $exception) {
             return $this->runs->apply_event((int) $run->id, new response_event('response.failed', 0, [
                 'errorcode' => $exception->errorcategory,
@@ -83,7 +98,7 @@ final class service {
         }
     }
 
-    /** Start a durable streaming response. Iterating events performs the remote call. */
+    /** Start a durable streaming response. Iterating events performs the remote call(s). */
     public function stream(
         int $conversationid,
         string $clientrequestid,
@@ -96,7 +111,7 @@ final class service {
         }
         $cancellation = $cancellation ?? new null_cancellation();
         try {
-            [$provider, $connection, $apikey, $request] = $this->provider_request($run);
+            [$provider, $connection, $apikey] = $this->provider_request($run);
         } catch (\Throwable $exception) {
             $failure = new response_event('response.failed', 0, [
                 'errorcode' => $exception instanceof remote_exception
@@ -110,10 +125,7 @@ final class service {
                 true
             );
         }
-        $events = $this->persisted_stream(
-            (int) $run->id,
-            $provider->stream_response($connection, $apikey, $request, $cancellation)
-        );
+        $events = $this->persisted_stream((int) $run->id, $provider, $connection, $apikey, $cancellation);
         return new stream_execution($this->reload_run((int) $run->id), $events, true);
     }
 
@@ -150,7 +162,7 @@ final class service {
     }
 
     /**
-     * @return array{0: chat_provider_interface, 1: stdClass, 2: string, 3: chat_request}
+     * @return array{0: chat_provider_interface, 1: stdClass, 2: string}
      */
     private function provider_request(stdClass $run): array {
         $snapshot = json_decode($run->configsnapshot, true, 32, JSON_THROW_ON_ERROR);
@@ -159,41 +171,144 @@ final class service {
         }
         $config = $snapshot['config'];
         $providercode = (string) ($config['provider'] ?? '');
-        $settings = is_array($config['settings'] ?? null) ? $config['settings'] : [];
         $connection = $this->connections->get((int) $run->chatconnectionid);
         if (!$connection->enabled || $connection->providercode !== $providercode) {
             throw new remote_exception('connection_unavailable');
         }
         $provider = $this->providers->get((string) $connection->providercode);
         $apikey = $this->connections->get_api_key($connection);
+        return [$provider, $connection, $apikey];
+    }
+
+    /**
+     * Build the request for the next provider call from durable conversation state.
+     *
+     * Re-reads the full persisted history on every call (including any earlier tool
+     * rounds of this run) so each turn is built from the single source of truth.
+     */
+    private function build_request(stdClass $run): chat_request {
+        $snapshot = json_decode($run->configsnapshot, true, 32, JSON_THROW_ON_ERROR);
+        $config = $snapshot['config'];
+        $settings = is_array($config['settings'] ?? null) ? $config['settings'] : [];
         $messages = [];
         foreach ($this->conversations->get_messages_for_use((int) $run->conversationid) as $message) {
-            if ($message->status !== 'complete' || !in_array($message->role, ['user', 'assistant'], true)) {
+            if ($message->status !== 'complete') {
                 continue;
             }
-            $messages[] = new chat_message($message->role, message_content::get_text($message->contentjson));
+            $blocktype = message_content::block_type($message->contentjson);
+            if ($blocktype === 'text' && in_array($message->role, ['user', 'assistant'], true)) {
+                $messages[] = new chat_message($message->role, message_content::get_text($message->contentjson));
+            } else if ($blocktype === 'tool_calls' && $message->role === 'assistant') {
+                $toolcalls = array_map(static fn(array $call): chat_tool_call => new chat_tool_call(
+                    (string) $call['id'],
+                    (string) $call['name'],
+                    is_array($call['arguments'] ?? null) ? $call['arguments'] : []
+                ), message_content::get_tool_calls($message->contentjson));
+                $messages[] = new chat_message('assistant', '', $toolcalls);
+            } else if ($blocktype === 'tool_result' && $message->role === 'tool') {
+                $toolresult = message_content::get_tool_result($message->contentjson);
+                $messages[] = new chat_message(
+                    'tool',
+                    json_encode($toolresult['result'], JSON_THROW_ON_ERROR),
+                    [],
+                    $toolresult['toolcallid']
+                );
+            }
         }
-        $request = new chat_request(
+        return new chat_request(
             (string) $run->modelcode,
             $messages,
             (string) ($settings['instructions'] ?? ''),
-            isset($settings['maxoutputtokens'])
-                ? (int) $settings['maxoutputtokens']
-                : null,
-            ['runid' => (string) $run->publicid]
+            isset($settings['maxoutputtokens']) ? (int) $settings['maxoutputtokens'] : null,
+            ['runid' => (string) $run->publicid],
+            $this->resolve_tools_for_run($run, $config)
         );
-        return [$provider, $connection, $apikey, $request];
     }
 
-    /** @param \Traversable<response_event> $events @return \Generator<response_event> */
-    private function persisted_stream(int $runid, \Traversable $events): \Generator {
+    /** @param array<string, mixed> $config @return chat_tool[] */
+    private function resolve_tools_for_run(stdClass $run, array $config): array {
+        $settings = is_array($config['settings'] ?? null) ? $config['settings'] : [];
+        $enablednames = is_array($settings['tools'] ?? null) ? $settings['tools'] : [];
+        if (!$enablednames) {
+            return [];
+        }
+        $conversation = $this->conversations->get_for_use((int) $run->conversationid);
+        $context = context::instance_by_id((int) $conversation->contextid, MUST_EXIST);
+        if (!has_capability('block/aiassistant:executereadtools', $context)) {
+            return [];
+        }
+        return array_map(static fn(tool_interface $tool): chat_tool => new chat_tool(
+            $tool->get_name(),
+            $tool->get_description(),
+            $tool->get_parameters_schema()
+        ), tool_registry::resolve($enablednames));
+    }
+
+    /** Apply the tool-call request event, then execute and persist each result. */
+    private function execute_tool_round(int $runid, array $toolcalls): void {
+        $this->runs->apply_event($runid, new response_event('tool_call.requested', 0, [
+            'toolcalls' => array_map(static fn(chat_tool_call $call): array => [
+                'id' => $call->id,
+                'name' => $call->name,
+                'arguments' => $call->arguments,
+            ], $toolcalls),
+        ]));
+        $this->execute_tool_round_from_payload($runid, array_map(static fn(chat_tool_call $call): array => [
+            'id' => $call->id,
+            'name' => $call->name,
+            'arguments' => $call->arguments,
+        ], $toolcalls));
+    }
+
+    private function max_tool_iterations(): int {
+        return max(1, (int) get_config('block_aiassistant', 'maxtooliterations'));
+    }
+
+    /**
+     * Drive one or more provider turns, executing tool rounds between them, yielding
+     * every event as it is persisted.
+     *
+     * @return \Generator<response_event>
+     */
+    private function persisted_stream(
+        int $runid,
+        chat_provider_interface $provider,
+        stdClass $connection,
+        string $apikey,
+        cancellation_interface $cancellation
+    ): \Generator {
         try {
-            foreach ($events as $event) {
-                if (!$event instanceof response_event) {
-                    throw new \coding_exception('Provider emitted an invalid chat event');
+            $iterations = 0;
+            while (true) {
+                $request = $this->build_request($this->reload_run($runid));
+                $toolcalls = null;
+                $terminal = false;
+                foreach ($provider->stream_response($connection, $apikey, $request, $cancellation) as $event) {
+                    if (!$event instanceof response_event) {
+                        throw new \coding_exception('Provider emitted an invalid chat event');
+                    }
+                    if ($event->type === 'tool_call.requested') {
+                        $toolcalls = $event->payload['toolcalls'] ?? [];
+                    }
+                    $this->runs->apply_event($runid, $event);
+                    yield $event;
+                    if (in_array($event->type, ['response.completed', 'response.cancelled', 'response.failed'], true)) {
+                        $terminal = true;
+                        return;
+                    }
                 }
-                $this->runs->apply_event($runid, $event);
-                yield $event;
+                if ($terminal || $toolcalls === null) {
+                    break;
+                }
+                if (++$iterations > $this->max_tool_iterations()) {
+                    $failure = new response_event('response.failed', PHP_INT_MAX, [
+                        'errorcode' => 'tool_iteration_limit',
+                    ]);
+                    $this->runs->apply_event($runid, $failure);
+                    yield $failure;
+                    return;
+                }
+                $this->execute_tool_round_from_payload($runid, $toolcalls);
             }
             $run = $this->reload_run($runid);
             if (!in_array($run->status, ['completed', 'cancelled', 'failed'], true)) {
@@ -214,6 +329,58 @@ final class service {
                 $this->runs->apply_event($runid, $failure);
                 yield $failure;
             }
+        }
+    }
+
+    /**
+     * Execute one tool round's calls and persist each result. The 'tool_call.requested'
+     * event for this round must already be applied before calling this.
+     *
+     * @param array<int, array{id: string, name: string, arguments: array<string, mixed>}> $rawtoolcalls
+     */
+    private function execute_tool_round_from_payload(int $runid, array $rawtoolcalls): void {
+        $run = $this->reload_run($runid);
+        $conversation = $this->conversations->get_for_use((int) $run->conversationid);
+        $context = context::instance_by_id((int) $conversation->contextid, MUST_EXIST);
+        $snapshot = json_decode($run->configsnapshot, true, 32, JSON_THROW_ON_ERROR);
+        $settings = is_array($snapshot['config']['settings'] ?? null) ? $snapshot['config']['settings'] : [];
+        $enablednames = is_array($settings['tools'] ?? null) ? $settings['tools'] : [];
+        $cancallexecute = has_capability('block/aiassistant:executereadtools', $context);
+        $maxparallel = max(1, (int) get_config('block_aiassistant', 'maxparalleltools'));
+
+        foreach ($rawtoolcalls as $index => $call) {
+            $toolcallid = (string) ($call['id'] ?? '');
+            $name = (string) ($call['name'] ?? '');
+            $arguments = is_array($call['arguments'] ?? null) ? $call['arguments'] : [];
+            if ($index >= $maxparallel) {
+                $this->runs->apply_event($runid, new response_event('tool_result.received', $index + 1, [
+                    'toolcallid' => $toolcallid,
+                    'result' => [],
+                    'errorcode' => 'tool_call_limit_exceeded',
+                ]));
+                continue;
+            }
+            if (!$cancallexecute || !in_array($name, $enablednames, true)) {
+                $this->runs->apply_event($runid, new response_event('tool_result.received', $index + 1, [
+                    'toolcallid' => $toolcallid,
+                    'result' => [],
+                    'errorcode' => 'tool_not_available',
+                ]));
+                continue;
+            }
+            try {
+                $tool = tool_registry::get($name);
+                $result = $tool->execute($context, (int) $conversation->userid, $arguments);
+                $errorcode = null;
+            } catch (\Throwable $exception) {
+                $result = [];
+                $errorcode = 'tool_execution_failed';
+            }
+            $this->runs->apply_event($runid, new response_event('tool_result.received', $index + 1, [
+                'toolcallid' => $toolcallid,
+                'result' => $result,
+                'errorcode' => $errorcode,
+            ]));
         }
     }
 
