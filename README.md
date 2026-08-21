@@ -85,6 +85,14 @@ documented in `planificacion-block-aiassistant-moodle.md`.
   instructions on every turn (refreshed live, not persisted), with no tool call
   required, and a site-wide default admin setting. Independent of and combinable
   with the on-demand Tools setting.
+- A fourth inheritance mode, "extend the default", for instructions, welcome
+  message, conversation starters, and tools: each scope's own value is appended to
+  (not a replacement of) whatever was inherited from the scopes above it, applied
+  independently at each of the global → assistant → placement layers. Not offered
+  for settings where extending has no clear meaning (chat binding, output token
+  limit, web search, automatic context). The same mechanism is intended to be
+  reused for base + overlay knowledge bases once RAG is implemented.
+- RAG/knowledge base is not implemented yet.
 
 ## Requirements
 

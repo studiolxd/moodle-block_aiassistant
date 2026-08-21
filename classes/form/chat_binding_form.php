@@ -93,12 +93,13 @@ final class chat_binding_form extends moodleform {
 
         $mform->addElement('header', 'instructionsheader',
             get_string('configuration:instructions', 'block_aiassistant'));
-        $this->add_mode_select('instructionsmode');
+        $this->add_mode_select('instructionsmode', null, true);
         $mform->addElement('textarea', 'instructions',
             get_string('configuration:instructionsvalue', 'block_aiassistant'),
             ['rows' => 10, 'cols' => 70]);
         $mform->setType('instructions', PARAM_TEXT);
-        $mform->hideIf('instructions', 'instructionsmode', 'ne', 'value');
+        $mform->hideIf('instructions', 'instructionsmode', 'eq', 'inherit');
+        $mform->hideIf('instructions', 'instructionsmode', 'eq', 'disabled');
         $this->add_default_note('instructions', $this->_customdata['defaultvalues']['instructions'] ?? null);
 
         $mform->addElement('header', 'generationheader',
@@ -115,24 +116,26 @@ final class chat_binding_form extends moodleform {
 
         $mform->addElement('header', 'welcomeheader',
             get_string('configuration:welcomemessage', 'block_aiassistant'));
-        $this->add_mode_select('welcomemessagemode');
+        $this->add_mode_select('welcomemessagemode', null, true);
         $mform->addElement('textarea', 'welcomemessage',
             get_string('configuration:welcomemessagevalue', 'block_aiassistant'),
             ['rows' => 4, 'cols' => 70]);
         $mform->setType('welcomemessage', PARAM_TEXT);
         $mform->addHelpButton('welcomemessage', 'configuration:welcomemessage', 'block_aiassistant');
-        $mform->hideIf('welcomemessage', 'welcomemessagemode', 'ne', 'value');
+        $mform->hideIf('welcomemessage', 'welcomemessagemode', 'eq', 'inherit');
+        $mform->hideIf('welcomemessage', 'welcomemessagemode', 'eq', 'disabled');
         $this->add_default_note('welcomemessage', $this->_customdata['defaultvalues']['welcomemessage'] ?? null);
 
         $mform->addElement('header', 'startersheader',
             get_string('configuration:conversationstarters', 'block_aiassistant'));
-        $this->add_mode_select('conversationstartersmode');
+        $this->add_mode_select('conversationstartersmode', null, true);
         $mform->addElement('textarea', 'conversationstarters',
             get_string('configuration:conversationstartersvalue', 'block_aiassistant'),
             ['rows' => 6, 'cols' => 70]);
         $mform->setType('conversationstarters', PARAM_TEXT);
         $mform->addHelpButton('conversationstarters', 'configuration:conversationstarters', 'block_aiassistant');
-        $mform->hideIf('conversationstarters', 'conversationstartersmode', 'ne', 'value');
+        $mform->hideIf('conversationstarters', 'conversationstartersmode', 'eq', 'inherit');
+        $mform->hideIf('conversationstarters', 'conversationstartersmode', 'eq', 'disabled');
         $this->add_default_note('conversationstarters',
             $this->_customdata['defaultvalues']['conversationstarters'] ?? []);
 
@@ -152,7 +155,7 @@ final class chat_binding_form extends moodleform {
             : get_string('configuration:mode:disabled', 'block_aiassistant'));
 
         $mform->addElement('header', 'toolsheader', get_string('configuration:tools', 'block_aiassistant'));
-        $this->add_mode_select('toolsmode');
+        $this->add_mode_select('toolsmode', null, true);
         $toolchoices = [];
         foreach (\block_aiassistant\local\tools\registry::names() as $toolname) {
             $toolchoices[$toolname] = get_string('tool:' . $toolname, 'block_aiassistant');
@@ -161,7 +164,8 @@ final class chat_binding_form extends moodleform {
             get_string('configuration:toolsvalue', 'block_aiassistant'), $toolchoices, ['multiple' => true]);
         $mform->setType('tools', PARAM_ALPHA);
         $mform->addHelpButton('tools', 'configuration:tools', 'block_aiassistant');
-        $mform->hideIf('tools', 'toolsmode', 'ne', 'value');
+        $mform->hideIf('tools', 'toolsmode', 'eq', 'inherit');
+        $mform->hideIf('tools', 'toolsmode', 'eq', 'disabled');
         $this->add_default_note('tools', array_map(
             static fn(string $name): string => get_string('tool:' . $name, 'block_aiassistant'),
             $this->_customdata['defaultvalues']['tools'] ?? []
@@ -172,15 +176,20 @@ final class chat_binding_form extends moodleform {
 
     /**
      * Add an explicit mode selector for one parameter.
+     *
+     * @param bool $allowextend Offer "extend the default" alongside inherit/value/disabled.
      */
-    private function add_mode_select(string $name, ?string $label = null): void {
+    private function add_mode_select(string $name, ?string $label = null, bool $allowextend = false): void {
         $mform = $this->_form;
-        $mform->addElement('select', $name,
-            $label ?? get_string('configuration:parametermode', 'block_aiassistant'), [
-                'inherit' => get_string('configuration:mode:inherit', 'block_aiassistant'),
-                'value' => get_string('configuration:mode:value', 'block_aiassistant'),
-                'disabled' => get_string('configuration:mode:disabled', 'block_aiassistant'),
-            ]);
+        $choices = [
+            'inherit' => get_string('configuration:mode:inherit', 'block_aiassistant'),
+            'value' => get_string('configuration:mode:value', 'block_aiassistant'),
+        ];
+        if ($allowextend) {
+            $choices['extend'] = get_string('configuration:mode:extend', 'block_aiassistant');
+        }
+        $choices['disabled'] = get_string('configuration:mode:disabled', 'block_aiassistant');
+        $mform->addElement('select', $name, $label ?? get_string('configuration:parametermode', 'block_aiassistant'), $choices);
         $mform->setType($name, PARAM_ALPHA);
         $mform->setDefault($name, 'inherit');
     }
@@ -245,18 +254,18 @@ final class chat_binding_form extends moodleform {
                 $errors['maxoutputtokens'] = get_string('error:maxoutputtokens', 'block_aiassistant', $globalmax);
             }
         }
-        if (($data['instructionsmode'] ?? '') === 'value'
+        if (in_array($data['instructionsmode'] ?? '', ['value', 'extend'], true)
                 && trim((string) ($data['instructions'] ?? '')) === '') {
             $errors['instructions'] = get_string('error:instructionsrequired', 'block_aiassistant');
         }
-        if (($data['conversationstartersmode'] ?? '') === 'value'
+        if (in_array($data['conversationstartersmode'] ?? '', ['value', 'extend'], true)
                 && trim((string) ($data['conversationstarters'] ?? '')) === '') {
             $errors['conversationstarters'] = get_string('error:startersrequired', 'block_aiassistant');
         }
-        if (($data['toolsmode'] ?? '') === 'value' && empty($data['tools'])) {
+        if (in_array($data['toolsmode'] ?? '', ['value', 'extend'], true) && empty($data['tools'])) {
             $errors['tools'] = get_string('error:toolsrequired', 'block_aiassistant');
         }
-        if (($data['welcomemessagemode'] ?? '') === 'value'
+        if (in_array($data['welcomemessagemode'] ?? '', ['value', 'extend'], true)
                 && trim((string) ($data['welcomemessage'] ?? '')) === '') {
             $errors['welcomemessage'] = get_string('error:welcomemessagerequired', 'block_aiassistant');
         }

@@ -206,6 +206,48 @@ final class repository_test extends advanced_testcase {
         ]);
     }
 
+    /** "Extend" appends each scope's own contribution instead of replacing the inherited value. */
+    public function test_extend_mode_appends_to_the_inherited_value_per_scope(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        set_config('defaultinstructions', 'Global instructions.', 'block_aiassistant');
+        set_config('defaultconversationstarters', "Global starter", 'block_aiassistant');
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $context = context_course::instance($course->id);
+        $block = $generator->create_block('aiassistant', ['parentcontextid' => $context->id]);
+        $assistantid = (new \block_aiassistant\local\assistant\repository())->create($context, [
+            'name' => 'Extend assistant',
+            'description' => '',
+            'enabled' => 1,
+        ]);
+        $placementid = (new \block_aiassistant\local\placement\repository())->save((int) $block->id, $assistantid);
+        $repository = new repository();
+
+        $repository->save_assistant_configuration($assistantid, [
+            'instructionsmode' => 'extend',
+            'instructions' => 'Assistant instructions.',
+            'conversationstartersmode' => 'extend',
+            'conversationstarters' => 'Assistant starter',
+            'toolsmode' => 'extend',
+            'tools' => ['course_progress'],
+        ]);
+        $repository->save_placement_configuration($placementid, [
+            'instructionsmode' => 'extend',
+            'instructions' => 'Placement instructions.',
+            'toolsmode' => 'extend',
+            'tools' => ['course_grades'],
+        ]);
+
+        $effective = (new resolver())->resolve($placementid);
+        $this->assertSame(
+            "Global instructions.\n\nAssistant instructions.\n\nPlacement instructions.",
+            $effective->settings->instructions
+        );
+        $this->assertSame(['Global starter', 'Assistant starter'], $effective->settings->conversationstarters);
+        $this->assertSame(['course_progress', 'course_grades'], $effective->settings->tools);
+    }
+
     /**
      * Placement values override assistant values and the resolver snapshots revisions.
      */

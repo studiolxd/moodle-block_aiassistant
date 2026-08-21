@@ -36,6 +36,7 @@ $string['configuration:mode'] = 'Configuration mode';
 $string['configuration:parametermode'] = 'Value source';
 $string['configuration:mode:inherit'] = 'Default value';
 $string['configuration:mode:value'] = 'Use a custom value';
+$string['configuration:mode:extend'] = 'Extend the default value';
 $string['configuration:mode:disabled'] = 'Disable explicitly';
 $string['configuration:defaultvalue'] = 'Default value: {$a}';
 $string['configuration:defaultempty'] = 'Empty';

@@ -54,6 +54,37 @@ final class chat_binding_form_test extends advanced_testcase {
         $this->assertStringNotContainsString('temperature', strtolower($html));
     }
 
+    /** "Extend" is offered for list/text settings but not for the plain boolean toggles. */
+    public function test_extend_mode_is_offered_only_where_it_is_meaningful(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $form = new chat_binding_form(null, [
+            'assistantid' => 1,
+            'returncontextid' => context_system::instance()->id,
+            'assistantname' => 'Test assistant',
+            'connections' => [1 => 'OpenAI'],
+            'catalogues' => [],
+            'defaultvalues' => [],
+        ]);
+        $html = $form->render();
+
+        preg_match_all('/<select[^>]*name="([a-z]+mode)"[^>]*>(.*?)<\/select>/s', $html, $matches, PREG_SET_ORDER);
+        $selects = [];
+        foreach ($matches as $match) {
+            $selects[$match[1]] = str_contains($match[2], 'Extend the default value');
+        }
+
+        $this->assertTrue($selects['instructionsmode'] ?? false);
+        $this->assertTrue($selects['welcomemessagemode'] ?? false);
+        $this->assertTrue($selects['conversationstartersmode'] ?? false);
+        $this->assertTrue($selects['toolsmode'] ?? false);
+        $this->assertFalse($selects['maxoutputtokensmode'] ?? true);
+        $this->assertFalse($selects['websearchmode'] ?? true);
+        $this->assertFalse($selects['autocontextmode'] ?? true);
+        $this->assertFalse($selects['chatmode'] ?? true);
+    }
+
     /** Submitting the tools value mode without selecting any tool is rejected. */
     public function test_tools_value_mode_requires_a_selection(): void {
         $this->resetAfterTest();
@@ -73,7 +104,7 @@ final class chat_binding_form_test extends advanced_testcase {
             'maxoutputtokensmode' => 'inherit',
             'instructionsmode' => 'inherit',
             'conversationstartersmode' => 'inherit',
-            'toolsmode' => 'value',
+            'toolsmode' => 'extend',
             'tools' => [],
         ], []);
 

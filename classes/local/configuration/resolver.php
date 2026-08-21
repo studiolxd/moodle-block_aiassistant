@@ -131,12 +131,10 @@ final class resolver {
                     };
                     continue;
                 }
-                $settings[$setting->settingkey] = json_decode(
-                    $setting->valuejson,
-                    true,
-                    512,
-                    JSON_THROW_ON_ERROR
-                );
+                $value = json_decode($setting->valuejson, true, 512, JSON_THROW_ON_ERROR);
+                $settings[$setting->settingkey] = $setting->valuemode === 'extend'
+                    ? self::extend_value($setting->settingkey, $settings[$setting->settingkey], $value)
+                    : $value;
             }
         }
 
@@ -146,6 +144,9 @@ final class resolver {
         }
         if ($settings['maxoutputtokens'] !== null && $globaltokenceiling > 0) {
             $settings['maxoutputtokens'] = min((int) $settings['maxoutputtokens'], $globaltokenceiling);
+        }
+        if (!empty($settings['conversationstarters'])) {
+            $settings['conversationstarters'] = array_slice($settings['conversationstarters'], 0, 20);
         }
         if ($assistant->status === 'disabled' || $placement->status === 'disabled') {
             $chat = null;
@@ -161,6 +162,26 @@ final class resolver {
             'maxoutputtokensceiling' => $globaltokenceiling,
             'revisions' => array_map(static fn(stdClass $scope): int => (int) $scope->revision, $scopes),
         ];
+    }
+
+    /**
+     * Append a scope's own contribution to whatever was inherited so far, instead
+     * of replacing it. Text settings are joined with a blank line; list settings
+     * are merged and de-duplicated, preserving inherited order.
+     */
+    private static function extend_value(string $settingkey, mixed $inherited, mixed $addition): mixed {
+        if (is_array($inherited) || is_array($addition)) {
+            return array_values(array_unique(array_merge((array) $inherited, (array) $addition)));
+        }
+        $inherited = trim((string) $inherited);
+        $addition = trim((string) $addition);
+        if ($inherited === '') {
+            return $addition;
+        }
+        if ($addition === '') {
+            return $inherited;
+        }
+        return $inherited . "\n\n" . $addition;
     }
 
     /**

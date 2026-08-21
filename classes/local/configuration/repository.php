@@ -31,6 +31,12 @@ final class repository {
     /** @var string[] Explicit inheritance modes. */
     private const VALUE_MODES = ['inherit', 'value', 'disabled'];
 
+    /** @var string[] Inheritance modes for settings where appending to the inherited value is meaningful. */
+    private const EXTENDABLE_VALUE_MODES = ['inherit', 'value', 'extend', 'disabled'];
+
+    /** @var string[] Settings whose value can be appended to, rather than only replaced. */
+    private const EXTENDABLE_SETTINGS = ['instructions', 'welcomemessage', 'conversationstarters', 'tools'];
+
     /**
      * Return the explicit chat binding stored on an assistant scope.
      */
@@ -175,8 +181,13 @@ final class repository {
             if (!array_key_exists($modekey, $data)) {
                 continue;
             }
-            $mode = $this->validate_mode((string) $data[$modekey]);
-            $value = $mode === 'value' ? $this->normalise_setting($settingkey, $data) : null;
+            $mode = $this->validate_mode(
+                (string) $data[$modekey],
+                in_array($settingkey, self::EXTENDABLE_SETTINGS, true)
+            );
+            $value = in_array($mode, ['value', 'extend'], true)
+                ? $this->normalise_setting($settingkey, $data)
+                : null;
             $settingupdates[$settingkey] = ['mode' => $mode, 'value' => $value];
         }
 
@@ -284,8 +295,9 @@ final class repository {
     /**
      * Validate an explicit inheritance mode.
      */
-    private function validate_mode(string $mode): string {
-        if (!in_array($mode, self::VALUE_MODES, true)) {
+    private function validate_mode(string $mode, bool $allowextend = false): string {
+        $allowed = $allowextend ? self::EXTENDABLE_VALUE_MODES : self::VALUE_MODES;
+        if (!in_array($mode, $allowed, true)) {
             throw new moodle_exception('error:bindingmode', 'block_aiassistant');
         }
         return $mode;
