@@ -122,6 +122,7 @@ $string['error:maxoutputtokens'] = 'Introduce un máximo entre 1 y el límite gl
 $string['error:startersrequired'] = 'Introduce entre 1 y 20 inicios, uno por línea y con un máximo de 500 caracteres cada uno.';
 $string['error:toolsrequired'] = 'Selecciona al menos una herramienta, o elige heredar o desactivar.';
 $string['error:welcomemessagerequired'] = 'Introduce un mensaje de bienvenida, o elige heredar o desactivar.';
+$string['error:unsupporteddocumentformat'] = 'Este formato de documento ({$a}) todavía no está soportado.';
 $string['error:unknownsetting'] = 'El ajuste solicitado del asistente no está reconocido.';
 
 $string['provider:openai'] = 'OpenAI';
