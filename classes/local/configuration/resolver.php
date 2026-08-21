@@ -164,7 +164,7 @@ final class resolver {
     /**
      * Return the functional defaults configured by the site administrator.
      *
-     * @return array{instructions: string, maxoutputtokens: int|null, conversationstarters: string[], tools: string[]}
+     * @return array{instructions: string, maxoutputtokens: int|null, conversationstarters: string[], tools: string[], welcomemessage: string}
      */
     public static function global_defaults(): array {
         $starters = preg_split('/\R/u', (string) get_config(
@@ -189,6 +189,7 @@ final class resolver {
             'maxoutputtokens' => $tokens,
             'conversationstarters' => array_slice($starters, 0, 20),
             'tools' => array_values(array_intersect($tools, \block_aiassistant\local\tools\registry::names())),
+            'welcomemessage' => (string) get_config('block_aiassistant', 'defaultwelcomemessage'),
         ];
     }
 

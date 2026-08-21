@@ -116,6 +116,15 @@ if ($ADMIN->fulltree) {
         10
     ));
     $settings->add(new admin_setting_configtextarea(
+        'block_aiassistant/defaultwelcomemessage',
+        get_string('settings:defaultwelcomemessage', 'block_aiassistant'),
+        get_string('settings:defaultwelcomemessage_desc', 'block_aiassistant'),
+        '',
+        PARAM_TEXT,
+        70,
+        4
+    ));
+    $settings->add(new admin_setting_configtextarea(
         'block_aiassistant/defaultconversationstarters',
         get_string('settings:defaultconversationstarters', 'block_aiassistant'),
         get_string('settings:defaultconversationstarters_desc', 'block_aiassistant'),

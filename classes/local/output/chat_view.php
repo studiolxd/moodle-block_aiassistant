@@ -64,6 +64,7 @@ final class chat_view {
                 'newConversation' => get_string('chat:newconversation', 'block_aiassistant'),
                 'hideBlockShell' => $hideblockshell,
                 'chatReady' => !$isdisabled && !$ispending && !$isguest,
+                'welcomeMessage' => (string) ($effective->settings->welcomemessage ?? ''),
             ], JSON_THROW_ON_ERROR),
         ];
     }

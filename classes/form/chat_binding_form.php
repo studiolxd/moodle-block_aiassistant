@@ -113,6 +113,17 @@ final class chat_binding_form extends moodleform {
         $this->add_default_note('maxoutputtokens',
             $this->_customdata['defaultvalues']['maxoutputtokens'] ?? null);
 
+        $mform->addElement('header', 'welcomeheader',
+            get_string('configuration:welcomemessage', 'block_aiassistant'));
+        $this->add_mode_select('welcomemessagemode');
+        $mform->addElement('textarea', 'welcomemessage',
+            get_string('configuration:welcomemessagevalue', 'block_aiassistant'),
+            ['rows' => 4, 'cols' => 70]);
+        $mform->setType('welcomemessage', PARAM_TEXT);
+        $mform->addHelpButton('welcomemessage', 'configuration:welcomemessage', 'block_aiassistant');
+        $mform->hideIf('welcomemessage', 'welcomemessagemode', 'ne', 'value');
+        $this->add_default_note('welcomemessage', $this->_customdata['defaultvalues']['welcomemessage'] ?? null);
+
         $mform->addElement('header', 'startersheader',
             get_string('configuration:conversationstarters', 'block_aiassistant'));
         $this->add_mode_select('conversationstartersmode');
@@ -229,6 +240,10 @@ final class chat_binding_form extends moodleform {
         }
         if (($data['toolsmode'] ?? '') === 'value' && empty($data['tools'])) {
             $errors['tools'] = get_string('error:toolsrequired', 'block_aiassistant');
+        }
+        if (($data['welcomemessagemode'] ?? '') === 'value'
+                && trim((string) ($data['welcomemessage'] ?? '')) === '') {
+            $errors['welcomemessage'] = get_string('error:welcomemessagerequired', 'block_aiassistant');
         }
         return $errors;
     }

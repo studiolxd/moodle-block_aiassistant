@@ -70,7 +70,10 @@ documented in `planificacion-block-aiassistant-moodle.md`.
   Google Gemini `generateContent` (`functionCall`/`functionResponse`) — each
   sending its native tool definitions and parsing/replaying tool calls for both
   buffered and streaming generation.
-- Remaining assistant settings are not implemented yet.
+- An independently inheritable welcome message shown to the user before their first
+  message in a new conversation, with a site-wide default admin setting.
+- Remaining assistant settings (visible name/avatar, native provider web search,
+  automatic Moodle context) are not implemented yet.
 
 ## Requirements
 

@@ -168,6 +168,7 @@ final class block_aiassistant_test extends advanced_testcase {
         $jsconfig = json_decode($view['jsconfig'], true, 512, JSON_THROW_ON_ERROR);
         $this->assertTrue($jsconfig['hideBlockShell']);
         $this->assertFalse($jsconfig['chatReady']);
+        $this->assertSame('', $jsconfig['welcomeMessage']);
     }
 
     /**

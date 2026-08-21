@@ -134,6 +134,10 @@ export const init = (config) => {
             config.newConversation
         );
         messages.replaceChildren();
+        if (!state.messages.length && config.welcomeMessage) {
+            const welcome = appendMessage(messages, 'assistant', config.welcomeMessage);
+            welcome.dataset.role = 'welcome';
+        }
         state.messages.forEach((item) => {
             if (!['user', 'assistant'].includes(item.role)) {
                 return;

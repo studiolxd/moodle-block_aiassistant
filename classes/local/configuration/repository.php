@@ -167,6 +167,7 @@ final class repository {
             'maxoutputtokens' => 'maxoutputtokensmode',
             'conversationstarters' => 'conversationstartersmode',
             'tools' => 'toolsmode',
+            'welcomemessage' => 'welcomemessagemode',
         ];
         foreach ($settingschema as $settingkey => $modekey) {
             if (!array_key_exists($modekey, $data)) {
@@ -325,6 +326,13 @@ final class repository {
                 }
             }
             return $lines;
+        }
+        if ($settingkey === 'welcomemessage') {
+            $value = trim((string) ($data['welcomemessage'] ?? ''));
+            if ($value === '' || core_text::strlen($value) > 2000) {
+                throw new moodle_exception('error:welcomemessagerequired', 'block_aiassistant');
+            }
+            return $value;
         }
         if ($settingkey === 'tools') {
             $requested = (array) ($data['tools'] ?? []);
