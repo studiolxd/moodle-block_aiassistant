@@ -13,6 +13,8 @@ namespace block_aiassistant\local\provider;
 use advanced_testcase;
 use block_aiassistant\local\chat\chat_message;
 use block_aiassistant\local\chat\chat_request;
+use block_aiassistant\local\chat\chat_tool;
+use block_aiassistant\local\chat\chat_tool_call;
 use block_aiassistant\local\chat\null_cancellation;
 use block_aiassistant\local\chat\cancelled_exception;
 use block_aiassistant\local\contract\cancellation_interface;
@@ -259,6 +261,95 @@ final class chat_adapters_test extends advanced_testcase {
             $this->assertSame('http_400', $exception->errorcategory);
         }
         $this->assertSame(1, count($mock));
+    }
+
+    public function test_openai_buffered_request_offers_tools_and_replays_tool_round(): void {
+        $mock = new MockHandler([new Response(200, [], json_encode([
+            'id' => 'resp_tool',
+            'model' => 'gpt-test',
+            'status' => 'completed',
+            'output' => [[
+                'type' => 'message',
+                'content' => [['type' => 'output_text', 'text' => 'You are 42% done.']],
+            ]],
+            'usage' => ['input_tokens' => 10, 'output_tokens' => 5],
+        ], JSON_THROW_ON_ERROR))]);
+        $adapter = new openai_chat_adapter(new http_client(['mock' => $mock]));
+
+        $request = new chat_request('gpt-test', [
+            new chat_message('user', 'How am I doing?'),
+            new chat_message('assistant', '', [new chat_tool_call('call_1', 'course_progress', [])]),
+            new chat_message('tool', json_encode(['progresspercent' => 42]), [], 'call_1'),
+        ], '', null, [], [
+            new chat_tool('course_progress', 'Get the user progress.', ['type' => 'object', 'properties' => []]),
+        ]);
+        $adapter->create_response((object) ['nonsecretjson' => '{}'], 'secret-test', $request);
+        $payload = json_decode((string) $mock->getLastRequest()->getBody(), true);
+
+        $this->assertSame('course_progress', $payload['tools'][0]['name']);
+        $this->assertSame('function', $payload['tools'][0]['type']);
+        $this->assertSame('function_call', $payload['input'][1]['type']);
+        $this->assertSame('call_1', $payload['input'][1]['call_id']);
+        $this->assertSame('function_call_output', $payload['input'][2]['type']);
+        $this->assertSame('call_1', $payload['input'][2]['call_id']);
+        $this->assertStringContainsString('42', $payload['input'][2]['output']);
+    }
+
+    public function test_openai_buffered_response_parses_a_requested_tool_call(): void {
+        $mock = new MockHandler([new Response(200, [], json_encode([
+            'id' => 'resp_tool_call',
+            'model' => 'gpt-test',
+            'status' => 'completed',
+            'output' => [[
+                'type' => 'function_call',
+                'call_id' => 'call_42',
+                'name' => 'course_progress',
+                'arguments' => '{"foo":"bar"}',
+            ]],
+            'usage' => ['input_tokens' => 10, 'output_tokens' => 0],
+        ], JSON_THROW_ON_ERROR))]);
+        $adapter = new openai_chat_adapter(new http_client(['mock' => $mock]));
+
+        $result = $adapter->create_response(
+            (object) ['nonsecretjson' => '{}'],
+            'secret-test',
+            $this->request('gpt-test')
+        );
+
+        $this->assertSame('tool_call', $result->finishreason);
+        $this->assertCount(1, $result->toolcalls);
+        $this->assertSame('call_42', $result->toolcalls[0]->id);
+        $this->assertSame('course_progress', $result->toolcalls[0]->name);
+        $this->assertSame(['foo' => 'bar'], $result->toolcalls[0]->arguments);
+    }
+
+    public function test_openai_stream_yields_a_tool_call_request_instead_of_completion(): void {
+        $body = $this->sse([
+            ['type' => 'response.created', 'response' => ['id' => 'resp_stream_tool']],
+            ['type' => 'response.output_item.done', 'item' => [
+                'type' => 'function_call',
+                'call_id' => 'call_stream_1',
+                'name' => 'course_progress',
+                'arguments' => '{}',
+            ]],
+            ['type' => 'response.completed', 'response' => ['id' => 'resp_stream_tool']],
+        ]);
+        $mock = new MockHandler([new Response(200, ['Content-Type' => 'text/event-stream'], $body)]);
+        $adapter = new openai_chat_adapter(new http_client(['mock' => $mock]));
+
+        $events = iterator_to_array($adapter->stream_response(
+            (object) ['nonsecretjson' => '{}'],
+            'secret-test',
+            $this->request('gpt-test'),
+            new null_cancellation()
+        ));
+
+        $this->assertSame(['response.started', 'tool_call.requested'], array_map(
+            static fn($event): string => $event->type,
+            $events
+        ));
+        $this->assertSame('call_stream_1', $events[1]->payload['toolcalls'][0]['id']);
+        $this->assertSame('course_progress', $events[1]->payload['toolcalls'][0]['name']);
     }
 
     public function test_chat_manager_exposes_all_initial_providers(): void {
