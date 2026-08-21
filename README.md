@@ -64,11 +64,13 @@ documented in `planificacion-block-aiassistant-moodle.md`.
   result as its own conversation message, replays full tool history on every
   provider turn, and enforces the configured maximum tool iterations and maximum
   parallel tool calls per turn.
-- OpenAI Responses API tool-calling wired end to end: tool definitions sent with the
-  request, `function_call` output parsed and replayed for both buffered and
-  streaming generation. Anthropic and Gemini tool-calling are not wired yet.
-- Remaining assistant settings, and Anthropic/Gemini tool-calling, are not
-  implemented yet.
+- Tool-calling wired end to end for all three chat providers: OpenAI Responses API
+  (`function_call`), Anthropic Messages API (`tool_use`/`tool_result`, with
+  consecutive tool results merged into one user turn as the API expects), and
+  Google Gemini `generateContent` (`functionCall`/`functionResponse`) — each
+  sending its native tool definitions and parsing/replaying tool calls for both
+  buffered and streaming generation.
+- Remaining assistant settings are not implemented yet.
 
 ## Requirements
 

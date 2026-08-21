@@ -209,6 +209,88 @@ final class chat_adapters_test extends advanced_testcase {
         $this->assertStringNotContainsString('secret-test', (string) $mock->getLastRequest()->getUri());
     }
 
+    public function test_gemini_buffered_request_offers_tools_and_replays_tool_round(): void {
+        $mock = new MockHandler([new Response(200, [], json_encode([
+            'responseId' => 'gemini_tool',
+            'modelVersion' => 'gemini-test-001',
+            'candidates' => [[
+                'finishReason' => 'STOP',
+                'content' => ['parts' => [['text' => 'You are 42% done.']]],
+            ]],
+            'usageMetadata' => ['promptTokenCount' => 10, 'candidatesTokenCount' => 5],
+        ], JSON_THROW_ON_ERROR))]);
+        $adapter = new gemini_chat_adapter(new http_client(['mock' => $mock]));
+
+        $request = new chat_request('gemini-test', [
+            new chat_message('user', 'How am I doing?'),
+            new chat_message('assistant', '', [new chat_tool_call('call_1', 'course_progress', [])]),
+            new chat_message('tool', json_encode(['progresspercent' => 42]), [], 'call_1', 'course_progress'),
+        ], '', null, [], [
+            new chat_tool('course_progress', 'Get the user progress.', ['type' => 'object', 'properties' => []]),
+        ]);
+        $adapter->create_response((object) [], 'secret-test', $request);
+        $payload = json_decode((string) $mock->getLastRequest()->getBody(), true);
+
+        $this->assertSame('course_progress', $payload['tools'][0]['functionDeclarations'][0]['name']);
+        $this->assertSame('functionCall', array_key_first($payload['contents'][1]['parts'][0]));
+        $this->assertSame('call_1', $payload['contents'][1]['parts'][0]['functionCall']['id']);
+        $this->assertSame('functionResponse', array_key_first($payload['contents'][2]['parts'][0]));
+        $this->assertSame('course_progress', $payload['contents'][2]['parts'][0]['functionResponse']['name']);
+        $this->assertSame(42, $payload['contents'][2]['parts'][0]['functionResponse']['response']['progresspercent']);
+    }
+
+    public function test_gemini_buffered_response_parses_a_requested_tool_call(): void {
+        $mock = new MockHandler([new Response(200, [], json_encode([
+            'responseId' => 'gemini_tool_call',
+            'modelVersion' => 'gemini-test-001',
+            'candidates' => [[
+                'finishReason' => 'STOP',
+                'content' => ['parts' => [[
+                    'functionCall' => ['id' => 'call_42', 'name' => 'course_progress', 'args' => ['foo' => 'bar']],
+                ]]],
+            ]],
+            'usageMetadata' => ['promptTokenCount' => 10],
+        ], JSON_THROW_ON_ERROR))]);
+        $adapter = new gemini_chat_adapter(new http_client(['mock' => $mock]));
+
+        $result = $adapter->create_response((object) [], 'secret-test', $this->request('gemini-test'));
+
+        $this->assertSame('tool_call', $result->finishreason);
+        $this->assertCount(1, $result->toolcalls);
+        $this->assertSame('call_42', $result->toolcalls[0]->id);
+        $this->assertSame(['foo' => 'bar'], $result->toolcalls[0]->arguments);
+    }
+
+    public function test_gemini_stream_yields_a_tool_call_request_instead_of_completion(): void {
+        $body = $this->sse([
+            [
+                'responseId' => 'gemini_stream_tool',
+                'candidates' => [[
+                    'finishReason' => 'STOP',
+                    'content' => ['parts' => [[
+                        'functionCall' => ['id' => 'call_stream_1', 'name' => 'course_progress', 'args' => []],
+                    ]]],
+                ]],
+            ],
+        ]);
+        $mock = new MockHandler([new Response(200, ['Content-Type' => 'text/event-stream'], $body)]);
+        $adapter = new gemini_chat_adapter(new http_client(['mock' => $mock]));
+
+        $events = iterator_to_array($adapter->stream_response(
+            (object) [],
+            'secret-test',
+            $this->request('gemini-test'),
+            new null_cancellation()
+        ));
+
+        $this->assertSame(
+            ['response.started', 'tool_call.requested'],
+            array_map(static fn($event): string => $event->type, $events)
+        );
+        $this->assertSame('call_stream_1', $events[1]->payload['toolcalls'][0]['id']);
+        $this->assertSame('course_progress', $events[1]->payload['toolcalls'][0]['name']);
+    }
+
     public function test_openai_sse_uses_the_common_event_contract(): void {
         $body = $this->sse([
             ['type' => 'response.created', 'response' => ['id' => 'resp_test']],

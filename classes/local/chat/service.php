@@ -211,7 +211,8 @@ final class service {
                     'tool',
                     json_encode($toolresult['result'], JSON_THROW_ON_ERROR),
                     [],
-                    $toolresult['toolcallid']
+                    $toolresult['toolcallid'],
+                    $toolresult['name']
                 );
             }
         }

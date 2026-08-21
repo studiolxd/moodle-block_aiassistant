@@ -19,12 +19,14 @@ final class chat_message {
      * @param string $text Visible text. Empty for an assistant turn that only requests tools.
      * @param chat_tool_call[] $toolcalls Tool calls requested by an assistant turn.
      * @param string|null $toolcallid The call this tool-role message answers.
+     * @param string|null $toolname The name of the tool this tool-role message answers.
      */
     public function __construct(
         public string $role,
         public string $text = '',
         public array $toolcalls = [],
-        public ?string $toolcallid = null
+        public ?string $toolcallid = null,
+        public ?string $toolname = null
     ) {
         if (!in_array($role, ['user', 'assistant', 'tool'], true)) {
             throw new \InvalidArgumentException('invalid_chat_message');
