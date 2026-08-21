@@ -1,0 +1,28 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+declare(strict_types=1);
+
+namespace block_aiassistant\local\contract;
+
+use stdClass;
+
+defined('MOODLE_INTERNAL') || die();
+
+/** Provider-neutral text embedding contract for the portable RAG pipeline. */
+interface embedding_provider_interface {
+    public function get_provider_code(): string;
+
+    /**
+     * Embed a batch of texts with one model, preserving input order.
+     *
+     * @param string[] $texts
+     * @return array{vectors: array<int, float[]>, dimension: int}
+     */
+    public function embed(stdClass $connection, string $apikey, string $model, array $texts): array;
+}
