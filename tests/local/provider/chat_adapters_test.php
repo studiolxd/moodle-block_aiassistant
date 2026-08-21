@@ -90,6 +90,94 @@ final class chat_adapters_test extends advanced_testcase {
         $this->assertSame(512, $payload['max_tokens']);
     }
 
+    public function test_anthropic_buffered_request_offers_tools_and_merges_tool_results(): void {
+        $mock = new MockHandler([new Response(200, [], json_encode([
+            'id' => 'msg_tool',
+            'model' => 'claude-test',
+            'content' => [['type' => 'text', 'text' => 'You are 42% done.']],
+            'stop_reason' => 'end_turn',
+            'usage' => ['input_tokens' => 10, 'output_tokens' => 5],
+        ], JSON_THROW_ON_ERROR))]);
+        $adapter = new anthropic_chat_adapter(new http_client(['mock' => $mock]));
+
+        $request = new chat_request('claude-test', [
+            new chat_message('user', 'How am I doing?'),
+            new chat_message('assistant', '', [
+                new chat_tool_call('call_1', 'course_progress', []),
+                new chat_tool_call('call_2', 'course_grades', []),
+            ]),
+            new chat_message('tool', json_encode(['progresspercent' => 42]), [], 'call_1'),
+            new chat_message('tool', json_encode(['grades' => []]), [], 'call_2'),
+        ], '', null, [], [
+            new chat_tool('course_progress', 'Get the user progress.', ['type' => 'object', 'properties' => []]),
+        ]);
+        $adapter->create_response((object) [], 'secret-test', $request);
+        $payload = json_decode((string) $mock->getLastRequest()->getBody(), true);
+
+        $this->assertSame('course_progress', $payload['tools'][0]['name']);
+        $this->assertArrayHasKey('input_schema', $payload['tools'][0]);
+        $this->assertCount(3, $payload['messages']);
+        $this->assertSame('tool_use', $payload['messages'][1]['content'][0]['type']);
+        $this->assertCount(2, $payload['messages'][1]['content']);
+        $this->assertSame('tool_result', $payload['messages'][2]['content'][0]['type']);
+        $this->assertSame('call_1', $payload['messages'][2]['content'][0]['tool_use_id']);
+        $this->assertCount(2, $payload['messages'][2]['content']);
+    }
+
+    public function test_anthropic_buffered_response_parses_a_requested_tool_call(): void {
+        $mock = new MockHandler([new Response(200, [], json_encode([
+            'id' => 'msg_tool_call',
+            'model' => 'claude-test',
+            'content' => [[
+                'type' => 'tool_use',
+                'id' => 'call_42',
+                'name' => 'course_progress',
+                'input' => ['foo' => 'bar'],
+            ]],
+            'stop_reason' => 'tool_use',
+            'usage' => ['input_tokens' => 10, 'output_tokens' => 0],
+        ], JSON_THROW_ON_ERROR))]);
+        $adapter = new anthropic_chat_adapter(new http_client(['mock' => $mock]));
+
+        $result = $adapter->create_response((object) [], 'secret-test', $this->request('claude-test'));
+
+        $this->assertSame('tool_call', $result->finishreason);
+        $this->assertCount(1, $result->toolcalls);
+        $this->assertSame('call_42', $result->toolcalls[0]->id);
+        $this->assertSame(['foo' => 'bar'], $result->toolcalls[0]->arguments);
+    }
+
+    public function test_anthropic_stream_yields_a_tool_call_request_instead_of_completion(): void {
+        $body = $this->sse([
+            ['type' => 'message_start', 'message' => ['id' => 'msg_stream_tool', 'usage' => []]],
+            ['type' => 'content_block_start', 'index' => 0, 'content_block' => [
+                'type' => 'tool_use', 'id' => 'call_stream_1', 'name' => 'course_progress',
+            ]],
+            ['type' => 'content_block_delta', 'index' => 0, 'delta' => [
+                'type' => 'input_json_delta', 'partial_json' => '{}',
+            ]],
+            ['type' => 'content_block_stop', 'index' => 0],
+            ['type' => 'message_delta', 'usage' => ['output_tokens' => 3]],
+            ['type' => 'message_stop'],
+        ]);
+        $mock = new MockHandler([new Response(200, ['Content-Type' => 'text/event-stream'], $body)]);
+        $adapter = new anthropic_chat_adapter(new http_client(['mock' => $mock]));
+
+        $events = iterator_to_array($adapter->stream_response(
+            (object) [],
+            'secret-test',
+            $this->request('claude-test'),
+            new null_cancellation()
+        ));
+
+        $this->assertSame(
+            ['response.started', 'usage.updated', 'tool_call.requested'],
+            array_map(static fn($event): string => $event->type, $events)
+        );
+        $this->assertSame('call_stream_1', $events[2]->payload['toolcalls'][0]['id']);
+        $this->assertSame('course_progress', $events[2]->payload['toolcalls'][0]['name']);
+    }
+
     public function test_gemini_content_is_normalised(): void {
         $mock = new MockHandler([new Response(200, [], json_encode([
             'responseId' => 'gemini_test',

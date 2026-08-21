@@ -10,8 +10,10 @@ declare(strict_types=1);
 
 namespace block_aiassistant\local\provider;
 
+use block_aiassistant\local\chat\chat_message;
 use block_aiassistant\local\chat\chat_request;
 use block_aiassistant\local\chat\chat_response;
+use block_aiassistant\local\chat\chat_tool_call;
 use block_aiassistant\local\chat\chat_usage;
 use block_aiassistant\local\chat\cancelled_exception;
 use block_aiassistant\local\chat\response_event;
@@ -43,8 +45,10 @@ final class anthropic_chat_adapter extends base_chat_adapter {
     ): \Traversable {
         $sequence = 0;
         $requestid = '';
-        $finishreason = 'other';
         $terminal = false;
+        /** @var array<int, array{type: string, id?: string, name?: string, json?: string}> $blocks */
+        $blocks = [];
+        $toolcalls = [];
         try {
             $payload = $this->payload($request);
             $payload['stream'] = true;
@@ -64,22 +68,52 @@ final class anthropic_chat_adapter extends base_chat_adapter {
                     if ($usage) {
                         yield new response_event('usage.updated', $sequence++, $this->usage_payload($usage));
                     }
-                } else if ($type === 'content_block_delta'
-                        && ($event['delta']['type'] ?? '') === 'text_delta') {
-                    yield new response_event('text.delta', $sequence++, [
-                        'text' => (string) ($event['delta']['text'] ?? ''),
-                    ]);
+                } else if ($type === 'content_block_start') {
+                    $index = (int) ($event['index'] ?? 0);
+                    $block = is_array($event['content_block'] ?? null) ? $event['content_block'] : [];
+                    if (($block['type'] ?? '') === 'tool_use') {
+                        $blocks[$index] = [
+                            'type' => 'tool_use',
+                            'id' => (string) ($block['id'] ?? ''),
+                            'name' => (string) ($block['name'] ?? ''),
+                            'json' => '',
+                        ];
+                    }
+                } else if ($type === 'content_block_delta') {
+                    $index = (int) ($event['index'] ?? 0);
+                    $delta = is_array($event['delta'] ?? null) ? $event['delta'] : [];
+                    if (($delta['type'] ?? '') === 'text_delta') {
+                        yield new response_event('text.delta', $sequence++, [
+                            'text' => (string) ($delta['text'] ?? ''),
+                        ]);
+                    } else if (($delta['type'] ?? '') === 'input_json_delta' && isset($blocks[$index])) {
+                        $blocks[$index]['json'] .= (string) ($delta['partial_json'] ?? '');
+                    }
+                } else if ($type === 'content_block_stop') {
+                    $index = (int) ($event['index'] ?? 0);
+                    $block = $blocks[$index] ?? null;
+                    if ($block !== null && $block['type'] === 'tool_use' && $block['id'] !== '' && $block['name'] !== '') {
+                        $arguments = json_decode($block['json'] !== '' ? $block['json'] : '{}', true);
+                        $toolcalls[] = [
+                            'id' => $block['id'],
+                            'name' => $block['name'],
+                            'arguments' => is_array($arguments) ? $arguments : [],
+                        ];
+                    }
                 } else if ($type === 'message_delta') {
-                    $finishreason = $this->finish_reason($event['delta']['stop_reason'] ?? null);
                     $usage = is_array($event['usage'] ?? null) ? $event['usage'] : [];
                     if ($usage) {
                         yield new response_event('usage.updated', $sequence++, $this->usage_payload($usage));
                     }
                 } else if ($type === 'message_stop') {
-                    yield new response_event('response.completed', $sequence++, [
-                        'providerrequestid' => $requestid,
-                        'finishreason' => $finishreason,
-                    ]);
+                    if ($toolcalls) {
+                        yield new response_event('tool_call.requested', $sequence, ['toolcalls' => $toolcalls]);
+                    } else {
+                        yield new response_event('response.completed', $sequence++, [
+                            'providerrequestid' => $requestid,
+                            'finishreason' => 'stop',
+                        ]);
+                    }
                     $terminal = true;
                 } else if ($type === 'error') {
                     yield new response_event('response.failed', $sequence++, ['errorcode' => 'provider_failed']);
@@ -106,25 +140,86 @@ final class anthropic_chat_adapter extends base_chat_adapter {
         $payload = [
             'model' => $request->model,
             'max_tokens' => $request->maxoutputtokens ?? 4096,
-            'messages' => array_map(static fn($message): array => [
-                'role' => $message->role,
-                'content' => [['type' => 'text', 'text' => $message->text]],
-            ], $request->messages),
+            'messages' => $this->api_messages($request->messages),
         ];
         if ($request->instructions !== '') {
             $payload['system'] = $request->instructions;
         }
+        if ($request->tools) {
+            $payload['tools'] = array_map(static fn($tool): array => [
+                'name' => $tool->name,
+                'description' => $tool->description,
+                'input_schema' => $tool->parameters,
+            ], $request->tools);
+        }
         return $payload;
+    }
+
+    /**
+     * Build Anthropic API messages, merging consecutive 'tool' turns into a single
+     * user message with multiple tool_result blocks, as the API expects.
+     *
+     * @param chat_message[] $messages
+     * @return array<int, array<string, mixed>>
+     */
+    private function api_messages(array $messages): array {
+        $apimessages = [];
+        foreach ($messages as $message) {
+            $role = $message->role === 'tool' ? 'user' : $message->role;
+            $last = $apimessages ? $apimessages[array_key_last($apimessages)] : null;
+            if ($message->role === 'tool' && $last !== null && $last['role'] === 'user'
+                    && ($last['content'][0]['type'] ?? '') === 'tool_result') {
+                $lastindex = array_key_last($apimessages);
+                $apimessages[$lastindex]['content'] = array_merge(
+                    $apimessages[$lastindex]['content'],
+                    $this->content_blocks($message)
+                );
+                continue;
+            }
+            $apimessages[] = ['role' => $role, 'content' => $this->content_blocks($message)];
+        }
+        return $apimessages;
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function content_blocks(chat_message $message): array {
+        if ($message->role === 'tool') {
+            return [[
+                'type' => 'tool_result',
+                'tool_use_id' => $message->toolcallid,
+                'content' => $message->text,
+            ]];
+        }
+        if ($message->role === 'assistant' && $message->toolcalls) {
+            return array_map(static fn(chat_tool_call $call): array => [
+                'type' => 'tool_use',
+                'id' => $call->id,
+                'name' => $call->name,
+                'input' => $call->arguments,
+            ], $message->toolcalls);
+        }
+        return [['type' => 'text', 'text' => $message->text]];
     }
 
     private function normalise_response(array $data, chat_request $request): chat_response {
         $text = '';
+        $toolcalls = [];
         foreach ($data['content'] ?? [] as $content) {
-            if (is_array($content) && ($content['type'] ?? '') === 'text') {
+            if (!is_array($content)) {
+                continue;
+            }
+            if (($content['type'] ?? '') === 'text') {
                 $text .= (string) ($content['text'] ?? '');
+            } else if (($content['type'] ?? '') === 'tool_use'
+                    && !empty($content['id']) && !empty($content['name'])) {
+                $toolcalls[] = new chat_tool_call(
+                    (string) $content['id'],
+                    (string) $content['name'],
+                    is_array($content['input'] ?? null) ? $content['input'] : []
+                );
             }
         }
-        if ($text === '') {
+        if ($text === '' && !$toolcalls) {
             throw new remote_exception('invalid_response');
         }
         $usage = is_array($data['usage'] ?? null) ? $data['usage'] : [];
@@ -132,7 +227,7 @@ final class anthropic_chat_adapter extends base_chat_adapter {
             (string) ($data['id'] ?? ''),
             (string) ($data['model'] ?? $request->model),
             $text,
-            $this->finish_reason($data['stop_reason'] ?? null),
+            $toolcalls ? 'tool_call' : $this->finish_reason($data['stop_reason'] ?? null),
             new chat_usage(
                 (int) ($usage['input_tokens'] ?? 0)
                     + (int) ($usage['cache_creation_input_tokens'] ?? 0)
@@ -141,7 +236,8 @@ final class anthropic_chat_adapter extends base_chat_adapter {
                 (int) ($usage['cache_read_input_tokens'] ?? 0),
                 (int) ($usage['output_tokens_details']['thinking_tokens'] ?? 0),
                 array_filter($usage, static fn($value): bool => is_scalar($value) || $value === null)
-            )
+            ),
+            $toolcalls
         );
     }
 
