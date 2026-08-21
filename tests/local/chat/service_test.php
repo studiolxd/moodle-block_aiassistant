@@ -119,7 +119,87 @@ final class service_test extends advanced_testcase {
         $service->execute($conversationid, 'limited-2', 'This should be blocked');
     }
 
+    /** A tool call round trips through the buffered path and lands in the final answer. */
+    public function test_execute_runs_a_tool_round_before_answering(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        [$conversationid] = $this->create_configured_conversation_with_tools();
+        $provider = new test_tool_calling_provider();
+        $service = new service(providers: new chat_provider_manager(['openai' => $provider]));
+
+        $run = $service->execute($conversationid, 'tool-execute-1', 'How am I doing?');
+
+        $this->assertSame('completed', $run->status);
+        $this->assertSame(2, $provider->bufferedcalls);
+        $message = $DB->get_record('block_aiassistant_msg', ['id' => $run->responsemessageid], '*', MUST_EXIST);
+        $this->assertSame('You are 0% done, keep going.', message_content::get_text($message->contentjson));
+        $toolcall = $DB->get_record('block_aiassistant_toolcall', ['runid' => $run->id], '*', MUST_EXIST);
+        $this->assertSame('succeeded', $toolcall->status);
+        $this->assertSame('course_progress', $toolcall->toolname);
+        $secondrequest = $provider->requests[1];
+        $this->assertSame('tool', $secondrequest->messages[2]->role);
+        $this->assertSame('call_progress_1', $secondrequest->messages[2]->toolcallid);
+    }
+
+    /** A tool call round trips through the streaming path with real turn-by-turn events. */
+    public function test_stream_runs_a_tool_round_before_answering(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        [$conversationid] = $this->create_configured_conversation_with_tools();
+        $provider = new test_tool_calling_provider();
+        $service = new service(providers: new chat_provider_manager(['openai' => $provider]));
+
+        $execution = $service->stream($conversationid, 'tool-stream-1', 'How am I doing?');
+        $events = iterator_to_array($execution->events, false);
+
+        $this->assertSame(2, $provider->streamcalls);
+        $this->assertSame(
+            ['response.started', 'tool_call.requested', 'response.started', 'text.delta', 'usage.updated', 'response.completed'],
+            array_map(static fn(response_event $event): string => $event->type, $events)
+        );
+        $run = $DB->get_record('block_aiassistant_run', ['id' => $execution->run->id], '*', MUST_EXIST);
+        $this->assertSame('completed', $run->status);
+        $message = $DB->get_record('block_aiassistant_msg', ['id' => $run->responsemessageid], '*', MUST_EXIST);
+        $this->assertSame('You are 0% done, keep going.', message_content::get_text($message->contentjson));
+    }
+
     /** @return array{0: int, 1: int} */
+    private function create_configured_conversation_with_tools(): array {
+        global $DB;
+
+        set_config('enablecompletion', 1);
+        [$conversationid, $connectionid, $assistantid] = $this->create_configured_conversation();
+        (new \block_aiassistant\local\configuration\repository())->save_assistant_configuration($assistantid, [
+            'toolsmode' => 'value',
+            'tools' => ['course_progress'],
+        ]);
+        $conversation = $DB->get_record('block_aiassistant_conv', ['id' => $conversationid], '*', MUST_EXIST);
+        $blockcontext = \context::instance_by_id((int) $conversation->contextid);
+        $coursecontext = $blockcontext->get_course_context(false);
+        $course = $DB->get_record('course', ['id' => $coursecontext->instanceid], '*', MUST_EXIST);
+        $DB->set_field('course', 'enablecompletion', 1, ['id' => $course->id]);
+        $course->enablecompletion = 1;
+        $generator = $this->getDataGenerator();
+        $generator->create_module('page', [
+            'course' => $course->id,
+            'name' => 'Tracked page',
+            'completion' => COMPLETION_TRACKING_MANUAL,
+        ]);
+        $student = $generator->create_user();
+        $generator->enrol_user($student->id, $course->id, 'student');
+        $this->setUser($student);
+        $DB->update_record('block_aiassistant_conv', (object) [
+            'id' => $conversationid,
+            'userid' => $student->id,
+        ]);
+        return [$conversationid, $connectionid];
+    }
+
+    /** @return array{0: int, 1: int, 2: int} */
     private function create_configured_conversation(): array {
         global $DB;
 
@@ -162,7 +242,11 @@ final class service_test extends advanced_testcase {
         set_config('defaultchatconnection', $connectionid, 'block_aiassistant');
         set_config('defaultchatmodel', 'test-chat-model', 'block_aiassistant');
         set_config('defaultinstructions', 'Use course facts only.', 'block_aiassistant');
-        return [(int) (new \block_aiassistant\local\conversation\repository())->create($placementid)->id, $connectionid];
+        return [
+            (int) (new \block_aiassistant\local\conversation\repository())->create($placementid)->id,
+            $connectionid,
+            $assistantid,
+        ];
     }
 }
 
@@ -210,6 +294,64 @@ final class test_chat_provider implements chat_provider_interface {
         yield new response_event('usage.updated', 2, ['inputtokens' => 3, 'outputtokens' => 2]);
         yield new response_event('response.completed', 3, [
             'providerrequestid' => 'remote-stream-1',
+            'finishreason' => 'stop',
+        ]);
+    }
+}
+
+/** Provider double that requests one tool call, then answers using its result. */
+final class test_tool_calling_provider implements chat_provider_interface {
+    public int $bufferedcalls = 0;
+    public int $streamcalls = 0;
+    /** @var chat_request[] */
+    public array $requests = [];
+
+    public function get_provider_code(): string {
+        return 'openai';
+    }
+
+    public function create_response(stdClass $connection, string $apikey, chat_request $request): chat_response {
+        $this->bufferedcalls++;
+        $this->requests[] = $request;
+        if ($this->bufferedcalls === 1) {
+            return new chat_response(
+                'remote-tool-1',
+                $request->model,
+                '',
+                'tool_call',
+                new chat_usage(4, 0, 0, 0, []),
+                [new chat_tool_call('call_progress_1', 'course_progress', [])]
+            );
+        }
+        return new chat_response(
+            'remote-tool-2',
+            $request->model,
+            'You are 0% done, keep going.',
+            'stop',
+            new chat_usage(6, 3, 0, 0, [])
+        );
+    }
+
+    public function stream_response(
+        stdClass $connection,
+        string $apikey,
+        chat_request $request,
+        cancellation_interface $cancellation
+    ): \Traversable {
+        $this->streamcalls++;
+        $this->requests[] = $request;
+        if ($this->streamcalls === 1) {
+            yield new response_event('response.started', 0, ['providerrequestid' => 'remote-tool-stream-1']);
+            yield new response_event('tool_call.requested', 1, [
+                'toolcalls' => [['id' => 'call_progress_1', 'name' => 'course_progress', 'arguments' => []]],
+            ]);
+            return;
+        }
+        yield new response_event('response.started', 0, ['providerrequestid' => 'remote-tool-stream-2']);
+        yield new response_event('text.delta', 1, ['text' => 'You are 0% done, keep going.']);
+        yield new response_event('usage.updated', 2, ['inputtokens' => 6, 'outputtokens' => 3]);
+        yield new response_event('response.completed', 3, [
+            'providerrequestid' => 'remote-tool-stream-2',
             'finishreason' => 'stop',
         ]);
     }
