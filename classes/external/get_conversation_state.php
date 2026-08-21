@@ -72,6 +72,12 @@ final class get_conversation_state extends external_api {
                 if ($message->status === 'draft' || $message->status === 'deleted') {
                     continue;
                 }
+                if (!in_array($message->role, ['user', 'assistant'], true)
+                        || message_content::block_type($message->contentjson) !== 'text') {
+                    // Tool-request and tool-result turns are internal orchestration detail,
+                    // not part of the visible conversation.
+                    continue;
+                }
                 $text = message_content::get_text($message->contentjson);
                 $messages[] = [
                     'publicid' => $message->publicid,

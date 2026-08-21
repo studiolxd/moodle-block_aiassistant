@@ -88,4 +88,66 @@ final class get_conversation_state_test extends advanced_testcase {
         $this->assertStringContainsString('<strong>Answer</strong>', $state['messages'][1]['formattedtext']);
         $this->assertStringNotContainsString('<script>', $state['messages'][1]['formattedtext']);
     }
+
+    /** A conversation that used a tool round exposes only its final visible messages. */
+    public function test_tool_round_messages_are_hidden_and_do_not_error(): void {
+        global $DB, $USER;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $context = context_course::instance($course->id);
+        $block = $generator->create_block('aiassistant', ['parentcontextid' => $context->id]);
+        $assistantid = (new \block_aiassistant\local\assistant\repository())->create($context, [
+            'name' => 'Tool history assistant',
+            'description' => '',
+            'enabled' => 1,
+        ]);
+        $placementid = (new \block_aiassistant\local\placement\repository())->save((int) $block->id, $assistantid);
+        $placement = $DB->get_record('block_aiassistant_place', ['id' => $placementid], '*', MUST_EXIST);
+        $now = time();
+        $connectionid = (int) $DB->insert_record('block_aiassistant_conn', (object) [
+            'name' => 'Tool history connection',
+            'providercode' => 'openai',
+            'adapterversion' => '1',
+            'enabled' => 1,
+            'status' => 'ready',
+            'nonsecretjson' => '{}',
+            'lastchecked' => $now,
+            'lastcheckerror' => null,
+            'createdby' => (int) $USER->id,
+            'timecreated' => $now,
+            'timemodified' => $now,
+        ]);
+        $conversations = new conversation_repository();
+        $conversation = $conversations->create($placementid);
+        $runs = new run_repository($conversations);
+        $run = $runs->start(
+            (int) $conversation->id,
+            'history-tool-1',
+            'How am I doing?',
+            $connectionid,
+            'test-model'
+        );
+        $runs->apply_event((int) $run->id, new response_event('response.started', 0));
+        $runs->apply_event((int) $run->id, new response_event('tool_call.requested', 1, [
+            'toolcalls' => [['id' => 'call_1', 'name' => 'course_progress', 'arguments' => []]],
+        ]));
+        $runs->apply_event((int) $run->id, new response_event('tool_result.received', 2, [
+            'toolcallid' => 'call_1',
+            'result' => ['progresspercent' => 42],
+        ]));
+        $runs->apply_event((int) $run->id, new response_event('text.delta', 3, ['text' => 'You are 42% done.']));
+        $runs->apply_event((int) $run->id, new response_event('response.completed', 4, ['finishreason' => 'stop']));
+
+        $state = get_conversation_state::execute($placement->publicid, $conversation->publicid);
+
+        $this->assertCount(2, $state['messages']);
+        $this->assertSame(['user', 'assistant'], array_column($state['messages'], 'role'));
+        $this->assertSame(
+            ['How am I doing?', 'You are 42% done.'],
+            array_column($state['messages'], 'text')
+        );
+    }
 }

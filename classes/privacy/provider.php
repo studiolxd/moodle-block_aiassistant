@@ -185,7 +185,7 @@ final class provider implements
             $exportedmessages = array_map(static fn(stdClass $message): stdClass => (object) [
                 'role' => $message->role,
                 'status' => $message->status,
-                'text' => message_content::get_text($message->contentjson),
+                'text' => self::export_message_text($message->contentjson),
                 'timecreated' => transform::datetime((int) $message->timecreated),
             ], array_values($messages));
             writer::with_context($context)->export_data(
@@ -199,6 +199,21 @@ final class provider implements
                 ]
             );
         }
+    }
+
+    /** Render any persisted message content block as readable export text. */
+    private static function export_message_text(string $contentjson): string {
+        return match (message_content::block_type($contentjson)) {
+            'tool_calls' => implode(', ', array_map(
+                static fn(array $call): string => (string) ($call['name'] ?? ''),
+                message_content::get_tool_calls($contentjson)
+            )),
+            'tool_result' => json_encode(
+                message_content::get_tool_result($contentjson)['result'],
+                JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE
+            ),
+            default => message_content::get_text($contentjson),
+        };
     }
 
     private static function export_usage(context $context, int $userid): void {
