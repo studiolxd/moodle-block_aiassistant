@@ -3511,14 +3511,16 @@ y el razonamiento detallados.
 ### 36.1 Estado verificado actual
 
 ```text
-Fecha                 21 de agosto de 2026
+Fecha                  21 de agosto de 2026
 Versión                0.22.0-alpha (2026082118)
-Moodle probado         5.2.2 (build 20260810)
-PHP de PHPUnit         8.4.22
-Suite                  121 pruebas, 551 aserciones, 0 fallos
-Instalación local      /Users/suvi/Dev/studiolxd/learn/moodle
-Plugin fuente          /Users/suvi/Dev/studiolxd/moodle-block_ai_assistant
-URL administrativa     https://learn.studiolxd.test/blocks/aiassistant/general.php
+Moodle probado          5.2.2 (build 20260810)
+PHP de PHPUnit          8.4.22
+Suite                   121 pruebas, 551 aserciones, 0 fallos
+Instalación local       /Users/suvi/Dev/studiolxd/learn/moodle
+Plugin fuente           /Users/suvi/Dev/studiolxd/moodle-block_ai_assistant
+URL administrativa      https://learn.studiolxd.test/blocks/aiassistant/general.php
+CI                      .github/workflows/ci.yml (moodle-plugin-ci), sin ejecutar aún
+                        porque el repositorio local no tiene remoto en GitHub
 ```
 
 Nota: esta cabecera y el registro de "terminado"/"pendiente" de 36.2-36.4 se
@@ -3766,8 +3768,12 @@ aserciones y 0 fallos, además del notice externo conocido.
   el remapeo cruzado de un asistente compartido a un sitio distinto no
   reconstruye una instantánea completa, sólo dejar un asistente mínimo
   `pending_configuration`.
-- [ ] Matriz de instalación y pruebas en Moodle 4.5, 5.0, 5.1 y 5.2; Behat y pruebas
-  de accesibilidad antes de considerar estable la v1.
+- [~] Matriz de instalación y pruebas en Moodle 4.5, 5.0, 5.1 y 5.2: la
+  infraestructura de CI está lista (ver 36.8), pero aún no se ha ejecutado
+  ningún run real porque el repositorio no tiene remoto en GitHub. Behat está
+  cableado en el pipeline pero el plugin no tiene todavía ningún fichero
+  `.feature`, así que ese paso corre cero escenarios. Pruebas de accesibilidad
+  específicas siguen pendientes.
 
 ### 36.6 Incremento completado — backup, restore y duplicación
 
@@ -3970,6 +3976,60 @@ tests/local/provider/qdrant_adapter_test.php
 tests/local/knowledge/extractor_chunker_test.php
 tests/local/knowledge/indexer_retriever_test.php
 ```
+
+### 36.8 Incremento completado — integración continua (Moodle Plugin CI)
+
+**Estado: terminado, sin ejecutar todavía en GitHub (`0.22.0-alpha`,
+`2026082118`, sin cambio de versión — no toca esquema ni código PHP).**
+
+Objetivo: que cada push/PR quede validado automáticamente contra la matriz de
+versiones de Moodle que el plugin declara soportar (4.5–5.2), usando el
+pipeline estándar de la comunidad `moodlehq/moodle-plugin-ci`, en vez de
+depender solo de la instalación local de desarrollo.
+
+Orden de implementación:
+
+1. [x] Crear `.github/workflows/ci.yml` con el job estándar de
+   `moodle-plugin-ci` (checkout del plugin, `composer create-project
+   moodlehq/moodle-plugin-ci`, `moodle-plugin-ci install`, y los pasos
+   `phplint`, `phpcpd`, `phpmd`, `phpcs`, `phpdoc`, `validate`, `savepoints`,
+   `mustache`, `grunt`, `phpunit`, `behat`).
+2. [x] Matriz de 4 combinaciones: `MOODLE_405_STABLE`/PHP 8.3/PostgreSQL,
+   `MOODLE_500_STABLE`/PHP 8.3/MariaDB, `MOODLE_501_STABLE`/PHP 8.4/PostgreSQL,
+   `MOODLE_502_STABLE`/PHP 8.4/MariaDB — cubre las cuatro ramas soportadas con
+   ambos motores de base de datos y ambas versiones de PHP, sin explotar a un
+   producto cruzado completo.
+3. [x] Excluir el código de terceros vendorizado (`thirdpartylibs/`) de las
+   comprobaciones de estilo/lint mediante la variable de entorno `IGNORE_PATHS`
+   que `moodle-plugin-ci` respeta, coherente con lo ya declarado en
+   `thirdpartylibs.xml`.
+4. [x] Documentar la funcionalidad en `README.md` (nueva sección "Continuous
+   integration" y viñeta en "Current state").
+5. [ ] Ejecutar el pipeline realmente en GitHub Actions. **No se ha hecho**:
+   el repositorio de trabajo (`/Users/suvi/Dev/studiolxd/moodle-block_ai_assistant`)
+   no tiene ningún remoto Git configurado (`git remote -v` vacío), así que no
+   hay ningún sitio donde estos workflows puedan ejecutarse todavía. En cuanto
+   exista un remoto en GitHub y se haga push de `main`, el primer run validará
+   si la matriz, las versiones de Moodle/PHP elegidas y el paso `phpcs`
+   (código Moodle nunca antes pasado por `local_codechecker` en este proyecto)
+   realmente pasan sin ajustes — es razonable esperar que aparezcan avisos de
+   estilo a corregir en la primera ejecución real.
+6. [ ] Escenarios Behat propios. El paso `behat` está cableado pero el plugin
+   no tiene ningún fichero `tests/behat/*.feature` todavía, así que ese paso
+   correrá y pasará trivialmente sin comprobar nada de la UI. Queda en la cola
+   como trabajo aparte.
+7. [ ] Pruebas de accesibilidad específicas (más allá de lo que Behat con el
+   perfil `accessibility` de `moodle-plugin-ci` podría ofrecer una vez existan
+   escenarios). No implementadas.
+
+Criterio de cierre parcial: la infraestructura de CI existe, está documentada
+y es coherente con la matriz de versiones que el plugin declara soportar. El
+cierre completo del ítem de la cola 36.4 ("matriz de instalación... Behat y
+accesibilidad") requiere además un remoto GitHub real, un primer run verde, y
+al menos un escenario Behat — se deja explícitamente para un incremento
+posterior en vez de darlo por hecho.
+
+Archivos: `.github/workflows/ci.yml`, `README.md`.
 
 ### 36.5 Regla de mantenimiento del plan
 

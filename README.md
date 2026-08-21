@@ -143,11 +143,29 @@ documented in `planificacion-block-aiassistant-moodle.md`.
   re-index, never a silent migration — and a Qdrant failure during indexing
   or retrieval is always surfaced as a clean error, never a silent fallback
   to the Moodle backend.
+- A GitHub Actions workflow (`.github/workflows/ci.yml`) running the standard
+  `moodlehq/moodle-plugin-ci` pipeline (PHP lint, PHPCPD, PHPMD, Moodle code
+  checker, PHPDoc checker, plugin structure validation, upgrade savepoint
+  checks, Mustache lint, Grunt, PHPUnit, and Behat) across a matrix covering
+  Moodle 4.5, 5.0, 5.1, and 5.2 on PHP 8.3/8.4 and both PostgreSQL and MariaDB.
+  Vendored third-party code declared in `thirdpartylibs.xml` is excluded from
+  the linting and coding-style checks. No Behat feature files exist yet, so
+  that step currently runs zero scenarios — it is wired in for when UI-level
+  scenarios are added.
 
 ## Requirements
 
 - Moodle 4.5 or later, up to Moodle 5.2 in the initial support target.
 - PHP and database versions supported by the corresponding Moodle release.
+
+## Continuous integration
+
+Pushes and pull requests against `main` run the Moodle plugin CI matrix
+described above. The workflow installs a full Moodle checkout per matrix
+entry via `moodle-plugin-ci` and runs the plugin's own PHPUnit suite inside
+it — this is independent of, and complementary to, running
+`vendor/bin/phpunit` directly against the local development Moodle install
+described in the project's planning document.
 
 ## License
 
