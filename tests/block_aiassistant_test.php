@@ -58,11 +58,41 @@ final class block_aiassistant_test extends advanced_testcase {
         $this->assertSame($assistantid, (int) $placement->assistantid);
         $this->assertEquals((object) [
             'placementid' => (int) $placement->id,
-            'presentation' => 'inline',
+            'presentation' => 'inherit',
         ], $config);
         $content = $block->get_content();
         $this->assertStringContainsString('Reusable assistant', $block->get_title());
         $this->assertStringContainsString('Pending configuration', $content->text);
+    }
+
+    /** With no explicit override, a placement follows the site-wide default presentation. */
+    public function test_instance_config_inherits_site_default_presentation(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        set_config('defaultpresentation', 'modal', 'block_aiassistant');
+        $course = $this->getDataGenerator()->create_course();
+        $coursecontext = context_course::instance($course->id);
+        $assistantid = (new \block_aiassistant\local\assistant\repository())->create($coursecontext, [
+            'name' => 'Inherited presentation assistant',
+            'description' => '',
+            'enabled' => 1,
+        ]);
+        $block = $this->create_block($course);
+
+        $block->instance_config_save((object) [
+            'method' => 'existing',
+            'assistantid' => $assistantid,
+        ]);
+        $configdata = $DB->get_field('block_instances', 'configdata', [
+            'id' => $block->instance->id,
+        ], MUST_EXIST);
+        $block->config = unserialize(base64_decode($configdata));
+
+        $this->assertSame('inherit', $block->config->presentation);
+        $content = $block->get_content()->text;
+        $this->assertStringContainsString('data-bs-toggle="modal"', $content);
     }
 
     /**

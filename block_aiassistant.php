@@ -19,8 +19,25 @@ defined('MOODLE_INTERNAL') || die();
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class block_aiassistant extends block_base {
-    /** @var string[] Supported presentation modes stored in block configdata. */
+    /** @var string[] Presentation modes that can actually be rendered. */
     private const PRESENTATIONS = ['inline', 'modal', 'drawer', 'floating', 'fullpage'];
+
+    /** @var string[] Values accepted in block configdata, including the inherit sentinel. */
+    private const STORABLE_PRESENTATIONS = ['inherit', 'inline', 'modal', 'drawer', 'floating', 'fullpage'];
+
+    /**
+     * Resolve the raw configdata presentation value to a renderable mode.
+     *
+     * @param string $stored
+     * @return string
+     */
+    private static function resolve_presentation(string $stored): string {
+        if ($stored === 'inherit' || !in_array($stored, self::PRESENTATIONS, true)) {
+            $default = get_config('block_aiassistant', 'defaultpresentation');
+            return in_array($default, self::PRESENTATIONS, true) ? $default : 'inline';
+        }
+        return $stored;
+    }
 
     /**
      * Initialise the block title.
@@ -77,9 +94,9 @@ class block_aiassistant extends block_base {
         }
 
         $placementid = $placementrepository->save((int) $this->instance->id, $assistantid);
-        $presentation = in_array(($data->presentation ?? ''), self::PRESENTATIONS, true)
+        $presentation = in_array(($data->presentation ?? ''), self::STORABLE_PRESENTATIONS, true)
             ? $data->presentation
-            : 'inline';
+            : 'inherit';
         parent::instance_config_save((object) [
             'placementid' => $placementid,
             'presentation' => $presentation,
@@ -113,9 +130,9 @@ class block_aiassistant extends block_base {
         $placementid = $repository->save((int) $this->instance->id, (int) $source->assistantid);
         $sourceconfigdata = $DB->get_field('block_instances', 'configdata', ['id' => (int) $fromid]);
         $sourceconfig = $sourceconfigdata ? unserialize(base64_decode($sourceconfigdata)) : null;
-        $presentation = in_array(($sourceconfig->presentation ?? ''), self::PRESENTATIONS, true)
+        $presentation = in_array(($sourceconfig->presentation ?? ''), self::STORABLE_PRESENTATIONS, true)
             ? $sourceconfig->presentation
-            : 'inline';
+            : 'inherit';
         parent::instance_config_save((object) [
             'placementid' => $placementid,
             'presentation' => $presentation,
@@ -158,9 +175,7 @@ class block_aiassistant extends block_base {
             return $this->content;
         }
         $rootid = 'block-aiassistant-chat-' . (int) $this->instance->id;
-        $presentation = in_array(($this->config->presentation ?? ''), self::PRESENTATIONS, true)
-            ? $this->config->presentation
-            : 'inline';
+        $presentation = self::resolve_presentation((string) ($this->config->presentation ?? 'inherit'));
         $view = \block_aiassistant\local\output\chat_view::build(
             $placement,
             $this->context,

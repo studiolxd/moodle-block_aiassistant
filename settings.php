@@ -124,6 +124,20 @@ if ($ADMIN->fulltree) {
         70,
         6
     ));
+    $defaultpresentationchoices = [];
+    foreach (['inline', 'modal', 'drawer', 'floating', 'fullpage'] as $presentation) {
+        $defaultpresentationchoices[$presentation] = get_string(
+            'placement:presentation:' . $presentation,
+            'block_aiassistant'
+        );
+    }
+    $settings->add(new admin_setting_configselect(
+        'block_aiassistant/defaultpresentation',
+        get_string('settings:defaultpresentation', 'block_aiassistant'),
+        get_string('settings:defaultpresentation_desc', 'block_aiassistant'),
+        'inline',
+        $defaultpresentationchoices
+    ));
 
     $settings->add(new admin_setting_heading(
         'block_aiassistant/retentionheading',

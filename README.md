@@ -33,7 +33,9 @@ documented in `planificacion-block-aiassistant-moodle.md`.
 - Current-user conversation history with automatic first-message titles, reload
   recovery, conversation switching, and an explicit new-conversation action.
 - Per-placement inline, modal, side drawer, floating-window, and full-page chat
-  presentation modes using shared Bootstrap/Mustache markup.
+  presentation modes using shared Bootstrap/Mustache markup, with an explicit
+  per-placement "use site default" inheritance option and a global default
+  presentation admin setting.
 - Independently inherited instructions, output-token limits, and conversation
   starters, each with its own inherit/value/disabled mode.
 - Per-block placement overrides and an effective configuration resolver for the

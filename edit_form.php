@@ -17,6 +17,18 @@ defined('MOODLE_INTERNAL') || die();
  */
 class block_aiassistant_edit_form extends block_edit_form {
     /**
+     * The site-wide default presentation mode, falling back to inline.
+     *
+     * @return string
+     */
+    private static function default_presentation(): string {
+        $default = get_config('block_aiassistant', 'defaultpresentation');
+        return in_array($default, ['inline', 'modal', 'drawer', 'floating', 'fullpage'], true)
+            ? $default
+            : 'inline';
+    }
+
+    /**
      * Add assistant selection and inline creation controls.
      *
      * @param MoodleQuickForm $mform
@@ -24,7 +36,12 @@ class block_aiassistant_edit_form extends block_edit_form {
     protected function specific_definition($mform): void {
         $mform->addElement('header', 'configheader', get_string('placement:settings', 'block_aiassistant'));
 
-        $presentations = [];
+        $presentations = [
+            'inherit' => get_string('placement:presentation:inherit', 'block_aiassistant', get_string(
+                'placement:presentation:' . self::default_presentation(),
+                'block_aiassistant'
+            )),
+        ];
         foreach (['inline', 'modal', 'drawer', 'floating', 'fullpage'] as $presentation) {
             $presentations[$presentation] = get_string(
                 'placement:presentation:' . $presentation,
@@ -34,7 +51,7 @@ class block_aiassistant_edit_form extends block_edit_form {
         $mform->addElement('select', 'config_presentation',
             get_string('placement:presentation', 'block_aiassistant'), $presentations);
         $mform->setType('config_presentation', PARAM_ALPHA);
-        $mform->setDefault('config_presentation', $this->block->config->presentation ?? 'inline');
+        $mform->setDefault('config_presentation', $this->block->config->presentation ?? 'inherit');
 
         $placementrepository = new \block_aiassistant\local\placement\repository();
         $assistantrepository = new \block_aiassistant\local\assistant\repository();
