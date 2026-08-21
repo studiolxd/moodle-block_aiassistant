@@ -1,0 +1,248 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+declare(strict_types=1);
+
+namespace block_aiassistant\local\assistant;
+
+use context;
+use core\uuid;
+use moodle_exception;
+use stdClass;
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * Transactional persistence for reusable assistants and their owned scopes.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class repository {
+    /** @var int[] Context levels that may own an assistant. */
+    private const ALLOWED_CONTEXT_LEVELS = [CONTEXT_SYSTEM, CONTEXT_COURSECAT, CONTEXT_COURSE];
+
+    /**
+     * Return assistants owned by one context.
+     *
+     * @return stdClass[]
+     */
+    public function get_owned(context $context): array {
+        global $DB;
+
+        require_capability('block/aiassistant:manageassistant', $context);
+
+        return array_values($DB->get_records(
+            'block_aiassistant_asst',
+            ['contextid' => $context->id],
+            'name ASC, id ASC'
+        ));
+    }
+
+    /**
+     * Return every assistant for a site-level management view.
+     *
+     * A user holding the management capability at system context inherits it
+     * into all supported owner contexts.
+     *
+     * @return stdClass[]
+     */
+    public function get_all_managed(): array {
+        global $DB;
+
+        require_capability('block/aiassistant:manageassistant', \context_system::instance());
+        return array_values($DB->get_records('block_aiassistant_asst', null, 'name ASC, id ASC'));
+    }
+
+    /**
+     * Return an assistant after checking its owning-context permission.
+     */
+    public function get_managed(int $assistantid): stdClass {
+        global $DB;
+
+        $assistant = $DB->get_record('block_aiassistant_asst', ['id' => $assistantid], '*', MUST_EXIST);
+        $context = context::instance_by_id((int) $assistant->contextid, MUST_EXIST);
+        require_capability('block/aiassistant:manageassistant', $context);
+
+        return $assistant;
+    }
+
+    /**
+     * Return enabled or pending assistants inherited by a target context.
+     *
+     * @return stdClass[]
+     */
+    public function get_visible(context $context, ?int $includeassistantid = null): array {
+        global $DB;
+
+        require_capability('block/aiassistant:placeassistant', $context);
+        $contextids = array_map('intval', explode('/', trim($context->path, '/')));
+        [$insql, $params] = $DB->get_in_or_equal($contextids, SQL_PARAMS_NAMED, 'ctx');
+        $params['disabled'] = 'disabled';
+        $params['deleting'] = 'deleting';
+        $statussql = 'status <> :disabled AND status <> :deleting';
+        if ($includeassistantid !== null) {
+            $statussql = "({$statussql} OR id = :includeassistantid)";
+            $params['includeassistantid'] = $includeassistantid;
+        }
+
+        return array_values($DB->get_records_select(
+            'block_aiassistant_asst',
+            "contextid {$insql} AND {$statussql}",
+            $params,
+            'name ASC, id ASC'
+        ));
+    }
+
+    /**
+     * Create an assistant, configuration scope and base knowledge container.
+     *
+     * @param array<string, mixed> $data Validated values.
+     */
+    public function create(context $context, array $data): int {
+        global $DB, $USER;
+
+        $this->validate_context($context);
+        require_capability('block/aiassistant:createassistant', $context);
+        $name = trim((string) ($data['name'] ?? ''));
+        if ($name === '') {
+            throw new moodle_exception('error:assistantnamerequired', 'block_aiassistant');
+        }
+
+        $globalscope = $DB->get_record(
+            'block_aiassistant_cfgscope',
+            ['scopekind' => 'global', 'parentid' => null],
+            '*',
+            MUST_EXIST
+        );
+        $transaction = $DB->start_delegated_transaction();
+        $now = time();
+        $scopeid = (int) $DB->insert_record('block_aiassistant_cfgscope', (object) [
+            'parentid' => $globalscope->id,
+            'scopekind' => 'assistant',
+            'revision' => 1,
+            'timecreated' => $now,
+            'timemodified' => $now,
+        ]);
+        $assistantid = (int) $DB->insert_record('block_aiassistant_asst', (object) [
+            'publicid' => uuid::generate(),
+            'contextid' => $context->id,
+            'configscopeid' => $scopeid,
+            'name' => $name,
+            'description' => trim((string) ($data['description'] ?? '')),
+            'status' => empty($data['enabled']) ? 'disabled' : 'pending_configuration',
+            'createdby' => (int) $USER->id,
+            'timecreated' => $now,
+            'timemodified' => $now,
+        ]);
+        $DB->insert_record('block_aiassistant_kbase', (object) [
+            'scopeid' => $scopeid,
+            'kind' => 'assistant',
+            'status' => 'active',
+            'timecreated' => $now,
+            'timemodified' => $now,
+        ]);
+        $this->audit($context, 'assistant.created', $assistantid, [
+            'status' => empty($data['enabled']) ? 'disabled' : 'pending_configuration',
+        ]);
+        $transaction->allow_commit();
+
+        return $assistantid;
+    }
+
+    /**
+     * Update assistant metadata and enabled state.
+     *
+     * @param array<string, mixed> $data Validated values.
+     */
+    public function update(int $assistantid, array $data): void {
+        global $DB;
+
+        $assistant = $this->get_managed($assistantid);
+        $context = context::instance_by_id((int) $assistant->contextid, MUST_EXIST);
+        $name = trim((string) ($data['name'] ?? ''));
+        if ($name === '') {
+            throw new moodle_exception('error:assistantnamerequired', 'block_aiassistant');
+        }
+
+        $enabled = !empty($data['enabled']);
+        $status = $enabled
+            ? ($assistant->status === 'active' ? 'active' : 'pending_configuration')
+            : 'disabled';
+        $DB->update_record('block_aiassistant_asst', (object) [
+            'id' => $assistantid,
+            'name' => $name,
+            'description' => trim((string) ($data['description'] ?? '')),
+            'status' => $status,
+            'timemodified' => time(),
+        ]);
+        $this->audit($context, 'assistant.updated', $assistantid, ['status' => $status]);
+    }
+
+    /**
+     * Delete an assistant that has no placements or knowledge documents.
+     */
+    public function delete(int $assistantid): void {
+        global $DB;
+
+        $assistant = $this->get_managed($assistantid);
+        $context = context::instance_by_id((int) $assistant->contextid, MUST_EXIST);
+        if ($DB->record_exists('block_aiassistant_place', ['assistantid' => $assistantid])) {
+            throw new moodle_exception('error:assistantinuse', 'block_aiassistant');
+        }
+        $knowledgebase = $DB->get_record(
+            'block_aiassistant_kbase',
+            ['scopeid' => $assistant->configscopeid]
+        );
+        if ($knowledgebase && $DB->record_exists(
+                'block_aiassistant_doc',
+                ['knowledgebaseid' => $knowledgebase->id]
+            )) {
+            throw new moodle_exception('error:assistantknowledgeexists', 'block_aiassistant');
+        }
+
+        $transaction = $DB->start_delegated_transaction();
+        $this->audit($context, 'assistant.deleted', $assistantid, []);
+        $DB->delete_records('block_aiassistant_binding', ['scopeid' => $assistant->configscopeid]);
+        $DB->delete_records('block_aiassistant_setting', ['scopeid' => $assistant->configscopeid]);
+        $DB->delete_records('block_aiassistant_kbase', ['scopeid' => $assistant->configscopeid]);
+        $DB->delete_records('block_aiassistant_asst', ['id' => $assistantid]);
+        $DB->delete_records('block_aiassistant_cfgscope', ['id' => $assistant->configscopeid]);
+        $transaction->allow_commit();
+    }
+
+    /**
+     * Limit assistant ownership to the context types agreed for v1.
+     */
+    private function validate_context(context $context): void {
+        if (!in_array($context->contextlevel, self::ALLOWED_CONTEXT_LEVELS, true)) {
+            throw new moodle_exception('error:assistantcontext', 'block_aiassistant');
+        }
+    }
+
+    /**
+     * Write allowlisted audit metadata without assistant content.
+     *
+     * @param array<string, scalar|null> $metadata
+     */
+    private function audit(context $context, string $action, int $assistantid, array $metadata): void {
+        global $DB, $USER;
+
+        $DB->insert_record('block_aiassistant_audit', (object) [
+            'contextid' => $context->id,
+            'actorid' => empty($USER->id) ? null : (int) $USER->id,
+            'actioncode' => $action,
+            'targettype' => 'assistant',
+            'targetid' => $assistantid,
+            'requestid' => null,
+            'metadatajson' => json_encode($metadata, JSON_THROW_ON_ERROR),
+            'timecreated' => time(),
+        ]);
+    }
+}

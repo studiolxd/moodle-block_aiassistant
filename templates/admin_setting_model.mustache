@@ -1,0 +1,45 @@
+{{!
+    @template block_aiassistant/admin_setting_model
+
+    Connection-aware global model selector. The markup deliberately relies on
+    Bootstrap and Moodle form classes so themes can replace or restyle it.
+}}
+<div id="{{id}}_wrapper" class="block_aiassistant-model-setting">
+    <label class="visually-hidden" for="{{id}}_source">
+        {{#str}} configuration:modelsource, block_aiassistant {{/str}}
+    </label>
+    <select id="{{id}}_source" name="{{id}}_source" class="form-select mb-2">
+        <option value="catalogue" {{#sourcecatalogue}}selected{{/sourcecatalogue}} {{^hascatalogue}}disabled{{/hascatalogue}}>
+            {{#str}} configuration:modelsource:catalogue, block_aiassistant {{/str}}
+        </option>
+        <option value="manual" {{#sourcemanual}}selected{{/sourcemanual}}>
+            {{#str}} configuration:modelsource:manual, block_aiassistant {{/str}}
+        </option>
+    </select>
+
+    <div id="{{id}}_catalogue_container" {{^sourcecatalogue}}hidden{{/sourcecatalogue}}>
+        <label class="visually-hidden" for="{{id}}_catalogue">
+            {{#str}} configuration:cataloguemodel, block_aiassistant {{/str}}
+        </label>
+        <select id="{{id}}_catalogue" class="form-select" {{^sourcecatalogue}}disabled{{/sourcecatalogue}}
+                {{#sourcecatalogue}}name="{{name}}"{{/sourcecatalogue}}>
+            {{#catalogueoptions}}
+                <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
+            {{/catalogueoptions}}
+        </select>
+    </div>
+
+    <div id="{{id}}_manual_container" {{^sourcemanual}}hidden{{/sourcemanual}}>
+        <label class="visually-hidden" for="{{id}}_manual">
+            {{#str}} configuration:modelcode, block_aiassistant {{/str}}
+        </label>
+        <input id="{{id}}_manual" type="text" class="form-control" maxlength="255"
+               value="{{manualvalue}}" {{^sourcemanual}}disabled{{/sourcemanual}}
+               {{#sourcemanual}}name="{{name}}"{{/sourcemanual}}>
+    </div>
+</div>
+{{#js}}
+require(['block_aiassistant/default_model_selector'], function(ModelSelector) {
+    ModelSelector.init({{{jsconfig}}});
+});
+{{/js}}

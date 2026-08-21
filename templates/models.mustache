@@ -1,0 +1,43 @@
+{{!
+    @template block_aiassistant/models
+
+    Read-only cached model catalogue for one provider connection.
+}}
+<div class="block_aiassistant block_aiassistant-models">
+    <div class="mb-3">
+        <a class="btn btn-secondary" href="{{returnurl}}">{{#str}} back {{/str}}</a>
+    </div>
+
+    {{#hasmodels}}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}} connection:modelname, block_aiassistant {{/str}}</th>
+                        <th scope="col">{{#str}} connection:modelcode, block_aiassistant {{/str}}</th>
+                        <th scope="col">{{#str}} connection:modelsource, block_aiassistant {{/str}}</th>
+                        <th scope="col">{{#str}} connection:modelstatus, block_aiassistant {{/str}}</th>
+                        <th scope="col">{{#str}} connection:modelfetched, block_aiassistant {{/str}}</th>
+                        <th scope="col">{{#str}} connection:modelexpires, block_aiassistant {{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#models}}
+                        <tr>
+                            <th scope="row">{{displayname}}</th>
+                            <td><code>{{modelcode}}</code></td>
+                            <td>{{source}}</td>
+                            <td><span class="badge bg-{{statusclass}}">{{status}}</span></td>
+                            <td>{{fetchedat}}</td>
+                            <td>{{expiresat}}</td>
+                        </tr>
+                    {{/models}}
+                </tbody>
+            </table>
+        </div>
+    {{/hasmodels}}
+
+    {{^hasmodels}}
+        <div class="alert alert-info" role="status">{{#str}} connection:modelnone, block_aiassistant {{/str}}</div>
+    {{/hasmodels}}
+</div>

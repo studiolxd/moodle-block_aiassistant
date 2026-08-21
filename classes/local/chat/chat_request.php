@@ -1,0 +1,40 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+declare(strict_types=1);
+
+namespace block_aiassistant\local\chat;
+
+defined('MOODLE_INTERNAL') || die();
+
+/** Immutable provider-neutral chat request. */
+final class chat_request {
+    /**
+     * @param chat_message[] $messages
+     * @param array<string, string|int|float|bool> $metadata
+     */
+    public function __construct(
+        public string $model,
+        public array $messages,
+        public string $instructions = '',
+        public ?int $maxoutputtokens = null,
+        public array $metadata = []
+    ) {
+        if (trim($model) === '' || !$messages) {
+            throw new \InvalidArgumentException('invalid_chat_request');
+        }
+        foreach ($messages as $message) {
+            if (!$message instanceof chat_message) {
+                throw new \InvalidArgumentException('invalid_chat_message');
+            }
+        }
+        if ($maxoutputtokens !== null && $maxoutputtokens < 1) {
+            throw new \InvalidArgumentException('invalid_max_output_tokens');
+        }
+    }
+}

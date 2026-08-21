@@ -1,0 +1,48 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+declare(strict_types=1);
+
+namespace block_aiassistant\local\provider;
+
+use block_aiassistant\local\contract\provider_adapter_interface;
+use core\http_client;
+use moodle_exception;
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * Resolve provider adapters without leaking provider conditionals into callers.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class provider_manager {
+    /** @var array<string, provider_adapter_interface> */
+    private array $overrides;
+
+    /**
+     * @param array<string, provider_adapter_interface> $overrides Test or extension adapters.
+     */
+    public function __construct(array $overrides = [], private ?http_client $client = null) {
+        $this->overrides = $overrides;
+    }
+
+    public function get(string $providercode): provider_adapter_interface {
+        if (isset($this->overrides[$providercode])) {
+            return $this->overrides[$providercode];
+        }
+        return match ($providercode) {
+            'openai' => new openai_adapter($this->client),
+            'anthropic' => new anthropic_adapter($this->client),
+            'gemini' => new gemini_adapter($this->client),
+            default => throw new moodle_exception('error:providercheckunsupported', 'block_aiassistant'),
+        };
+    }
+}

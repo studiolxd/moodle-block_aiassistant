@@ -1,0 +1,98 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * Upgrade block_aiassistant.
+ *
+ * @param int $oldversion Installed plugin version.
+ * @return bool
+ */
+function xmldb_block_aiassistant_upgrade(int $oldversion): bool {
+    global $DB;
+
+    if ($oldversion < 2026082011) {
+        // Temperature is not portable across the supported providers and models.
+        $DB->delete_records('block_aiassistant_setting', ['settingkey' => 'temperature']);
+
+        upgrade_block_savepoint(true, 2026082011, 'aiassistant');
+    }
+
+    if ($oldversion < 2026082012) {
+        // The new global provider/model defaults use Moodle's config table only.
+        upgrade_block_savepoint(true, 2026082012, 'aiassistant');
+    }
+
+    if ($oldversion < 2026082013) {
+        // Provider checks and catalogues use the existing connection/model schema.
+        upgrade_block_savepoint(true, 2026082013, 'aiassistant');
+    }
+
+    if ($oldversion < 2026082014) {
+        // Model selectors and automatic connection checks require no schema changes.
+        upgrade_block_savepoint(true, 2026082014, 'aiassistant');
+    }
+
+    if ($oldversion < 2026082015) {
+        // The global model catalogue selector requires no schema changes.
+        upgrade_block_savepoint(true, 2026082015, 'aiassistant');
+    }
+
+    if ($oldversion < 2026082016) {
+        // Ensure the global model selector assets and templates are refreshed.
+        upgrade_block_savepoint(true, 2026082016, 'aiassistant');
+    }
+
+    if ($oldversion < 2026082017) {
+        // Assistant list status is now derived from effective configuration.
+        upgrade_block_savepoint(true, 2026082017, 'aiassistant');
+    }
+
+    if ($oldversion < 2026082018) {
+        // Provider-neutral chat and streaming contracts require no schema changes.
+        upgrade_block_savepoint(true, 2026082018, 'aiassistant');
+    }
+
+    if ($oldversion < 2026082019) {
+        // Conversation and run repositories use the initial XMLDB schema unchanged.
+        upgrade_block_savepoint(true, 2026082019, 'aiassistant');
+    }
+
+    if ($oldversion < 2026082020) {
+        // The chat orchestration service and initial SSE UI require no schema changes.
+        upgrade_block_savepoint(true, 2026082020, 'aiassistant');
+    }
+
+    if ($oldversion < 2026082021) {
+        // Conversation history navigation and its AJAX service require no schema changes.
+        upgrade_block_savepoint(true, 2026082021, 'aiassistant');
+    }
+
+    if ($oldversion < 2026082022) {
+        // OpenAI multi-turn history serialization fix requires no schema changes.
+        upgrade_block_savepoint(true, 2026082022, 'aiassistant');
+    }
+
+    if ($oldversion < 2026082023) {
+        // Per-placement presentation modes are stored in block configdata.
+        upgrade_block_savepoint(true, 2026082023, 'aiassistant');
+    }
+
+    if ($oldversion < 2026082024) {
+        // Presentation portal and full-page bootstrap fixes require no schema changes.
+        upgrade_block_savepoint(true, 2026082024, 'aiassistant');
+    }
+
+    if ($oldversion < 2026082025) {
+        // Floating presentation block-shell cleanup requires no schema changes.
+        upgrade_block_savepoint(true, 2026082025, 'aiassistant');
+    }
+
+    return true;
+}

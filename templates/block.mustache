@@ -1,0 +1,80 @@
+{{!
+    @template block_aiassistant/block
+
+    Bootstrap presentation shells. Themes may override this template or the shared
+    chat_surface partial independently.
+}}
+{{#isinline}}
+    {{> block_aiassistant/chat_surface }}
+{{/isinline}}
+
+{{#ismodal}}
+    <button type="button" class="btn btn-primary w-100" data-bs-toggle="modal"
+            data-bs-target="#{{rootid}}-modal">
+        {{#str}} chat:openassistant, block_aiassistant {{/str}}
+    </button>
+    <div class="modal fade" id="{{rootid}}-modal" tabindex="-1" data-aiassistant-portal
+         aria-labelledby="{{rootid}}-modal-title" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="{{rootid}}-modal-title">{{name}}</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                            aria-label="{{#str}} closebuttontitle {{/str}}"></button>
+                </div>
+                <div class="modal-body">
+                    {{> block_aiassistant/chat_surface }}
+                </div>
+            </div>
+        </div>
+    </div>
+{{/ismodal}}
+
+{{#isdrawer}}
+    <button type="button" class="btn btn-primary w-100" data-bs-toggle="offcanvas"
+            data-bs-target="#{{rootid}}-drawer" aria-controls="{{rootid}}-drawer">
+        {{#str}} chat:openassistant, block_aiassistant {{/str}}
+    </button>
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="{{rootid}}-drawer" data-aiassistant-portal
+         aria-labelledby="{{rootid}}-drawer-title">
+        <div class="offcanvas-header">
+            <h2 class="offcanvas-title fs-5" id="{{rootid}}-drawer-title">{{name}}</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
+                    aria-label="{{#str}} closebuttontitle {{/str}}"></button>
+        </div>
+        <div class="offcanvas-body">
+            {{> block_aiassistant/chat_surface }}
+        </div>
+    </div>
+{{/isdrawer}}
+
+{{#isfloating}}
+    <div class="block-aiassistant-floating position-fixed bottom-0 end-0 m-3 d-flex flex-column align-items-end"
+         data-aiassistant-portal>
+        <div class="collapse mb-2" id="{{rootid}}-floating-panel">
+            <section class="card shadow block-aiassistant-floating-panel" aria-labelledby="{{rootid}}-floating-title">
+                <div class="card-header d-flex align-items-center justify-content-between gap-2">
+                    <h2 class="h6 mb-0" id="{{rootid}}-floating-title">{{name}}</h2>
+                    <button type="button" class="btn-close" data-bs-toggle="collapse"
+                            data-bs-target="#{{rootid}}-floating-panel"
+                            aria-controls="{{rootid}}-floating-panel"
+                            aria-label="{{#str}} closebuttontitle {{/str}}"></button>
+                </div>
+                <div class="card-body overflow-auto">
+                    {{> block_aiassistant/chat_surface }}
+                </div>
+            </section>
+        </div>
+        <button type="button" class="btn btn-primary rounded-pill shadow"
+                data-bs-toggle="collapse" data-bs-target="#{{rootid}}-floating-panel"
+                aria-expanded="false" aria-controls="{{rootid}}-floating-panel">
+            {{#str}} chat:openassistant, block_aiassistant {{/str}}
+        </button>
+    </div>
+{{/isfloating}}
+
+{{#isfullpage}}
+    <a class="btn btn-primary w-100" href="{{fullpageurl}}">
+        {{#str}} chat:openfullpage, block_aiassistant {{/str}}
+    </a>
+{{/isfullpage}}

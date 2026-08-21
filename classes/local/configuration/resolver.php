@@ -1,0 +1,226 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+declare(strict_types=1);
+
+namespace block_aiassistant\local\configuration;
+
+use context;
+use stdClass;
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * Resolve immutable effective configuration across the three scope layers.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class resolver {
+    /**
+     * Describe how an assistant obtains its effective chat configuration.
+     *
+     * The database status records lifecycle state, while this value is derived
+     * so changes to global defaults are reflected immediately for every assistant.
+     */
+    public static function assistant_configuration_status(stdClass $assistant): string {
+        global $DB;
+
+        if (in_array($assistant->status, ['disabled', 'deleting'], true)) {
+            return (string) $assistant->status;
+        }
+
+        $binding = $DB->get_record('block_aiassistant_binding', [
+            'scopeid' => $assistant->configscopeid,
+            'purpose' => 'chat',
+        ]);
+        if ($binding && $binding->valuemode === 'value') {
+            $connectionusable = $DB->record_exists('block_aiassistant_conn', [
+                'id' => $binding->connectionid,
+                'enabled' => 1,
+            ]);
+            $modelusable = $DB->record_exists('block_aiassistant_model', [
+                'id' => $binding->modelrecordid,
+                'enabled' => 1,
+            ]);
+            return $connectionusable && $modelusable
+                ? 'configured'
+                : 'pending_configuration';
+        }
+        if ($binding && $binding->valuemode === 'disabled') {
+            return 'pending_configuration';
+        }
+
+        return self::global_chat_default() !== null
+            ? 'configured_default'
+            : 'pending_configuration';
+    }
+
+    /**
+     * Resolve global, assistant, and placement values for one run snapshot.
+     */
+    public function resolve(int $placementid): stdClass {
+        global $DB;
+
+        $placement = $DB->get_record('block_aiassistant_place', ['id' => $placementid], '*', MUST_EXIST);
+        $context = context::instance_by_id((int) $placement->contextid, MUST_EXIST);
+        require_capability('block/aiassistant:use', $context);
+        $assistant = $DB->get_record('block_aiassistant_asst', [
+            'id' => $placement->assistantid,
+        ], '*', MUST_EXIST);
+        $globalscope = $DB->get_record('block_aiassistant_cfgscope', [
+            'scopekind' => 'global',
+            'parentid' => null,
+        ], '*', MUST_EXIST);
+        $scopes = [
+            $globalscope,
+            $DB->get_record('block_aiassistant_cfgscope', [
+                'id' => $assistant->configscopeid,
+            ], '*', MUST_EXIST),
+            $DB->get_record('block_aiassistant_cfgscope', [
+                'id' => $placement->configscopeid,
+            ], '*', MUST_EXIST),
+        ];
+
+        $chat = self::global_chat_default();
+        $chatdisabled = false;
+        $settings = self::global_defaults();
+        foreach ($scopes as $scope) {
+            $binding = $DB->get_record('block_aiassistant_binding', [
+                'scopeid' => $scope->id,
+                'purpose' => 'chat',
+            ]);
+            if ($binding && $binding->valuemode !== 'inherit') {
+                if ($binding->valuemode === 'disabled') {
+                    $chat = null;
+                    $chatdisabled = true;
+                } else {
+                    $connection = $DB->get_record('block_aiassistant_conn', [
+                        'id' => $binding->connectionid,
+                    ], '*', MUST_EXIST);
+                    $model = $DB->get_record('block_aiassistant_model', [
+                        'id' => $binding->modelrecordid,
+                    ], '*', MUST_EXIST);
+                    $chat = $connection->enabled && $model->enabled
+                        ? (object) [
+                            'connectionid' => (int) $connection->id,
+                            'providercode' => $connection->providercode,
+                            'modelrecordid' => (int) $model->id,
+                            'modelcode' => $model->modelcode,
+                        ]
+                        : null;
+                    $chatdisabled = false;
+                }
+            }
+            foreach ($DB->get_records('block_aiassistant_setting', ['scopeid' => $scope->id]) as $setting) {
+                if (!array_key_exists($setting->settingkey, $settings)
+                        || $setting->valuemode === 'inherit') {
+                    continue;
+                }
+                if ($setting->valuemode === 'disabled') {
+                    $settings[$setting->settingkey] = $setting->settingkey === 'conversationstarters'
+                        ? []
+                        : null;
+                    continue;
+                }
+                $settings[$setting->settingkey] = json_decode(
+                    $setting->valuejson,
+                    true,
+                    512,
+                    JSON_THROW_ON_ERROR
+                );
+            }
+        }
+
+        $globaltokenceiling = (int) get_config('block_aiassistant', 'maxoutputtokens');
+        if ($globaltokenceiling < 1) {
+            $globaltokenceiling = 4096;
+        }
+        if ($settings['maxoutputtokens'] !== null && $globaltokenceiling > 0) {
+            $settings['maxoutputtokens'] = min((int) $settings['maxoutputtokens'], $globaltokenceiling);
+        }
+        if ($assistant->status === 'disabled' || $placement->status === 'disabled') {
+            $chat = null;
+            $chatdisabled = true;
+        }
+        return (object) [
+            'placementid' => (int) $placement->id,
+            'assistantid' => (int) $assistant->id,
+            'contextid' => (int) $placement->contextid,
+            'chat' => $chat,
+            'chatdisabled' => $chatdisabled,
+            'settings' => (object) $settings,
+            'maxoutputtokensceiling' => $globaltokenceiling,
+            'revisions' => array_map(static fn(stdClass $scope): int => (int) $scope->revision, $scopes),
+        ];
+    }
+
+    /**
+     * Return the functional defaults configured by the site administrator.
+     *
+     * @return array{instructions: string, maxoutputtokens: int|null, conversationstarters: string[]}
+     */
+    public static function global_defaults(): array {
+        $starters = preg_split('/\R/u', (string) get_config(
+            'block_aiassistant',
+            'defaultconversationstarters'
+        )) ?: [];
+        $starters = array_values(array_filter(
+            array_map('trim', $starters),
+            static fn(string $line): bool => $line !== ''
+        ));
+        $tokens = (int) get_config('block_aiassistant', 'maxoutputtokens');
+        if ($tokens < 1) {
+            $tokens = 4096;
+        }
+
+        return [
+            'instructions' => (string) get_config('block_aiassistant', 'defaultinstructions'),
+            'maxoutputtokens' => $tokens,
+            'conversationstarters' => array_slice($starters, 0, 20),
+        ];
+    }
+
+    /**
+     * Return the configured site-wide provider and model, when usable.
+     */
+    public static function global_chat_default(): ?stdClass {
+        global $DB;
+
+        $connectionid = (int) get_config('block_aiassistant', 'defaultchatconnection');
+        $modelcode = trim((string) get_config('block_aiassistant', 'defaultchatmodel'));
+        if ($connectionid < 1 || $modelcode === '') {
+            return null;
+        }
+        $connection = $DB->get_record('block_aiassistant_conn', [
+            'id' => $connectionid,
+            'enabled' => 1,
+        ]);
+        if (!$connection || !in_array(
+                $connection->providercode,
+                repository::CHAT_PROVIDERS,
+                true
+            )) {
+            return null;
+        }
+        $modelrecordid = $DB->get_field('block_aiassistant_model', 'id', [
+            'connectionid' => $connectionid,
+            'modelcode' => $modelcode,
+            'enabled' => 1,
+        ]);
+
+        return (object) [
+            'connectionid' => $connectionid,
+            'connectionname' => $connection->name,
+            'providercode' => $connection->providercode,
+            'modelrecordid' => $modelrecordid ? (int) $modelrecordid : null,
+            'modelcode' => $modelcode,
+        ];
+    }
+}

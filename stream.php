@@ -1,0 +1,82 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+declare(strict_types=1);
+
+define('AJAX_SCRIPT', true);
+
+$configpath = !empty($_SERVER['DOCUMENT_ROOT'])
+    ? rtrim($_SERVER['DOCUMENT_ROOT'], '/') . '/config.php'
+    : getcwd() . '/config.php';
+if (!is_file($configpath)) {
+    $configpath = __DIR__ . '/../../config.php';
+}
+require_once($configpath);
+
+use block_aiassistant\local\chat\http_cancellation;
+use block_aiassistant\local\chat\service;
+use block_aiassistant\local\conversation\repository as conversation_repository;
+
+require_login();
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    throw new \moodle_exception('error:postrequired', 'block_aiassistant');
+}
+require_sesskey();
+
+$conversationpublicid = optional_param('conversation', '', PARAM_ALPHANUMEXT);
+$placementpublicid = optional_param('placement', '', PARAM_ALPHANUMEXT);
+$clientrequestid = required_param('clientrequestid', PARAM_ALPHANUMEXT);
+$message = required_param('message', PARAM_RAW_TRIMMED);
+if (core_text::strlen($message) > 100000) {
+    throw new \moodle_exception('error:messagetoolong', 'block_aiassistant');
+}
+
+$conversations = new conversation_repository();
+if ($conversationpublicid !== '') {
+    $conversation = $conversations->get_for_use_by_publicid($conversationpublicid);
+} else {
+    $placement = (new \block_aiassistant\local\placement\repository())->get_by_publicid($placementpublicid);
+    if (!$placement) {
+        throw new \moodle_exception('error:placementnotavailable', 'block_aiassistant');
+    }
+    $conversation = $conversations->create((int) $placement->id);
+}
+ignore_user_abort(true);
+$execution = (new service())->stream(
+    (int) $conversation->id,
+    $clientrequestid,
+    $message,
+    new http_cancellation()
+);
+
+\core\session\manager::write_close();
+header('Content-Type: text/event-stream; charset=utf-8');
+header('Cache-Control: no-cache, no-store, must-revalidate');
+header('X-Accel-Buffering: no');
+
+$emit = static function (string $event, array $data): void {
+    echo 'event: ' . $event . "\n";
+    echo 'data: ' . json_encode(
+        $data,
+        JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+    ) . "\n\n";
+    flush();
+};
+
+$emit('run', [
+    'publicid' => $execution->run->publicid,
+    'conversationpublicid' => $conversation->publicid,
+    'status' => $execution->run->status,
+    'claimed' => $execution->claimed,
+]);
+foreach ($execution->events as $event) {
+    $emit($event->type, [
+        'sequence' => $event->sequence,
+        'payload' => $event->payload,
+    ]);
+}

@@ -1,0 +1,70 @@
+{{!
+    @template block_aiassistant/chat_surface
+
+    Shared Bootstrap chat surface used by every presentation mode.
+}}
+<div id="{{rootid}}" class="block-aiassistant-placement" data-region="aiassistant-placement">
+    {{#description}}
+        <div class="mb-3">{{{description}}}</div>
+    {{/description}}
+    {{#isdisabled}}
+        <div class="alert alert-secondary mb-0" role="status">{{status}}</div>
+    {{/isdisabled}}
+    {{#ispending}}
+        <div class="alert alert-info mb-0" role="status">{{status}}</div>
+    {{/ispending}}
+    {{#isguest}}
+        <div class="alert alert-info mb-0" role="status">
+            {{#str}} chat:guestunavailable, block_aiassistant {{/str}}
+        </div>
+    {{/isguest}}
+    {{#chatready}}
+        <div class="d-flex gap-2 align-items-center mb-3" data-region="conversation-navigation">
+            <label class="visually-hidden" for="{{rootid}}-conversation">
+                {{#str}} chat:conversation, block_aiassistant {{/str}}
+            </label>
+            <select id="{{rootid}}-conversation" data-region="conversation"
+                    class="form-select form-select-sm flex-grow-1">
+                <option value="">{{#str}} chat:newconversation, block_aiassistant {{/str}}</option>
+            </select>
+            <button type="button" data-action="new-conversation"
+                    class="btn btn-sm btn-outline-secondary text-nowrap">
+                {{#str}} chat:new, block_aiassistant {{/str}}
+            </button>
+        </div>
+        <div data-region="messages" class="d-flex flex-column gap-2 mb-3 overflow-auto"
+             aria-live="polite" aria-label="{{#str}} chat:messages, block_aiassistant {{/str}}"></div>
+
+        {{#hasstarters}}
+            <div data-region="starters" class="d-flex flex-wrap gap-2 mb-3">
+                {{#starters}}
+                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                            data-action="starter" data-message="{{text}}">{{text}}</button>
+                {{/starters}}
+            </div>
+        {{/hasstarters}}
+
+        <form data-action="send" class="mb-0">
+            <label class="visually-hidden" for="{{rootid}}-message">
+                {{#str}} chat:message, block_aiassistant {{/str}}
+            </label>
+            <textarea id="{{rootid}}-message" data-region="input" class="form-control mb-2"
+                      rows="3" maxlength="100000" required
+                      placeholder="{{#str}} chat:placeholder, block_aiassistant {{/str}}"></textarea>
+            <div class="d-flex align-items-center gap-2">
+                <button type="submit" data-action="submit" class="btn btn-primary">
+                    {{#str}} chat:send, block_aiassistant {{/str}}
+                </button>
+                <button type="button" data-action="stop" class="btn btn-outline-secondary" hidden>
+                    {{#str}} chat:stop, block_aiassistant {{/str}}
+                </button>
+                <span data-region="status" class="small text-muted" role="status"></span>
+            </div>
+        </form>
+    {{/chatready}}
+</div>
+{{#js}}
+require(['block_aiassistant/chat'], function(Chat) {
+    Chat.init({{{jsconfig}}});
+});
+{{/js}}

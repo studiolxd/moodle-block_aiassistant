@@ -1,0 +1,28 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+declare(strict_types=1);
+
+namespace block_aiassistant\local\chat;
+
+use block_aiassistant\local\contract\cancellation_interface;
+
+defined('MOODLE_INTERNAL') || die();
+
+/** Cancels provider reads when the browser closes the streaming response. */
+final class http_cancellation implements cancellation_interface {
+    public function is_cancelled(): bool {
+        return connection_aborted() !== 0;
+    }
+
+    public function throw_if_cancelled(): void {
+        if ($this->is_cancelled()) {
+            throw new cancelled_exception();
+        }
+    }
+}

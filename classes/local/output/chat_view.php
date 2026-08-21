@@ -1,0 +1,70 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+declare(strict_types=1);
+
+namespace block_aiassistant\local\output;
+
+use block_aiassistant\local\configuration\resolver;
+use context;
+use moodle_url;
+use stdClass;
+
+defined('MOODLE_INTERNAL') || die();
+
+/** Build the shared Mustache context for every chat presentation mode. */
+final class chat_view {
+    /** @return array<string, mixed> */
+    public static function build(
+        stdClass $placement,
+        context $usecontext,
+        string $rootid,
+        bool $hideblockshell = false
+    ): array {
+        $assistantcontext = context::instance_by_id((int) $placement->assistantcontextid, IGNORE_MISSING)
+            ?: $usecontext;
+        $name = format_string($placement->assistantname, true, ['context' => $assistantcontext]);
+        $effective = (new resolver())->resolve((int) $placement->id);
+        $isdisabled = $effective->chatdisabled;
+        $ispending = !$isdisabled && $effective->chat === null;
+        $isguest = isguestuser();
+        $statuskey = $isdisabled ? 'disabled' : ($ispending ? 'pending_configuration' : 'active');
+
+        return [
+            'rootid' => $rootid,
+            'name' => $name,
+            'description' => format_text($placement->assistantdescription, FORMAT_PLAIN, [
+                'context' => $assistantcontext,
+            ]),
+            'status' => get_string('assistant:status:' . $statuskey, 'block_aiassistant'),
+            'isdisabled' => $isdisabled,
+            'ispending' => $ispending,
+            'isguest' => $isguest,
+            'chatready' => !$isdisabled && !$ispending && !$isguest,
+            'hasstarters' => !empty($effective->settings->conversationstarters),
+            'starters' => array_map(static fn(string $starter): array => [
+                'text' => $starter,
+            ], (array) ($effective->settings->conversationstarters ?? [])),
+            'fullpageurl' => (new moodle_url('/blocks/aiassistant/chat.php', [
+                'placement' => $placement->publicid,
+            ]))->out(false),
+            'jsconfig' => json_encode([
+                'rootId' => $rootid,
+                'streamUrl' => (new moodle_url('/blocks/aiassistant/stream.php'))->out(false),
+                'placement' => $placement->publicid,
+                'sesskey' => sesskey(),
+                'responseFailed' => get_string('chat:responsefailed', 'block_aiassistant'),
+                'responseStopped' => get_string('chat:responsestopped', 'block_aiassistant'),
+                'historyFailed' => get_string('chat:historyfailed', 'block_aiassistant'),
+                'newConversation' => get_string('chat:newconversation', 'block_aiassistant'),
+                'hideBlockShell' => $hideblockshell,
+                'chatReady' => !$isdisabled && !$ispending && !$isguest,
+            ], JSON_THROW_ON_ERROR),
+        ];
+    }
+}

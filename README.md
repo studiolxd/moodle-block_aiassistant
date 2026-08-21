@@ -1,0 +1,52 @@
+# AI Assistant block for Moodle
+
+`block_aiassistant` is a provider-neutral AI assistant block for Moodle 4.5–5.2.
+The initial architecture targets OpenAI, Anthropic, and Google Gemini as equal chat
+providers, with portable RAG and optional provider-native knowledge engines.
+
+This repository is currently an alpha implementation. The authoritative design is
+documented in `planificacion-block-aiassistant-moodle.md`.
+
+## Current state
+
+- Installable block skeleton.
+- Initial XMLDB schema.
+- Capabilities and configurable global safety limits.
+- Administration CRUD for named OpenAI, Anthropic, Gemini, Voyage AI, and Qdrant
+  connections, with encrypted API keys.
+- Context-owned reusable assistants with inherited configuration scopes, base
+  knowledge containers, and security audit records.
+- Block placements that select a visible reusable assistant or create one inline,
+  each with its own inherited configuration scope and knowledge overlay.
+- Provider-neutral assistant chat bindings for OpenAI, Anthropic, and Gemini, with
+  explicit inheritance, cached model selectors, and a manual identifier escape hatch.
+- Credential-safe remote checks and cached model catalogues for OpenAI, Anthropic,
+  and Gemini, performed automatically when an enabled connection is saved and
+  retaining the last valid snapshot after failures. OpenAI discovery excludes
+  non-chat model families.
+- Provider-neutral text generation and incremental SSE adapters for OpenAI Responses,
+  Anthropic Messages, and Gemini generateContent, with normalised usage and errors.
+- Authorised Moodle persistence for conversations, ordered messages, idempotent runs,
+  streaming drafts, terminal states, and normalised token usage.
+- Effective-config chat orchestration plus an authenticated POST/SSE transport and
+  first accessible Bootstrap/Mustache chat surface inside each block.
+- Current-user conversation history with automatic first-message titles, reload
+  recovery, conversation switching, and an explicit new-conversation action.
+- Per-placement inline, modal, side drawer, floating-window, and full-page chat
+  presentation modes using shared Bootstrap/Mustache markup.
+- Independently inherited instructions, output-token limits, and conversation
+  starters, each with its own inherit/value/disabled mode.
+- Per-block placement overrides and an effective configuration resolver for the
+  global → assistant → placement chain.
+- Installation and block loading verified on Moodle 5.2.2.
+- Remaining assistant settings, background tasks, and Privacy API operations are not
+  implemented yet.
+
+## Requirements
+
+- Moodle 4.5 or later, up to Moodle 5.2 in the initial support target.
+- PHP and database versions supported by the corresponding Moodle release.
+
+## License
+
+GNU GPL v3 or later.

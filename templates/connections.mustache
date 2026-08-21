@@ -1,0 +1,54 @@
+{{!
+    @template block_aiassistant/connections
+
+    Provider connection administration. All visual structure uses Moodle's
+    Bootstrap classes so themes can restyle it without plugin-specific CSS.
+}}
+<div class="block_aiassistant block_aiassistant-connections">
+    <div class="d-flex justify-content-end mb-3">
+        <a class="btn btn-primary" href="{{addurl}}">{{#str}} connection:add, block_aiassistant {{/str}}</a>
+    </div>
+
+    {{#hasconnections}}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}} connection:name, block_aiassistant {{/str}}</th>
+                        <th scope="col">{{#str}} connection:provider, block_aiassistant {{/str}}</th>
+                        <th scope="col">{{#str}} connection:status, block_aiassistant {{/str}}</th>
+                        <th scope="col">{{#str}} connection:models, block_aiassistant {{/str}}</th>
+                        <th scope="col">{{#str}} connection:credentials, block_aiassistant {{/str}}</th>
+                        <th scope="col" class="text-end">{{#str}} actions {{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#connections}}
+                        <tr>
+                            <th scope="row">{{name}}</th>
+                            <td>{{provider}}</td>
+                            <td>
+                                <span class="badge bg-{{statusclass}}">{{status}}</span>
+                                {{#lastchecked}}<div class="small text-muted mt-1">{{lastchecked}}</div>{{/lastchecked}}
+                                {{#checkerror}}<div class="small text-danger mt-1">{{checkerror}}</div>{{/checkerror}}
+                            </td>
+                            <td><a href="{{modelsurl}}">{{modelcount}}</a></td>
+                            <td>
+                                {{#hasapikey}}{{#str}} connection:apikeystored, block_aiassistant {{/str}}{{/hasapikey}}
+                                {{^hasapikey}}{{#str}} connection:apikeymissing, block_aiassistant {{/str}}{{/hasapikey}}
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-secondary" href="{{editurl}}">{{#str}} edit {{/str}}</a>
+                                <a class="btn btn-sm btn-outline-danger" href="{{deleteurl}}">{{#str}} delete {{/str}}</a>
+                            </td>
+                        </tr>
+                    {{/connections}}
+                </tbody>
+            </table>
+        </div>
+    {{/hasconnections}}
+
+    {{^hasconnections}}
+        <div class="alert alert-info" role="status">{{#str}} connection:none, block_aiassistant {{/str}}</div>
+    {{/hasconnections}}
+</div>

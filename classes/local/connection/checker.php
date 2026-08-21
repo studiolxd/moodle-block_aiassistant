@@ -1,0 +1,62 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+declare(strict_types=1);
+
+namespace block_aiassistant\local\connection;
+
+use block_aiassistant\local\provider\health_result;
+use block_aiassistant\local\provider\provider_manager;
+use context_system;
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * Orchestrate a credential-safe provider check and model refresh.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class checker {
+    public function __construct(
+        private ?repository $repository = null,
+        private ?provider_manager $providers = null
+    ) {
+        $this->repository = $repository ?? new repository();
+        $this->providers = $providers ?? new provider_manager();
+    }
+
+    public function check(int $connectionid): health_result {
+        require_capability('block/aiassistant:managecredentials', context_system::instance());
+        $connection = $this->repository->get($connectionid);
+        if (!$connection->enabled) {
+            return new health_result(false, [], 'disabled');
+        }
+        if (!$this->repository->has_api_key($connectionid)) {
+            $result = new health_result(false, [], 'missing_credentials');
+            $this->repository->save_failed_check($connectionid, $result->errorcode);
+            return $result;
+        }
+        try {
+            $adapter = $this->providers->get((string) $connection->providercode);
+            $result = $adapter->health_check(
+                $connection,
+                $this->repository->get_api_key($connection)
+            );
+        } catch (\Throwable $exception) {
+            $result = new health_result(false, [], 'unsupported');
+        }
+        if ($result->available) {
+            $this->repository->save_successful_check($connectionid, $result->models);
+        } else {
+            $this->repository->save_failed_check($connectionid, $result->errorcode ?? 'unexpected');
+        }
+        return $result;
+    }
+}

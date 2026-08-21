@@ -1,0 +1,57 @@
+{{!
+    @template block_aiassistant/assistants
+
+    Reusable assistant administration for one owning context.
+}}
+<div class="block_aiassistant block_aiassistant-assistants">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <p class="mb-0 text-muted">
+            {{#showallcontexts}}
+                {{#str}} assistant:allcontextssummary, block_aiassistant {{/str}}
+            {{/showallcontexts}}
+            {{^showallcontexts}}
+                {{#str}} assistant:contextsummary, block_aiassistant, {{contextname}} {{/str}}
+            {{/showallcontexts}}
+        </p>
+        {{#cancreate}}
+            <a class="btn btn-primary" href="{{addurl}}">{{#str}} assistant:add, block_aiassistant {{/str}}</a>
+        {{/cancreate}}
+    </div>
+
+    {{#hasassistants}}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}} assistant:name, block_aiassistant {{/str}}</th>
+                        <th scope="col">{{#str}} assistant:description, block_aiassistant {{/str}}</th>
+                        {{#showallcontexts}}
+                            <th scope="col">{{#str}} assistant:ownercontext, block_aiassistant {{/str}}</th>
+                        {{/showallcontexts}}
+                        <th scope="col">{{#str}} assistant:status, block_aiassistant {{/str}}</th>
+                        <th scope="col" class="text-end">{{#str}} actions {{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#assistants}}
+                        <tr>
+                            <th scope="row">{{name}}</th>
+                            <td>{{description}}</td>
+                            {{#showallcontexts}}<td>{{ownercontext}}</td>{{/showallcontexts}}
+                            <td><span class="badge bg-{{statusclass}}">{{status}}</span></td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-primary" href="{{configureurl}}">{{#str}} configuration:configure, block_aiassistant {{/str}}</a>
+                                <a class="btn btn-sm btn-secondary" href="{{editurl}}">{{#str}} edit {{/str}}</a>
+                                <a class="btn btn-sm btn-outline-danger" href="{{deleteurl}}">{{#str}} delete {{/str}}</a>
+                            </td>
+                        </tr>
+                    {{/assistants}}
+                </tbody>
+            </table>
+        </div>
+    {{/hasassistants}}
+
+    {{^hasassistants}}
+        <div class="alert alert-info" role="status">{{#str}} assistant:none, block_aiassistant {{/str}}</div>
+    {{/hasassistants}}
+</div>

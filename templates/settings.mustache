@@ -1,0 +1,20 @@
+{{!
+    @template block_aiassistant/settings
+
+    Wrapper for Moodle admin_setting output on the plugin's external settings
+    page. Keeping it in the plugin makes the complete surface theme-overridable.
+}}
+<form action="{{actionurl}}" method="post" id="adminsettings">
+    <div class="settingsform">
+        <input type="hidden" name="action" value="save-settings">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        {{{settings}}}
+        {{#showsave}}
+            <div class="row">
+                <div class="offset-sm-3 col-sm-3">
+                    <button type="submit" class="btn btn-primary">{{#str}} savechanges, admin {{/str}}</button>
+                </div>
+            </div>
+        {{/showsave}}
+    </div>
+</form>

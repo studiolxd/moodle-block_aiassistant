@@ -1,0 +1,237 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+declare(strict_types=1);
+
+namespace block_aiassistant\local\provider;
+
+use advanced_testcase;
+use block_aiassistant\local\chat\chat_message;
+use block_aiassistant\local\chat\chat_request;
+use block_aiassistant\local\chat\null_cancellation;
+use block_aiassistant\local\chat\cancelled_exception;
+use block_aiassistant\local\contract\cancellation_interface;
+use core\http_client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\Psr7\Response;
+
+defined('MOODLE_INTERNAL') || die();
+
+/** Contract fixtures for provider-neutral generation adapters. */
+final class chat_adapters_test extends advanced_testcase {
+    public function test_openai_responses_are_normalised(): void {
+        $mock = new MockHandler([new Response(200, [], json_encode([
+            'id' => 'resp_test',
+            'model' => 'gpt-test',
+            'status' => 'completed',
+            'output' => [[
+                'type' => 'message',
+                'content' => [['type' => 'output_text', 'text' => 'Hello from OpenAI']],
+            ]],
+            'usage' => [
+                'input_tokens' => 12,
+                'output_tokens' => 7,
+                'input_tokens_details' => ['cached_tokens' => 3],
+                'output_tokens_details' => ['reasoning_tokens' => 2],
+            ],
+        ], JSON_THROW_ON_ERROR))]);
+        $adapter = new openai_chat_adapter(new http_client(['mock' => $mock]));
+        $result = $adapter->create_response(
+            (object) ['nonsecretjson' => '{"project":"proj_test"}'],
+            'secret-test',
+            $this->request('gpt-test')
+        );
+        $payload = json_decode((string) $mock->getLastRequest()->getBody(), true);
+
+        $this->assertSame('Hello from OpenAI', $result->text);
+        $this->assertSame(12, $result->usage->inputtokens);
+        $this->assertSame(3, $result->usage->cachedtokens);
+        $this->assertFalse($payload['store']);
+        $this->assertSame('Course instructions', $payload['instructions']);
+        $this->assertSame('message', $payload['input'][0]['type']);
+        $this->assertSame('user', $payload['input'][0]['role']);
+        $this->assertSame('Hello', $payload['input'][0]['content']);
+        $this->assertSame('assistant', $payload['input'][1]['role']);
+        $this->assertSame('Hi', $payload['input'][1]['content']);
+        $this->assertSame('user', $payload['input'][2]['role']);
+        $this->assertSame('Help me', $payload['input'][2]['content']);
+        $this->assertSame('proj_test', $mock->getLastRequest()->getHeaderLine('OpenAI-Project'));
+    }
+
+    public function test_anthropic_messages_are_normalised(): void {
+        $mock = new MockHandler([new Response(200, [], json_encode([
+            'id' => 'msg_test',
+            'model' => 'claude-test',
+            'content' => [['type' => 'text', 'text' => 'Hello from Claude']],
+            'stop_reason' => 'end_turn',
+            'usage' => [
+                'input_tokens' => 10,
+                'cache_creation_input_tokens' => 2,
+                'cache_read_input_tokens' => 4,
+                'output_tokens' => 6,
+            ],
+        ], JSON_THROW_ON_ERROR))]);
+        $adapter = new anthropic_chat_adapter(new http_client(['mock' => $mock]));
+        $result = $adapter->create_response((object) [], 'secret-test', $this->request('claude-test'));
+        $payload = json_decode((string) $mock->getLastRequest()->getBody(), true);
+
+        $this->assertSame('Hello from Claude', $result->text);
+        $this->assertSame('stop', $result->finishreason);
+        $this->assertSame(16, $result->usage->inputtokens);
+        $this->assertSame(4, $result->usage->cachedtokens);
+        $this->assertSame('Course instructions', $payload['system']);
+        $this->assertSame(512, $payload['max_tokens']);
+    }
+
+    public function test_gemini_content_is_normalised(): void {
+        $mock = new MockHandler([new Response(200, [], json_encode([
+            'responseId' => 'gemini_test',
+            'modelVersion' => 'gemini-test-001',
+            'candidates' => [[
+                'finishReason' => 'STOP',
+                'content' => ['parts' => [
+                    ['text' => 'hidden thought', 'thought' => true],
+                    ['text' => 'Hello from Gemini'],
+                ]],
+            ]],
+            'usageMetadata' => [
+                'promptTokenCount' => 9,
+                'candidatesTokenCount' => 5,
+                'thoughtsTokenCount' => 2,
+                'cachedContentTokenCount' => 3,
+            ],
+        ], JSON_THROW_ON_ERROR))]);
+        $adapter = new gemini_chat_adapter(new http_client(['mock' => $mock]));
+        $result = $adapter->create_response((object) [], 'secret-test', $this->request('gemini-test'));
+        $payload = json_decode((string) $mock->getLastRequest()->getBody(), true);
+
+        $this->assertSame('Hello from Gemini', $result->text);
+        $this->assertSame(7, $result->usage->outputtokens);
+        $this->assertSame(2, $result->usage->reasoningtokens);
+        $this->assertSame('model', $payload['contents'][1]['role']);
+        $this->assertSame(512, $payload['generationConfig']['maxOutputTokens']);
+        $this->assertSame('secret-test', $mock->getLastRequest()->getHeaderLine('x-goog-api-key'));
+        $this->assertStringNotContainsString('secret-test', (string) $mock->getLastRequest()->getUri());
+    }
+
+    public function test_openai_sse_uses_the_common_event_contract(): void {
+        $body = $this->sse([
+            ['type' => 'response.created', 'response' => ['id' => 'resp_test']],
+            ['type' => 'response.output_text.delta', 'delta' => 'Hello '],
+            ['type' => 'response.output_text.delta', 'delta' => 'world'],
+            ['type' => 'response.completed', 'response' => [
+                'id' => 'resp_test',
+                'usage' => ['input_tokens' => 2, 'output_tokens' => 3],
+            ]],
+        ]);
+        $mock = new MockHandler([new Response(200, ['Content-Type' => 'text/event-stream'], $body)]);
+        $adapter = new openai_chat_adapter(new http_client(['mock' => $mock]));
+        $events = iterator_to_array($adapter->stream_response(
+            (object) ['nonsecretjson' => '{}'],
+            'secret-test',
+            $this->request('gpt-test'),
+            new null_cancellation()
+        ));
+
+        $this->assertSame([
+            'response.started', 'text.delta', 'text.delta', 'usage.updated', 'response.completed',
+        ], array_column($events, 'type'));
+        $this->assertSame([0, 1, 2, 3, 4], array_column($events, 'sequence'));
+        $payload = json_decode((string) $mock->getLastRequest()->getBody(), true);
+        $this->assertTrue($payload['stream']);
+    }
+
+    public function test_anthropic_sse_is_normalised(): void {
+        $body = $this->sse([
+            ['type' => 'message_start', 'message' => [
+                'id' => 'msg_test', 'usage' => ['input_tokens' => 4],
+            ]],
+            ['type' => 'content_block_delta', 'delta' => ['type' => 'text_delta', 'text' => 'Claude']],
+            ['type' => 'message_delta', 'delta' => ['stop_reason' => 'end_turn'],
+                'usage' => ['output_tokens' => 2]],
+            ['type' => 'message_stop'],
+        ]);
+        $mock = new MockHandler([new Response(200, ['Content-Type' => 'text/event-stream'], $body)]);
+        $adapter = new anthropic_chat_adapter(new http_client(['mock' => $mock]));
+        $events = iterator_to_array($adapter->stream_response(
+            (object) [], 'secret-test', $this->request('claude-test'), new null_cancellation()
+        ));
+
+        $this->assertSame([
+            'response.started', 'usage.updated', 'text.delta', 'usage.updated', 'response.completed',
+        ], array_column($events, 'type'));
+        $this->assertSame('Claude', $events[2]->payload['text']);
+        $this->assertSame('stop', $events[4]->payload['finishreason']);
+    }
+
+    public function test_gemini_sse_is_normalised(): void {
+        $body = $this->sse([
+            ['responseId' => 'gem_test', 'candidates' => [[
+                'content' => ['parts' => [['text' => 'Gemini ']]],
+            ]]],
+            ['responseId' => 'gem_test', 'candidates' => [[
+                'content' => ['parts' => [['text' => 'stream']]], 'finishReason' => 'STOP',
+            ]], 'usageMetadata' => ['promptTokenCount' => 3, 'candidatesTokenCount' => 2]],
+        ]);
+        $mock = new MockHandler([new Response(200, ['Content-Type' => 'text/event-stream'], $body)]);
+        $adapter = new gemini_chat_adapter(new http_client(['mock' => $mock]));
+        $events = iterator_to_array($adapter->stream_response(
+            (object) [], 'secret-test', $this->request('gemini-test'), new null_cancellation()
+        ));
+
+        $this->assertSame([
+            'response.started', 'text.delta', 'text.delta', 'usage.updated', 'response.completed',
+        ], array_column($events, 'type'));
+        $this->assertStringContainsString(':streamGenerateContent?alt=sse',
+            (string) $mock->getLastRequest()->getUri());
+    }
+
+    public function test_stream_cancellation_is_a_safe_terminal_event(): void {
+        $cancellation = new class implements cancellation_interface {
+            public function is_cancelled(): bool {
+                return true;
+            }
+
+            public function throw_if_cancelled(): void {
+                throw new cancelled_exception('cancelled');
+            }
+        };
+        $adapter = new openai_chat_adapter(new http_client(['mock' => new MockHandler([])]));
+        $events = iterator_to_array($adapter->stream_response(
+            (object) ['nonsecretjson' => '{}'], 'secret-test', $this->request('gpt-test'), $cancellation
+        ));
+
+        $this->assertCount(1, $events);
+        $this->assertSame('response.cancelled', $events[0]->type);
+        $this->assertSame([], $events[0]->payload);
+    }
+
+    public function test_chat_manager_exposes_all_initial_providers(): void {
+        $manager = new chat_provider_manager();
+
+        $this->assertInstanceOf(openai_chat_adapter::class, $manager->get('openai'));
+        $this->assertInstanceOf(anthropic_chat_adapter::class, $manager->get('anthropic'));
+        $this->assertInstanceOf(gemini_chat_adapter::class, $manager->get('gemini'));
+    }
+
+    private function request(string $model): chat_request {
+        return new chat_request($model, [
+            new chat_message('user', 'Hello'),
+            new chat_message('assistant', 'Hi'),
+            new chat_message('user', 'Help me'),
+        ], 'Course instructions', 512);
+    }
+
+    /** @param array<int, array<string, mixed>> $events */
+    private function sse(array $events): string {
+        return implode("\n\n", array_map(
+            static fn(array $event): string => 'data: ' . json_encode($event, JSON_THROW_ON_ERROR),
+            $events
+        )) . "\n\n";
+    }
+}
