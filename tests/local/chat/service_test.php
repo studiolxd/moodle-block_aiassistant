@@ -167,6 +167,23 @@ final class service_test extends advanced_testcase {
         $this->assertSame('You are 0% done, keep going.', message_content::get_text($message->contentjson));
     }
 
+    /** Automatic context appends the current course's information to every turn's instructions. */
+    public function test_autocontext_appends_course_information_to_instructions(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        [$conversationid, $connectionid, $assistantid] = $this->create_configured_conversation();
+        (new \block_aiassistant\local\configuration\repository())->save_assistant_configuration($assistantid, [
+            'autocontextmode' => 'value',
+        ]);
+        $provider = new test_chat_provider();
+        $service = new service(providers: new chat_provider_manager(['openai' => $provider]));
+
+        $service->execute($conversationid, 'autocontext-1', 'What course is this?');
+
+        $this->assertStringContainsString('Use course facts only.', $provider->lastrequest->instructions);
+        $this->assertStringContainsString('Current Moodle course context:', $provider->lastrequest->instructions);
+    }
+
     /** @return array{0: int, 1: int} */
     private function create_configured_conversation_with_tools(): array {
         global $DB;

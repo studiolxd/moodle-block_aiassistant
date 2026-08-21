@@ -169,6 +169,7 @@ final class repository {
             'tools' => 'toolsmode',
             'welcomemessage' => 'welcomemessagemode',
             'websearch' => 'websearchmode',
+            'autocontext' => 'autocontextmode',
         ];
         foreach ($settingschema as $settingkey => $modekey) {
             if (!array_key_exists($modekey, $data)) {
@@ -328,7 +329,7 @@ final class repository {
             }
             return $lines;
         }
-        if ($settingkey === 'websearch') {
+        if ($settingkey === 'websearch' || $settingkey === 'autocontext') {
             return true;
         }
         if ($settingkey === 'welcomemessage') {

@@ -79,7 +79,11 @@ documented in `planificacion-block-aiassistant-moodle.md`.
   own native web search tool (OpenAI `web_search`, Anthropic `web_search_20250305`,
   Gemini `googleSearch` grounding), separate from and combinable with this plugin's
   own Moodle tools, with a site-wide default admin setting.
-- Remaining assistant settings (automatic Moodle context) are not implemented yet.
+- An independently inheritable automatic Moodle context toggle: when enabled, the
+  current course's name, summary, and section structure are appended to the system
+  instructions on every turn (refreshed live, not persisted), with no tool call
+  required, and a site-wide default admin setting. Independent of and combinable
+  with the on-demand Tools setting.
 
 ## Requirements
 

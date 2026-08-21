@@ -126,7 +126,7 @@ final class resolver {
                 if ($setting->valuemode === 'disabled') {
                     $settings[$setting->settingkey] = match ($setting->settingkey) {
                         'conversationstarters', 'tools' => [],
-                        'websearch' => false,
+                        'websearch', 'autocontext' => false,
                         default => null,
                     };
                     continue;
@@ -166,7 +166,7 @@ final class resolver {
     /**
      * Return the functional defaults configured by the site administrator.
      *
-     * @return array{instructions: string, maxoutputtokens: int|null, conversationstarters: string[], tools: string[], welcomemessage: string, websearch: bool}
+     * @return array{instructions: string, maxoutputtokens: int|null, conversationstarters: string[], tools: string[], welcomemessage: string, websearch: bool, autocontext: bool}
      */
     public static function global_defaults(): array {
         $starters = preg_split('/\R/u', (string) get_config(
@@ -193,6 +193,7 @@ final class resolver {
             'tools' => array_values(array_intersect($tools, \block_aiassistant\local\tools\registry::names())),
             'welcomemessage' => (string) get_config('block_aiassistant', 'defaultwelcomemessage'),
             'websearch' => (bool) get_config('block_aiassistant', 'defaultwebsearch'),
+            'autocontext' => (bool) get_config('block_aiassistant', 'defaultautocontext'),
         ];
     }
 

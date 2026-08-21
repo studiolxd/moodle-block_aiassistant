@@ -216,15 +216,54 @@ final class service {
                 );
             }
         }
+        $instructions = (string) ($settings['instructions'] ?? '');
+        $autocontext = $this->resolve_auto_context($run, $settings);
+        if ($autocontext !== '') {
+            $instructions = trim($instructions . "\n\n" . $autocontext);
+        }
         return new chat_request(
             (string) $run->modelcode,
             $messages,
-            (string) ($settings['instructions'] ?? ''),
+            $instructions,
             isset($settings['maxoutputtokens']) ? (int) $settings['maxoutputtokens'] : null,
             ['runid' => (string) $run->publicid],
             $this->resolve_tools_for_run($run, $config),
             (bool) ($settings['websearch'] ?? false)
         );
+    }
+
+    /**
+     * When enabled, render the current course's general information as extra
+     * system instructions, refreshed on every turn rather than persisted.
+     *
+     * @param array<string, mixed> $settings
+     */
+    private function resolve_auto_context(stdClass $run, array $settings): string {
+        if (empty($settings['autocontext'])) {
+            return '';
+        }
+        $conversation = $this->conversations->get_for_use((int) $run->conversationid);
+        $context = context::instance_by_id((int) $conversation->contextid, MUST_EXIST);
+        $info = (new \block_aiassistant\local\tools\course_info_tool())->execute(
+            $context,
+            (int) $conversation->userid,
+            []
+        );
+        if (empty($info['available'])) {
+            return '';
+        }
+        $lines = ['Current Moodle course context:', 'Course: ' . $info['fullname']];
+        if (!empty($info['summary'])) {
+            $lines[] = 'Summary: ' . html_to_text((string) $info['summary'], 0, false);
+        }
+        $sectionnames = array_filter(array_map(
+            static fn(array $section): string => trim((string) ($section['name'] ?? '')),
+            $info['sections'] ?? []
+        ));
+        if ($sectionnames) {
+            $lines[] = 'Sections: ' . implode(', ', $sectionnames);
+        }
+        return implode("\n", $lines);
     }
 
     /** @param array<string, mixed> $config @return chat_tool[] */

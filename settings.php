@@ -150,6 +150,12 @@ if ($ADMIN->fulltree) {
         get_string('settings:defaultwebsearch_desc', 'block_aiassistant'),
         0
     ));
+    $settings->add(new admin_setting_configcheckbox(
+        'block_aiassistant/defaultautocontext',
+        get_string('settings:defaultautocontext', 'block_aiassistant'),
+        get_string('settings:defaultautocontext_desc', 'block_aiassistant'),
+        0
+    ));
     $defaultpresentationchoices = [];
     foreach (['inline', 'modal', 'drawer', 'floating', 'fullpage'] as $presentation) {
         $defaultpresentationchoices[$presentation] = get_string(

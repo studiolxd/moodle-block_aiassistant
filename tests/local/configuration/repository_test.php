@@ -145,6 +145,7 @@ final class repository_test extends advanced_testcase {
             'welcomemessagemode' => 'value',
             'welcomemessage' => 'Hi! Ask me anything about this course.',
             'websearchmode' => 'value',
+            'autocontextmode' => 'value',
         ]);
 
         $settings = $repository->get_settings($assistantid);
@@ -161,6 +162,7 @@ final class repository_test extends advanced_testcase {
             json_decode($settings['welcomemessage']->valuejson, true)
         );
         $this->assertTrue(json_decode($settings['websearch']->valuejson, true));
+        $this->assertTrue(json_decode($settings['autocontext']->valuejson, true));
         $assistant = $assistantrepository->get_managed($assistantid);
         $this->assertSame(2, (int) $DB->get_field('block_aiassistant_cfgscope', 'revision', [
             'id' => $assistant->configscopeid,
@@ -272,6 +274,7 @@ final class repository_test extends advanced_testcase {
         set_config('defaulttools', 'course_progress,not_a_real_tool,course_grades', 'block_aiassistant');
         set_config('defaultwelcomemessage', 'Hi there!', 'block_aiassistant');
         set_config('defaultwebsearch', 1, 'block_aiassistant');
+        set_config('defaultautocontext', 1, 'block_aiassistant');
 
         $this->assertSame([
             'instructions' => 'Site-wide instructions',
@@ -280,6 +283,7 @@ final class repository_test extends advanced_testcase {
             'tools' => ['course_progress', 'course_grades'],
             'welcomemessage' => 'Hi there!',
             'websearch' => true,
+            'autocontext' => true,
         ], resolver::global_defaults());
     }
 

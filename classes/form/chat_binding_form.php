@@ -143,6 +143,14 @@ final class chat_binding_form extends moodleform {
             ? get_string('configuration:mode:value', 'block_aiassistant')
             : get_string('configuration:mode:disabled', 'block_aiassistant'));
 
+        $mform->addElement('header', 'autocontextheader',
+            get_string('configuration:autocontext', 'block_aiassistant'));
+        $this->add_mode_select('autocontextmode', get_string('configuration:autocontext', 'block_aiassistant'));
+        $mform->addHelpButton('autocontextmode', 'configuration:autocontext', 'block_aiassistant');
+        $this->add_default_note('autocontext', !empty($this->_customdata['defaultvalues']['autocontext'])
+            ? get_string('configuration:mode:value', 'block_aiassistant')
+            : get_string('configuration:mode:disabled', 'block_aiassistant'));
+
         $mform->addElement('header', 'toolsheader', get_string('configuration:tools', 'block_aiassistant'));
         $this->add_mode_select('toolsmode');
         $toolchoices = [];
