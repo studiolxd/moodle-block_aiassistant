@@ -113,6 +113,23 @@ documented in `planificacion-block-aiassistant-moodle.md`.
   only the assistant's own, "extend the default" searches both, and "disable"
   searches neither. A placement's own overlay knowledge base is always searched
   in addition, regardless of this mode.
+- Moodle 2 course backup, restore, and duplication support (`backup/moodle2`):
+  a placement is included whenever its block is included in a course backup;
+  an assistant owned by the course being backed up (created inline for it,
+  not a shared platform/category assistant) is fully cloned, including its
+  own settings, chat binding, and knowledge base documents; a shared
+  system/category assistant is never cloned, only referenced by its public
+  id, and re-linked to the same assistant on a same-site restore. Connection
+  secrets are never included; a cloned chat binding keeps its connection only
+  when that connection still exists on the destination site, otherwise the
+  binding falls back to "inherit" and the cloned assistant is left
+  `pending_configuration`. Conversations, messages, runs, usage, and audit
+  records are never included. No chunk or vector is restored: every restored
+  document is re-queued through the existing indexing ad-hoc task so
+  embeddings are regenerated on the destination site. A shared assistant that
+  cannot be resolved on restore (a genuinely different site, or the original
+  was deleted) falls back to a minimal `pending_configuration` placeholder
+  assistant instead of failing the restore.
 
 ## Requirements
 

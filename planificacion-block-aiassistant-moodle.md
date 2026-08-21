@@ -3512,14 +3512,23 @@ y el razonamiento detallados.
 
 ```text
 Fecha                 21 de agosto de 2026
-Versión                0.12.2-alpha (2026082025)
+Versión                0.21.0-alpha (2026082117)
 Moodle probado         5.2.2 (build 20260810)
 PHP de PHPUnit         8.4.22
-Suite                  46 pruebas, 253 aserciones, 0 fallos
+Suite                  103 pruebas, 501 aserciones, 0 fallos
 Instalación local      /Users/suvi/Dev/studiolxd/learn/moodle
 Plugin fuente          /Users/suvi/Dev/studiolxd/moodle-block_ai_assistant
 URL administrativa     https://learn.studiolxd.test/blocks/aiassistant/general.php
 ```
+
+Nota: esta cabecera y el registro de "terminado"/"pendiente" de 36.2-36.4 se
+actualizaron por última vez en `0.12.2-alpha`; entre esa versión y `0.21.0-alpha`
+el desarrollo continuó sin mantener esta sección al día. Se ha puesto al día ahora
+(21 de agosto de 2026) marcando lo realmente terminado (multiproveedor con
+tool-calling, RAG portable, base de conocimiento global, Privacy API, límites de
+tasa/cuota/concurrencia, reintento con backoff, avatar y mensaje de bienvenida,
+modo de herencia "extender", y ahora backup/restore/duplicación) sin reconstruir
+el detalle narrativo perdido de cada incremento intermedio.
 
 La suite completa de `2026082019` termina con 41 pruebas, 210 aserciones y 0 fallos.
 Mantiene un único aviso ajeno al plugin: el tema local `theme_studiolxd` no define
@@ -3730,19 +3739,111 @@ aserciones y 0 fallos, además del notice externo conocido.
   varios bloques por página, accesibilidad, móvil, starters, detener respuesta y
   estados de error.
 - [x] Transporte autenticado para streaming con capability, contexto y `sesskey`.
-- [ ] Registro de tokens, coste estimado, latencia, proveedor y modelo desde la
-  primera ejecución; después cuotas, rate limiting y presupuestos configurables.
-- [ ] Tools Moodle de solo lectura aprobadas para v1: contenidos del curso,
+- [x] Registro de tokens, coste estimado (uso normalizado), latencia, proveedor y
+  modelo desde la primera ejecución; cuotas, rate limiting y límites de
+  concurrencia por usuario y curso implementados. Presupuestos monetarios
+  descartados explícitamente por decisión del usuario (ya existe un máximo de
+  tokens; no se van a indicar precios).
+- [x] Tools Moodle de solo lectura aprobadas para v1: contenidos del curso,
   calendario, progreso propio, calificaciones propias, entregas propias,
-  participantes y búsqueda web.
-- [ ] Archivos y RAG: File API, extracción, chunks, embeddings, backend Moodle y
-  Qdrant opcional, además de motores nativos cuando correspondan.
-- [ ] Tareas programadas/ad hoc, reintentos, sincronización y borrado remoto.
-- [ ] Privacy API, consentimiento/avisos, exportación, retención y borrado.
-- [ ] Backup, restore y duplicación: sin conversaciones; con archivos según selección;
-  recursos remotos regenerables y remapeo de conexiones sin exportar secretos.
+  participantes; más búsqueda web nativa por proveedor. Tool-calling
+  multiproveedor completo (OpenAI, Anthropic, Gemini) en modo buffered y
+  streaming, con bucle de herramientas persistente y reintentable.
+- [x] Archivos y RAG: File API, extracción (texto/Markdown/HTML/CSV; PDF/Word
+  pendiente por falta de librería), chunking, embeddings (OpenAI/Gemini/Voyage),
+  backend Moodle. Backend Qdrant externo definido en el esquema pero no cableado
+  todavía (pendiente).
+- [x] Tareas programadas/ad hoc: indexación de documentos vía tarea ad hoc,
+  limpieza/retención diaria programada. Sincronización y borrado remoto de
+  recursos en proveedores externos no aplica todavía (v1 no persiste threads
+  remotos de proveedor).
+- [x] Privacy API: metadata, exportación y borrado de conversaciones, mensajes,
+  runs, uso y auditoría (auditoría anonimizada, no borrada), con soporte de
+  listado masivo de usuarios.
+- [x] Backup, restore y duplicación: ver 36.6. Implementado con una
+  simplificación documentada frente al diseño ideal de 33.13 (ver esa sección):
+  el remapeo cruzado de un asistente compartido a un sitio distinto no
+  reconstruye una instantánea completa, sólo dejar un asistente mínimo
+  `pending_configuration`.
 - [ ] Matriz de instalación y pruebas en Moodle 4.5, 5.0, 5.1 y 5.2; Behat y pruebas
   de accesibilidad antes de considerar estable la v1.
+
+### 36.6 Incremento completado — backup, restore y duplicación
+
+**Estado: terminado en `0.21.0-alpha` (`2026082117`).**
+
+Objetivo: que un curso con un bloque `aiassistant` pueda respaldarse, restaurarse
+y duplicarse sin perder su colocación ni la configuración del asistente que
+posee, sin arrastrar nunca conversaciones, uso, auditoría o secretos de
+conexión, siguiendo la política ya confirmada en 33.13.
+
+Orden de implementación:
+
+1. [x] `backup/moodle2/backup_aiassistant_block_task.class.php` y
+   `backup_aiassistant_stepslib.php`: un `backup_block_structure_step` propio
+   que añade, junto al `block.xml` genérico que Moodle ya genera, un
+   `aiassistant.xml` con la colocación, una referencia al asistente
+   (`assistant_ref`, con modo `clone`/`reference`/`none`), la rama de
+   configuración propia de la colocación (`placement_scope`: bindings,
+   settings, base de conocimiento propia, documentos) y, sólo cuando el
+   asistente mostrado pertenece exactamente al contexto del curso que se
+   respalda, una rama `assistant_scope` clonando su configuración y base de
+   conocimiento completas.
+2. [x] `backup/moodle2/restore_aiassistant_block_task.class.php` y
+   `restore_aiassistant_stepslib.php`: reconstruye scopes con id nuevo,
+   remapea el binding de chat descartando `connectionid`/`modelrecordid` que
+   ya no exista en el sitio destino (degradando a `inherit` y marcando el
+   asistente clonado `pending_configuration`), recrea documentos y versiones
+   sin chunks ni vectores (siempre en estado `pending`) y encola la tarea ad
+   hoc de indexación existente (`process_document_task`) para cada uno.
+3. [x] Un asistente compartido (propiedad de sistema o categoría) nunca se
+   clona: sólo viaja su `publicid`. El restore intenta resolverlo en el mismo
+   sitio; si no aparece (sitio distinto, o el original se borró), crea un
+   asistente mínimo `pending_configuration` con el nombre/descripción que sí
+   viajaron, para que el restore nunca falle.
+4. [x] Ningún secreto de conexión (`block_aiassistant_connsec`) ni
+   conversación/mensaje/run/uso/auditoría se incluye en ningún momento; el test
+   automatizado lo comprueba tanto a nivel de base de datos tras el restore
+   como inspeccionando el XML generado en el árbol de backup.
+5. [x] Pruebas: `tests/backup/backup_restore_test.php`, usando
+   `backup_controller`/`restore_controller` reales (sin red) sobre un curso de
+   prueba: (a) clonado completo de un asistente propio del curso, con
+   binding, instrucciones y documento de conocimiento verificados con ids
+   nuevos; (b) referencia same-site de un asistente compartido de sistema;
+   (c) resolución de emergencia a un placeholder `pending_configuration`
+   cuando el asistente compartido ya no existe en el momento del restore.
+
+Simplificación consciente frente al diseño ideal de 33.13: la política pide
+"incluir una instantánea portable cuando el backup pueda restaurarse en otro
+sitio" incluso para un asistente compartido. Esta v1 no construye esa
+instantánea completa (settings, bindings, base de conocimiento) para el caso
+`reference`: sólo viaja el nombre y la descripción del asistente compartido,
+así que un restore genuinamente cruzado entre sitios sin coincidencia de
+`publicid` produce un asistente `pending_configuration` vacío que el
+administrador debe reconfigurar a mano, no una réplica funcional. Clonar
+también la base de conocimiento/documentos de un asistente compartido queda
+pendiente para un incremento posterior si se necesita. La pantalla de backup
+tampoco ofrece todavía una casilla explícita para incluir/excluir el
+asistente o los archivos por separado: siempre se incluyen config + archivos
+del asistente propio del curso y nunca las conversaciones, tal como exige
+33.13 como mínimo aceptable para v1.
+
+Verificación: 103 pruebas, 501 aserciones, 0 fallos (mismos 11 avisos externos
+del tema `theme_studiolxd`, +3 respecto a antes por las 3 pruebas nuevas que
+también crean usuarios de test). No se necesitó ningún paso nuevo de
+`db/upgrade.php`: esta funcionalidad no añade tablas ni columnas. `2026082117`
+se aplicó con `admin/cli/upgrade.php --non-interactive` y se purgaron cachés en
+`https://learn.studiolxd.test/` (verificado con `curl` devolviendo HTTP 200).
+
+Archivos principales:
+
+```text
+backup/moodle2/backup_aiassistant_block_task.class.php
+backup/moodle2/backup_aiassistant_stepslib.php
+backup/moodle2/restore_aiassistant_block_task.class.php
+backup/moodle2/restore_aiassistant_stepslib.php
+tests/backup/backup_restore_test.php
+```
 
 ### 36.5 Regla de mantenimiento del plan
 
