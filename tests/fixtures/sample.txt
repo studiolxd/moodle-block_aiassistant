@@ -1,0 +1,3 @@
+This is a small sample knowledge base document used only by Behat acceptance
+tests for block_aiassistant. It intentionally contains a distinctive sentence
+about the Studiolxd acceptance testing fixture so tests can assert on it.

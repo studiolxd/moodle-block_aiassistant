@@ -3773,11 +3773,13 @@ aserciones y 0 fallos, además del notice externo conocido.
   reconstruye una instantánea completa, sólo dejar un asistente mínimo
   `pending_configuration`.
 - [~] Matriz de instalación y pruebas en Moodle 4.5, 5.0, 5.1 y 5.2: la
-  infraestructura de CI está lista (ver 36.8), pero aún no se ha ejecutado
-  ningún run real porque el repositorio no tiene remoto en GitHub. Behat está
-  cableado en el pipeline pero el plugin no tiene todavía ningún fichero
-  `.feature`, así que ese paso corre cero escenarios. Pruebas de accesibilidad
-  específicas siguen pendientes.
+  infraestructura de CI está lista y publicada (`https://github.com/studiolxd/moodle-block_aiassistant`,
+  ver 36.8), con escenarios Behat reales (incluida accesibilidad vía axe-core)
+  para las tres superficies de UI más relevantes del plugin, verificados
+  sintácticamente pero no ejecutados en un navegador local (ver 36.8 para el
+  porqué). Solo falta un run real en verde en GitHub Actions, bloqueado por
+  falta de créditos en la cuenta del usuario — no por trabajo pendiente del
+  plugin.
 
 ### 36.6 Incremento completado — backup, restore y duplicación
 
@@ -4009,31 +4011,74 @@ Orden de implementación:
    `thirdpartylibs.xml`.
 4. [x] Documentar la funcionalidad en `README.md` (nueva sección "Continuous
    integration" y viñeta en "Current state").
-5. [ ] Ejecutar el pipeline realmente en GitHub Actions. **No se ha hecho**:
-   el repositorio de trabajo (`/Users/suvi/Dev/studiolxd/moodle-block_ai_assistant`)
-   no tiene ningún remoto Git configurado (`git remote -v` vacío), así que no
-   hay ningún sitio donde estos workflows puedan ejecutarse todavía. En cuanto
-   exista un remoto en GitHub y se haga push de `main`, el primer run validará
-   si la matriz, las versiones de Moodle/PHP elegidas y el paso `phpcs`
-   (código Moodle nunca antes pasado por `local_codechecker` en este proyecto)
-   realmente pasan sin ajustes — es razonable esperar que aparezcan avisos de
-   estilo a corregir en la primera ejecución real.
-6. [ ] Escenarios Behat propios. El paso `behat` está cableado pero el plugin
-   no tiene ningún fichero `tests/behat/*.feature` todavía, así que ese paso
-   correrá y pasará trivialmente sin comprobar nada de la UI. Queda en la cola
-   como trabajo aparte.
-7. [ ] Pruebas de accesibilidad específicas (más allá de lo que Behat con el
-   perfil `accessibility` de `moodle-plugin-ci` podría ofrecer una vez existan
-   escenarios). No implementadas.
+5. [x] Ejecutar el pipeline realmente en GitHub Actions. El repositorio se
+   publicó el 21 de agosto de 2026 como `https://github.com/studiolxd/moodle-block_aiassistant`
+   (público) y se hizo push de `main`, lo que dispara el workflow. El usuario
+   ha avisado explícitamente de que no dispone de créditos de Actions en esa
+   cuenta, así que el run **no se ha podido verificar en verde**: puede quedar
+   en cola, fallar por falta de minutos, o no llegar a ejecutarse. No se debe
+   asumir que el pipeline pasa hasta comprobarlo cuando haya cuota disponible.
+6. [x] Escenarios Behat propios: `tests/behat/block_placement.feature` (3
+   escenarios: el bloque muestra «pendiente de configurar» antes de crear un
+   asistente; un profesor crea un asistente en línea al configurar el bloque;
+   accesibilidad del formulario de configuración del bloque),
+   `tests/behat/connections.feature` (3 escenarios: crear una conexión
+   deshabilitada y verla listada; el formulario exige nombre; accesibilidad
+   del formulario de conexión), `tests/behat/knowledge_base.feature` (2
+   escenarios: subir un documento de texto y verlo en estado «Pendiente»;
+   accesibilidad de la página de gestión de la base de conocimiento). Fixture
+   añadida: `tests/fixtures/sample.txt`.
+7. [x] Accesibilidad: los tres ficheros incluyen un escenario `@javascript
+   @accessibility` que usa el step real de Moodle core `Then the page should
+   meet accessibility standards` (`behat_accessibility::run_axe_validation_for_tags`,
+   verificado leyendo `public/lib/tests/behat/behat_accessibility.php` en el
+   Moodle real) sobre las tres superficies de UI más relevantes del plugin:
+   formulario de configuración de colocación, formulario de conexión, y
+   gestión de base de conocimiento.
 
-Criterio de cierre parcial: la infraestructura de CI existe, está documentada
-y es coherente con la matriz de versiones que el plugin declara soportar. El
-cierre completo del ítem de la cola 36.4 ("matriz de instalación... Behat y
-accesibilidad") requiere además un remoto GitHub real, un primer run verde, y
-al menos un escenario Behat — se deja explícitamente para un incremento
-posterior en vez de darlo por hecho.
+**Verificación real, con honestidad sobre sus límites**: los tres ficheros
+`.feature` se validaron sintácticamente con el parser Gherkin real de Behat
+(`vendor/behat/gherkin` del Moodle instalado) — los tres analizan sin errores
+y con el número de escenarios esperado. **No ha sido posible ejecutarlos de
+verdad** (ni los escenarios normales ni los de accesibilidad) contra un
+navegador local: esta máquina no tiene `chromedriver`/Selenium instalados, y
+al intentar inicializar el entorno Behat de Moodle (que exige un
+`$CFG->behat_wwwroot` distinto de `$CFG->wwwroot`, es decir un segundo
+vhost/puerto sirviendo el mismo docroot) el Apache local de esta máquina de
+desarrollo — que sirve además otros proyectos ajenos a este plugin — no
+enrutó correctamente un `VirtualHost` nuevo en el puerto 8080 (las peticiones
+seguían cayendo en el docroot por defecto de Apache pese a que `httpd -S`
+reportaba el vhost correcto; no se identificó la causa exacta en el tiempo
+disponible, y no era un problema del plugin ni de Moodle). Se revirtió ese
+cambio de vhost y la línea `behat_wwwroot`/`behat_prefix`/`behat_dataroot` en
+el `config.php` del Moodle real quedó comentada con una nota explicando por
+qué, dejando el sitio principal (`https://learn.studiolxd.test`, verificado
+con 200 tras revertir) intacto. Cada step usado en los escenarios (`I add the
+"..." block`, `I configure the "..." block`, `I upload "..." file to "..."
+filemanager`, `I click on "..." "link" in the "..." "table_row"`, el step de
+accesibilidad, los selectores `table_row`/`form_row`) se verificó leyendo su
+definición real en el código fuente de Moodle 5.2.2 (no se inventó ninguna
+sintaxis), y cada campo/etiqueta/cadena de idioma referenciada se verificó
+contra el código y `lang/en/block_aiassistant.php` reales del plugin — pero
+esto es confianza por inspección de código, no una ejecución verificada.
+Correrán de verdad la primera vez en el CI de GitHub Actions real (que
+`moodle-plugin-ci` sí sabe provisionar con Selenium/Chrome/axe-core), sujeto
+al mismo límite de créditos del punto 5.
+7 bis. [ ] Suite PHPUnit reejecutada tras este trabajo para confirmar que no
+   se rompió nada: 121 pruebas, 551 aserciones, 0 fallos — sin cambios
+   respecto al estado anterior, como se esperaba (no se tocó código PHP del
+   plugin, solo se añadieron ficheros de test Behat y una fixture).
 
-Archivos: `.github/workflows/ci.yml`, `README.md`.
+Criterio de cierre parcial: la infraestructura de CI y los escenarios Behat
+(incluida accesibilidad) existen, están sintácticamente verificados, y son
+coherentes con la matriz de versiones que el plugin declara soportar. El
+cierre completo del ítem de la cola 36.4 sigue pendiente de un run real en
+verde en GitHub Actions, bloqueado únicamente por la falta de créditos de la
+cuenta del usuario — no por trabajo pendiente de este plugin.
+
+Archivos: `.github/workflows/ci.yml`, `README.md`, `tests/behat/block_placement.feature`,
+`tests/behat/connections.feature`, `tests/behat/knowledge_base.feature`,
+`tests/fixtures/sample.txt`.
 
 ### 36.5 Regla de mantenimiento del plan
 

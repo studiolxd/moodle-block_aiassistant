@@ -149,9 +149,17 @@ documented in `planificacion-block-aiassistant-moodle.md`.
   checks, Mustache lint, Grunt, PHPUnit, and Behat) across a matrix covering
   Moodle 4.5, 5.0, 5.1, and 5.2 on PHP 8.3/8.4 and both PostgreSQL and MariaDB.
   Vendored third-party code declared in `thirdpartylibs.xml` is excluded from
-  the linting and coding-style checks. No Behat feature files exist yet, so
-  that step currently runs zero scenarios — it is wired in for when UI-level
-  scenarios are added.
+  the linting and coding-style checks.
+- Behat acceptance scenarios (`tests/behat/`): adding the block and creating
+  an inline assistant from its configuration form, managing provider
+  connections (including a validation failure path), and uploading a
+  knowledge base document — plus a dedicated `@accessibility` scenario on
+  each of those three UI surfaces using Moodle core's axe-core-backed
+  `the page should meet accessibility standards` step. These run for real
+  only in CI (or against a local Behat/Selenium environment); they were
+  authored against, and syntax-validated with, the real Moodle 5.2.2 Behat
+  parser, but have not been executed end to end in this project's own local
+  development environment.
 
 ## Requirements
 
