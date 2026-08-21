@@ -36,9 +36,10 @@ final class cleanup_task_test extends advanced_testcase {
             $connectionid,
             'test-chat-model'
         );
-        $runs->apply_event((int) $run->id, new response_event('usage.updated', 1, ['inputtokens' => 5]));
-        $runs->apply_event((int) $run->id, new response_event('text.delta', 2, ['text' => 'Hi']));
-        $runs->apply_event((int) $run->id, new response_event('response.completed', 3, ['finishreason' => 'stop']));
+        $runs->apply_event((int) $run->id, new response_event('response.started', 1));
+        $runs->apply_event((int) $run->id, new response_event('usage.updated', 2, ['inputtokens' => 5]));
+        $runs->apply_event((int) $run->id, new response_event('text.delta', 3, ['text' => 'Hi']));
+        $runs->apply_event((int) $run->id, new response_event('response.completed', 4, ['finishreason' => 'stop']));
 
         $DB->set_field('block_aiassistant_conv', 'expiresat', time() - DAYSECS, ['id' => $conversation->id]);
 

@@ -33,8 +33,9 @@ final class provider_test extends provider_testcase {
         $conversation = (new repository())->create($placementid, 'My export test');
         $runs = new run_repository();
         $run = $runs->start((int) $conversation->id, 'privacy-export', 'Hello there', $connectionid, 'test-chat-model');
-        $runs->apply_event((int) $run->id, new response_event('text.delta', 1, ['text' => 'Hi!']));
-        $runs->apply_event((int) $run->id, new response_event('response.completed', 2, ['finishreason' => 'stop']));
+        $runs->apply_event((int) $run->id, new response_event('response.started', 1));
+        $runs->apply_event((int) $run->id, new response_event('text.delta', 2, ['text' => 'Hi!']));
+        $runs->apply_event((int) $run->id, new response_event('response.completed', 3, ['finishreason' => 'stop']));
 
         global $USER;
         $contextlist = provider::get_contexts_for_userid((int) $USER->id);
