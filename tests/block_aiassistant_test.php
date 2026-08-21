@@ -169,6 +169,7 @@ final class block_aiassistant_test extends advanced_testcase {
         $this->assertTrue($jsconfig['hideBlockShell']);
         $this->assertFalse($jsconfig['chatReady']);
         $this->assertSame('', $jsconfig['welcomeMessage']);
+        $this->assertNotEmpty($jsconfig['userAvatarUrl']);
     }
 
     /**

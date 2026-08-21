@@ -22,7 +22,7 @@ const appendMessage = (container, role, text = '', formattedText = '', avatarUrl
     wrapper.className = role === 'user'
         ? 'align-self-end d-flex flex-row-reverse align-items-start gap-2 mw-100'
         : 'align-self-start d-flex align-items-start gap-2 mw-100';
-    if (role === 'assistant' && avatarUrl) {
+    if (avatarUrl) {
         const avatar = document.createElement('img');
         avatar.src = avatarUrl;
         avatar.alt = '';
@@ -157,8 +157,9 @@ export const init = (config) => {
                 return;
             }
             const text = item.text || (item.role === 'assistant' ? config.responseFailed : '');
+            const avatarUrl = item.role === 'user' ? config.userAvatarUrl : config.avatarUrl;
             const element = appendMessage(
-                messages, item.role, text, item.formattedtext || '', config.avatarUrl
+                messages, item.role, text, item.formattedtext || '', avatarUrl
             );
             if (item.status === 'failed') {
                 element.classList.add('text-danger');
@@ -217,7 +218,7 @@ export const init = (config) => {
         if (!text || controller) {
             return;
         }
-        appendMessage(messages, 'user', text);
+        appendMessage(messages, 'user', text, '', config.userAvatarUrl);
         const responseMessage = appendMessage(messages, 'assistant', '', '', config.avatarUrl);
         input.value = '';
         input.disabled = true;

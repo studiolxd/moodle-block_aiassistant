@@ -26,6 +26,8 @@ final class chat_view {
         string $rootid,
         bool $hideblockshell = false
     ): array {
+        global $USER, $PAGE;
+
         $assistantcontext = context::instance_by_id((int) $placement->assistantcontextid, IGNORE_MISSING)
             ?: $usecontext;
         $name = format_string($placement->assistantname, true, ['context' => $assistantcontext]);
@@ -33,6 +35,9 @@ final class chat_view {
             'id' => $placement->assistantid,
             'contextid' => $placement->assistantcontextid,
         ]);
+        $userpicture = new \user_picture($USER);
+        $userpicture->size = 24;
+        $useravatarurl = $userpicture->get_url($PAGE)->out(false);
         $effective = (new resolver())->resolve((int) $placement->id);
         $isdisabled = $effective->chatdisabled;
         $ispending = !$isdisabled && $effective->chat === null;
@@ -71,6 +76,7 @@ final class chat_view {
                 'chatReady' => !$isdisabled && !$ispending && !$isguest,
                 'welcomeMessage' => (string) ($effective->settings->welcomemessage ?? ''),
                 'avatarUrl' => $avatarurl ? $avatarurl->out(false) : null,
+                'userAvatarUrl' => $useravatarurl,
             ], JSON_THROW_ON_ERROR),
         ];
     }
