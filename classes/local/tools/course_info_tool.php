@@ -1,0 +1,68 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+declare(strict_types=1);
+
+namespace block_aiassistant\local\tools;
+
+use context;
+
+defined('MOODLE_INTERNAL') || die();
+
+/** General information and the accessible content structure of the current course. */
+final class course_info_tool extends course_scoped_tool {
+    public function get_name(): string {
+        return 'course_info';
+    }
+
+    public function get_description(): string {
+        return 'Get the current course name, summary, and the sections and activities '
+            . 'currently visible to the user.';
+    }
+
+    public function get_parameters_schema(): array {
+        return ['type' => 'object', 'properties' => new \stdClass(), 'additionalProperties' => false];
+    }
+
+    public function execute(context $context, int $userid, array $arguments): array {
+        $course = $this->resolve_course($context);
+        if (!$course) {
+            return ['available' => false, 'reason' => 'not_in_a_course'];
+        }
+        $modinfo = get_fast_modinfo($course, $userid);
+        $sections = [];
+        foreach ($modinfo->get_section_info_all() as $section) {
+            if (!$section->uservisible) {
+                continue;
+            }
+            $activities = [];
+            foreach ($modinfo->sections[$section->section] ?? [] as $cmid) {
+                $cm = $modinfo->get_cm($cmid);
+                if (!$cm->uservisible) {
+                    continue;
+                }
+                $activities[] = [
+                    'name' => $cm->get_formatted_name(),
+                    'modtype' => $cm->modname,
+                ];
+            }
+            $sections[] = [
+                'name' => $section->name !== '' ? $section->name : get_section_name($course, $section),
+                'activities' => $activities,
+            ];
+        }
+        return [
+            'available' => true,
+            'fullname' => format_string($course->fullname, true, ['context' => $context]),
+            'summary' => format_text($course->summary ?? '', $course->summaryformat ?? FORMAT_PLAIN, [
+                'context' => $context,
+            ]),
+            'sections' => $sections,
+        ];
+    }
+}

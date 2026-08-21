@@ -1,0 +1,62 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+declare(strict_types=1);
+
+namespace block_aiassistant\local\tools;
+
+use context;
+
+defined('MOODLE_INTERNAL') || die();
+
+/** Upcoming calendar events visible to the user in the current course. */
+final class calendar_tool extends course_scoped_tool {
+    public function get_name(): string {
+        return 'calendar_events';
+    }
+
+    public function get_description(): string {
+        return 'List the user\'s upcoming calendar events and due dates for the current '
+            . 'course over a given number of days ahead (default 14, maximum 90).';
+    }
+
+    public function get_parameters_schema(): array {
+        return [
+            'type' => 'object',
+            'properties' => [
+                'daysahead' => [
+                    'type' => 'integer',
+                    'description' => 'How many days ahead to look, from 1 to 90.',
+                ],
+            ],
+            'additionalProperties' => false,
+        ];
+    }
+
+    public function execute(context $context, int $userid, array $arguments): array {
+        global $CFG;
+        require_once($CFG->dirroot . '/calendar/lib.php');
+
+        $course = $this->resolve_course($context);
+        $daysahead = (int) ($arguments['daysahead'] ?? 14);
+        $daysahead = max(1, min(90, $daysahead ?: 14));
+        $now = time();
+        $courses = $course ? [(int) $course->id, SITEID] : true;
+
+        $events = calendar_get_events($now, $now + ($daysahead * DAYSECS), [$userid], false, $courses);
+        $result = [];
+        foreach ($events as $event) {
+            $result[] = [
+                'name' => format_string($event->name),
+                'eventtype' => $event->eventtype,
+                'timestart' => userdate($event->timestart),
+            ];
+        }
+        return ['available' => true, 'events' => $result];
+    }
+}

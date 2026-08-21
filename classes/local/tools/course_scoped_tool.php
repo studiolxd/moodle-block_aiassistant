@@ -1,0 +1,30 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+declare(strict_types=1);
+
+namespace block_aiassistant\local\tools;
+
+use context;
+use stdClass;
+
+defined('MOODLE_INTERNAL') || die();
+
+/** Shared helpers for tools that operate on the course containing the placement. */
+abstract class course_scoped_tool implements tool_interface {
+    /** Resolve the course record for the placement's context, or null outside a course. */
+    protected function resolve_course(context $context): ?stdClass {
+        global $DB;
+
+        $coursecontext = $context->get_course_context(false);
+        if (!$coursecontext) {
+            return null;
+        }
+        return $DB->get_record('course', ['id' => $coursecontext->instanceid], '*', MUST_EXIST);
+    }
+}

@@ -1,0 +1,60 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+declare(strict_types=1);
+
+namespace block_aiassistant\local\tools;
+
+use context;
+use context_module;
+
+defined('MOODLE_INTERNAL') || die();
+
+/** The user's own assignment submission status in the current course. */
+final class submissions_tool extends course_scoped_tool {
+    public function get_name(): string {
+        return 'course_submissions';
+    }
+
+    public function get_description(): string {
+        return 'Get the user\'s own submission status (submitted, not submitted, draft, '
+            . 'due date) for the assignments in the current course.';
+    }
+
+    public function get_parameters_schema(): array {
+        return ['type' => 'object', 'properties' => new \stdClass(), 'additionalProperties' => false];
+    }
+
+    public function execute(context $context, int $userid, array $arguments): array {
+        global $CFG;
+
+        $course = $this->resolve_course($context);
+        if (!$course) {
+            return ['available' => false, 'reason' => 'not_in_a_course'];
+        }
+        require_once($CFG->dirroot . '/mod/assign/locallib.php');
+
+        $modinfo = get_fast_modinfo($course, $userid);
+        $submissions = [];
+        foreach ($modinfo->get_instances_of('assign') as $cm) {
+            if (!$cm->uservisible) {
+                continue;
+            }
+            $assigncontext = context_module::instance($cm->id);
+            $assign = new \assign($assigncontext, $cm, $course);
+            $duedate = (int) $assign->get_instance()->duedate;
+            $submission = $assign->get_user_submission($userid, false);
+            $submissions[] = [
+                'name' => $cm->get_formatted_name(),
+                'duedate' => $duedate > 0 ? userdate($duedate) : null,
+                'status' => $submission ? $submission->status : 'new',
+            ];
+        }
+        return ['available' => true, 'submissions' => $submissions];
+    }
+}
