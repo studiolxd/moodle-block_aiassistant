@@ -197,6 +197,9 @@ final class service_test extends advanced_testcase {
         $this->resetAfterTest();
         $this->setAdminUser();
         [$conversationid, , $assistantid] = $this->create_configured_conversation();
+        (new \block_aiassistant\local\configuration\repository())->save_assistant_configuration($assistantid, [
+            'knowledgemode' => 'value',
+        ]);
         $assistant = $DB->get_record('block_aiassistant_asst', ['id' => $assistantid], '*', MUST_EXIST);
         $kbase = $DB->get_record('block_aiassistant_kbase', ['scopeid' => $assistant->configscopeid], '*', MUST_EXIST);
         $context = \context::instance_by_id((int) $assistant->contextid, MUST_EXIST);
@@ -242,6 +245,96 @@ final class service_test extends advanced_testcase {
         $this->assertSame('search_knowledge_base', $toolcall->toolname);
         $this->assertSame('succeeded', $toolcall->status);
         $this->assertStringContainsString('enrolment key', json_decode($toolcall->resultjson, true)['matches'][0]['text']);
+    }
+
+    /** The default "inherit" knowledge mode searches only the global knowledge base, not the assistant's own. */
+    public function test_default_knowledgemode_searches_only_the_global_knowledge_base(): void {
+        global $DB, $USER;
+
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        [$conversationid, , $assistantid] = $this->create_configured_conversation();
+        $assistant = $DB->get_record('block_aiassistant_asst', ['id' => $assistantid], '*', MUST_EXIST);
+        $assistantkbase = $DB->get_record(
+            'block_aiassistant_kbase',
+            ['scopeid' => $assistant->configscopeid],
+            '*',
+            MUST_EXIST
+        );
+        $globalscope = $DB->get_record(
+            'block_aiassistant_cfgscope',
+            ['scopekind' => 'global', 'parentid' => null],
+            '*',
+            MUST_EXIST
+        );
+        $globalkbase = $DB->get_record('block_aiassistant_kbase', ['scopeid' => $globalscope->id]);
+        if (!$globalkbase) {
+            $now = time();
+            $globalkbaseid = $DB->insert_record('block_aiassistant_kbase', (object) [
+                'scopeid' => $globalscope->id,
+                'kind' => 'global',
+                'status' => 'active',
+                'timecreated' => $now,
+                'timemodified' => $now,
+            ]);
+            $globalkbase = $DB->get_record('block_aiassistant_kbase', ['id' => $globalkbaseid], '*', MUST_EXIST);
+        }
+        $context = \context::instance_by_id((int) $assistant->contextid, MUST_EXIST);
+
+        $globaltext = 'Global platform policy: be respectful in all conversations.';
+        $assistanttext = 'This assistant-only fact should not surface under the default mode.';
+        $repository = new knowledge_repository();
+        $globaldoc = $repository->upload_document(
+            (int) $globalkbase->id,
+            \context_system::instance(),
+            $this->create_text_draft('policy.txt', $globaltext),
+            (int) $USER->id
+        );
+        $assistantdoc = $repository->upload_document(
+            (int) $assistantkbase->id,
+            $context,
+            $this->create_text_draft('assistant-only.txt', $assistanttext),
+            (int) $USER->id
+        );
+        $query = 'What should I know?';
+        $embeddingmanager = new embedding_provider_manager([
+            'openai' => new test_embedding_provider([
+                $globaltext => [1.0, 0.0],
+                $assistanttext => [0.0, 1.0],
+                $query => [1.0, 0.0],
+            ]),
+        ]);
+        (new indexer(providers: $embeddingmanager))->process((int) $globaldoc->currentversion);
+        (new indexer(providers: $embeddingmanager))->process((int) $assistantdoc->currentversion);
+
+        $chatprovider = new test_knowledge_tool_provider();
+        $service = new service(
+            providers: new chat_provider_manager(['openai' => $chatprovider]),
+            retriever: new retriever(providers: $embeddingmanager)
+        );
+        $run = $service->execute($conversationid, 'knowledgemode-1', $query);
+
+        $toolcall = $DB->get_record('block_aiassistant_toolcall', ['runid' => $run->id], '*', MUST_EXIST);
+        $matches = json_decode($toolcall->resultjson, true)['matches'];
+        $documents = array_column($matches, 'document');
+        $this->assertContains('policy.txt', $documents);
+        $this->assertNotContains('assistant-only.txt', $documents);
+    }
+
+    private function create_text_draft(string $filename, string $content): int {
+        global $USER;
+
+        $draftitemid = file_get_unused_draft_itemid();
+        get_file_storage()->create_file_from_string([
+            'contextid' => context_user::instance($USER->id)->id,
+            'component' => 'user',
+            'filearea' => 'draft',
+            'itemid' => $draftitemid,
+            'filepath' => '/',
+            'filename' => $filename,
+            'mimetype' => 'text/plain',
+        ], $content);
+        return $draftitemid;
     }
 
     /** @return array{0: int, 1: int} */
@@ -445,13 +538,19 @@ final class test_knowledge_tool_provider implements chat_provider_interface {
     public function create_response(stdClass $connection, string $apikey, chat_request $request): chat_response {
         $this->bufferedcalls++;
         if ($this->bufferedcalls === 1) {
+            $lastuser = null;
+            foreach ($request->messages as $message) {
+                if ($message->role === 'user') {
+                    $lastuser = $message->text;
+                }
+            }
             return new chat_response(
                 'remote-knowledge-1',
                 $request->model,
                 '',
                 'tool_call',
                 new chat_usage(4, 0, 0, 0, []),
-                [new chat_tool_call('call_kb_1', 'search_knowledge_base', ['query' => 'What is the enrolment key?'])]
+                [new chat_tool_call('call_kb_1', 'search_knowledge_base', ['query' => $lastuser ?? ''])]
             );
         }
         return new chat_response(

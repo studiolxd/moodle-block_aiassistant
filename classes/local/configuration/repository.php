@@ -55,6 +55,18 @@ final class repository {
         return $this->get_scope_settings((int) $assistant->configscopeid);
     }
 
+    /** Return the explicit knowledge base mode stored on an assistant scope. */
+    public function get_knowledge_binding(int $assistantid): ?stdClass {
+        global $DB;
+
+        $assistant = (new \block_aiassistant\local\assistant\repository())->get_managed($assistantid);
+        $record = $DB->get_record('block_aiassistant_binding', [
+            'scopeid' => (int) $assistant->configscopeid,
+            'purpose' => 'knowledge',
+        ]);
+        return $record ?: null;
+    }
+
     /**
      * Save an assistant-level chat binding and update its readiness state.
      *
@@ -167,6 +179,11 @@ final class repository {
             }
         }
 
+        $knowledgeprovided = array_key_exists('knowledgemode', $data);
+        $knowledgemode = $knowledgeprovided
+            ? $this->validate_mode((string) $data['knowledgemode'], true)
+            : null;
+
         $settingupdates = [];
         $settingschema = [
             'instructions' => 'instructionsmode',
@@ -215,6 +232,28 @@ final class repository {
                 $DB->update_record('block_aiassistant_binding', $values);
             } else {
                 $DB->insert_record('block_aiassistant_binding', $values);
+            }
+        }
+        if ($knowledgeprovided) {
+            $knowledgebinding = $DB->get_record('block_aiassistant_binding', [
+                'scopeid' => $scopeid,
+                'purpose' => 'knowledge',
+            ]);
+            $knowledgevalues = (object) [
+                'scopeid' => $scopeid,
+                'purpose' => 'knowledge',
+                'valuemode' => $knowledgemode,
+                'connectionid' => null,
+                'modelrecordid' => null,
+                'enginecode' => null,
+                'optionsjson' => null,
+                'timemodified' => time(),
+            ];
+            if ($knowledgebinding) {
+                $knowledgevalues->id = $knowledgebinding->id;
+                $DB->update_record('block_aiassistant_binding', $knowledgevalues);
+            } else {
+                $DB->insert_record('block_aiassistant_binding', $knowledgevalues);
             }
         }
         foreach ($settingupdates as $settingkey => $update) {

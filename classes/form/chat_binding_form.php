@@ -154,6 +154,17 @@ final class chat_binding_form extends moodleform {
             ? get_string('configuration:mode:value', 'block_aiassistant')
             : get_string('configuration:mode:disabled', 'block_aiassistant'));
 
+        if (!empty($this->_customdata['showknowledgemode'])) {
+            $mform->addElement('header', 'knowledgeheader',
+                get_string('configuration:knowledgemode', 'block_aiassistant'));
+            $this->add_mode_select(
+                'knowledgemode',
+                get_string('configuration:knowledgemode', 'block_aiassistant'),
+                true
+            );
+            $mform->addHelpButton('knowledgemode', 'configuration:knowledgemode', 'block_aiassistant');
+        }
+
         $mform->addElement('header', 'toolsheader', get_string('configuration:tools', 'block_aiassistant'));
         $this->add_mode_select('toolsmode', null, true);
         $toolchoices = [];

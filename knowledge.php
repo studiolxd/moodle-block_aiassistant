@@ -23,10 +23,23 @@ use block_aiassistant\local\knowledge\repository as knowledge_repository;
 
 $assistantid = optional_param('assistantid', 0, PARAM_INT);
 $blockinstanceid = optional_param('blockinstanceid', 0, PARAM_INT);
+$global = optional_param('global', 0, PARAM_BOOL);
 $deleteid = optional_param('delete', 0, PARAM_INT);
 $confirm = optional_param('confirm', 0, PARAM_BOOL);
 
-if ($assistantid) {
+if ($global) {
+    $context = context_system::instance();
+    $globalscope = $DB->get_record(
+        'block_aiassistant_cfgscope',
+        ['scopekind' => 'global', 'parentid' => null],
+        '*',
+        MUST_EXIST
+    );
+    $scopeid = (int) $globalscope->id;
+    $heading = get_string('knowledge:global', 'block_aiassistant');
+    $pageurl = new moodle_url('/blocks/aiassistant/knowledge.php', ['global' => 1]);
+    $returnurl = new moodle_url('/blocks/aiassistant/general.php');
+} else if ($assistantid) {
     $assistant = (new \block_aiassistant\local\assistant\repository())->get_managed($assistantid);
     $context = context::instance_by_id((int) $assistant->contextid, MUST_EXIST);
     $scopeid = (int) $assistant->configscopeid;

@@ -68,6 +68,8 @@ $string['configuration:autocontext'] = 'Automatic Moodle context';
 $string['configuration:autocontext_help'] = 'Automatically tells the model the current course name, summary, and section structure on every message, without it needing to call a tool. Independent of the Tools setting below.';
 $string['configuration:websearch'] = 'Web search';
 $string['configuration:websearch_help'] = 'Uses the chat provider\'s own built-in web search, separate from this plugin\'s Moodle tools. Availability and behaviour depend on the selected provider and model.';
+$string['configuration:knowledgemode'] = 'Knowledge base';
+$string['configuration:knowledgemode_help'] = 'Controls how this assistant\'s own knowledge base documents relate to the site-wide global knowledge base when answering questions: "Use default" searches only the global knowledge base; "Extend the default" searches both; "Use a custom value" searches only this assistant\'s own documents; "Disable" searches neither (a placement\'s own overlay documents are always searched regardless of this setting).';
 $string['configuration:tools'] = 'Tools';
 $string['configuration:tools_help'] = 'Read-only tools the model may call to answer questions using the user\'s own course data. Requires the "Execute read tools" capability, which is granted to students and teachers by default.';
 $string['configuration:toolsvalue'] = 'Enabled tools';
@@ -355,6 +357,8 @@ $string['privacy:metadata:externalpurpose'] = 'When a conversation is sent to an
 $string['privacy:conversationpath'] = 'Conversation {$a}';
 
 $string['knowledge:managelink'] = 'Manage knowledge base documents';
+$string['knowledge:globallink'] = 'Manage the global knowledge base';
+$string['knowledge:global'] = 'Global knowledge base';
 $string['knowledge:heading'] = 'Knowledge base documents';
 $string['knowledge:formatnotice'] = 'Supported formats: plain text (.txt), Markdown (.md), HTML (.html), and CSV (.csv). PDF and Word documents are not supported yet.';
 $string['knowledge:document'] = 'Document';

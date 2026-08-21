@@ -94,5 +94,28 @@ function xmldb_block_aiassistant_upgrade(int $oldversion): bool {
         upgrade_block_savepoint(true, 2026082025, 'aiassistant');
     }
 
+    if ($oldversion < 2026082116) {
+        // Create the site-wide global knowledge base, used as the default for
+        // assistants whose knowledge base mode is "inherit" or "extend".
+        $globalscope = $DB->get_record(
+            'block_aiassistant_cfgscope',
+            ['scopekind' => 'global', 'parentid' => null],
+            '*',
+            MUST_EXIST
+        );
+        if (!$DB->record_exists('block_aiassistant_kbase', ['scopeid' => $globalscope->id])) {
+            $now = time();
+            $DB->insert_record('block_aiassistant_kbase', (object) [
+                'scopeid' => $globalscope->id,
+                'kind' => 'global',
+                'status' => 'active',
+                'timecreated' => $now,
+                'timemodified' => $now,
+            ]);
+        }
+
+        upgrade_block_savepoint(true, 2026082116, 'aiassistant');
+    }
+
     return true;
 }

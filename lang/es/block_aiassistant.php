@@ -68,6 +68,8 @@ $string['configuration:autocontext'] = 'Contexto automático de Moodle';
 $string['configuration:autocontext_help'] = 'Indica automáticamente al modelo el nombre, resumen y estructura de secciones del curso actual en cada mensaje, sin que tenga que llamar a una herramienta. Independiente del ajuste de Herramientas de abajo.';
 $string['configuration:websearch'] = 'Búsqueda web';
 $string['configuration:websearch_help'] = 'Usa la búsqueda web propia integrada del proveedor de chat, independiente de las herramientas de Moodle de este plugin. La disponibilidad y el comportamiento dependen del proveedor y modelo seleccionados.';
+$string['configuration:knowledgemode'] = 'Base de conocimiento';
+$string['configuration:knowledgemode_help'] = 'Controla cómo se relacionan los documentos propios de este asistente con la base de conocimiento global del sitio al responder: "Usar predeterminado" busca solo en la base global; "Extender el valor predeterminado" busca en ambas; "Usar un valor propio" busca solo en los documentos propios de este asistente; "Desactivado" no busca en ninguna (los documentos propios del overlay de una colocación siempre se buscan, independientemente de este ajuste).';
 $string['configuration:tools'] = 'Herramientas';
 $string['configuration:tools_help'] = 'Herramientas de solo lectura que el modelo puede invocar para responder usando los datos propios del usuario en el curso. Requiere la capacidad "Ejecutar herramientas de lectura", concedida por defecto a estudiantes y profesores.';
 $string['configuration:toolsvalue'] = 'Herramientas activadas';
@@ -355,6 +357,8 @@ $string['privacy:metadata:externalpurpose'] = 'Cuando una conversación se enví
 $string['privacy:conversationpath'] = 'Conversación {$a}';
 
 $string['knowledge:managelink'] = 'Gestionar documentos de la base de conocimiento';
+$string['knowledge:globallink'] = 'Gestionar la base de conocimiento global';
+$string['knowledge:global'] = 'Base de conocimiento global';
 $string['knowledge:heading'] = 'Documentos de la base de conocimiento';
 $string['knowledge:formatnotice'] = 'Formatos admitidos: texto plano (.txt), Markdown (.md), HTML (.html) y CSV (.csv). PDF y Word todavía no están soportados.';
 $string['knowledge:document'] = 'Documento';

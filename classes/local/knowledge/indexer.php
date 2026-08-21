@@ -216,6 +216,9 @@ final class indexer {
     private function resolve_owner_context(stdClass $kbase): context {
         global $DB;
 
+        if ($kbase->kind === 'global') {
+            return \context_system::instance();
+        }
         $assistant = $DB->get_record('block_aiassistant_asst', ['configscopeid' => $kbase->scopeid]);
         if ($assistant) {
             return context::instance_by_id((int) $assistant->contextid, MUST_EXIST);

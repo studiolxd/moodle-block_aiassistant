@@ -55,6 +55,17 @@ if ($errormessage !== '') {
     echo $OUTPUT->notification($errormessage, \core\output\notification::NOTIFY_ERROR);
 }
 
+if (has_capability('block/aiassistant:manageknowledge', context_system::instance())) {
+    echo html_writer::div(
+        html_writer::link(
+            new moodle_url('/blocks/aiassistant/knowledge.php', ['global' => 1]),
+            get_string('knowledge:globallink', 'block_aiassistant'),
+            ['class' => 'btn btn-outline-secondary']
+        ),
+        'mb-3'
+    );
+}
+
 echo $OUTPUT->render_from_template('block_aiassistant/settings', [
     'actionurl' => $PAGE->url->out(false),
     'sesskey' => sesskey(),

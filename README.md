@@ -106,6 +106,13 @@ documented in `planificacion-block-aiassistant-moodle.md`.
   Moodle tools. A shared `knowledge.php` page (linked from both the assistant and
   placement configuration pages) lets `manageknowledge` users upload, view the
   processing status of, and delete documents in the base or overlay knowledge base.
+- A site-wide global knowledge base (linked from the plugin's general settings page)
+  and a fourth, assistant-level "knowledge base" mode following the same
+  inherit/value/extend/disabled pattern as the other inheritable settings: "use
+  default" searches only the global knowledge base, "use a custom value" searches
+  only the assistant's own, "extend the default" searches both, and "disable"
+  searches neither. A placement's own overlay knowledge base is always searched
+  in addition, regardless of this mode.
 
 ## Requirements
 

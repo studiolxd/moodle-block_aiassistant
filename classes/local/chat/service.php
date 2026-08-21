@@ -156,6 +156,7 @@ final class service {
             'connectionid' => $configuration->chat->connectionid,
             'model' => $configuration->chat->modelcode,
             'settings' => (array) $configuration->settings,
+            'knowledgemode' => $configuration->knowledgemode,
             'revisions' => $configuration->revisions,
         ];
         $run = $this->runs->start(
@@ -278,7 +279,8 @@ final class service {
     private function resolve_tools_for_run(stdClass $run, array $config): array {
         $settings = is_array($config['settings'] ?? null) ? $config['settings'] : [];
         $enablednames = is_array($settings['tools'] ?? null) ? $settings['tools'] : [];
-        $knowledgebaseids = $this->knowledge_base_ids_for_run($run);
+        $knowledgemode = (string) ($config['knowledgemode'] ?? 'inherit');
+        $knowledgebaseids = $this->knowledge_base_ids_for_run($run, $knowledgemode);
         if (!$enablednames && !$knowledgebaseids) {
             return [];
         }
@@ -310,23 +312,52 @@ final class service {
         return $tools;
     }
 
-    /** @return int[] The run's assistant base and placement overlay knowledge base ids, if any. */
-    private function knowledge_base_ids_for_run(stdClass $run): array {
+    /**
+     * Resolve which knowledge bases apply to this run: the site-wide global
+     * knowledge base and/or the assistant's own, per its knowledge base mode
+     * (inherit = global only, extend = both, value = assistant's own only,
+     * disabled = neither), plus the placement's overlay knowledge base, which
+     * is always additive regardless of that mode.
+     *
+     * @return int[]
+     */
+    private function knowledge_base_ids_for_run(stdClass $run, string $knowledgemode): array {
         global $DB;
 
-        $ids = [];
+        $globalkbaseid = $this->knowledge_base_id_for_scope_kind('global');
         $assistantscopeid = $DB->get_field('block_aiassistant_asst', 'configscopeid', ['id' => $run->assistantid]);
+        $assistantkbaseid = $assistantscopeid
+            ? $DB->get_field('block_aiassistant_kbase', 'id', ['scopeid' => $assistantscopeid])
+            : false;
         $placementscopeid = $DB->get_field('block_aiassistant_place', 'configscopeid', ['id' => $run->placementid]);
-        foreach ([$assistantscopeid, $placementscopeid] as $scopeid) {
-            if (!$scopeid) {
-                continue;
-            }
-            $kbaseid = $DB->get_field('block_aiassistant_kbase', 'id', ['scopeid' => $scopeid]);
-            if ($kbaseid) {
-                $ids[] = (int) $kbaseid;
-            }
+        $placementkbaseid = $placementscopeid
+            ? $DB->get_field('block_aiassistant_kbase', 'id', ['scopeid' => $placementscopeid])
+            : false;
+
+        $ids = match ($knowledgemode) {
+            'value' => array_filter([$assistantkbaseid]),
+            'extend' => array_filter([$globalkbaseid, $assistantkbaseid]),
+            'disabled' => [],
+            default => array_filter([$globalkbaseid]),
+        };
+        if ($placementkbaseid) {
+            $ids[] = $placementkbaseid;
         }
-        return $ids;
+        return array_values(array_unique(array_map('intval', $ids)));
+    }
+
+    private function knowledge_base_id_for_scope_kind(string $scopekind): int|false {
+        global $DB;
+
+        $scopeid = $DB->get_field('block_aiassistant_cfgscope', 'id', [
+            'scopekind' => $scopekind,
+            'parentid' => null,
+        ]);
+        if (!$scopeid) {
+            return false;
+        }
+        $kbaseid = $DB->get_field('block_aiassistant_kbase', 'id', ['scopeid' => $scopeid]);
+        return $kbaseid ? (int) $kbaseid : false;
     }
 
     /** @param int[] $knowledgebaseids */
@@ -468,7 +499,8 @@ final class service {
             }
             try {
                 if ($isknowledgetool) {
-                    $knowledgebaseids = $this->knowledge_base_ids_for_run($run);
+                    $knowledgemode = (string) ($snapshot['config']['knowledgemode'] ?? 'inherit');
+                    $knowledgebaseids = $this->knowledge_base_ids_for_run($run, $knowledgemode);
                     $matches = $this->retriever->search(
                         $knowledgebaseids,
                         (string) ($arguments['query'] ?? ''),

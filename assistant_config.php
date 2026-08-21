@@ -89,10 +89,12 @@ $form = new chat_binding_form($pageurl, [
     'catalogues' => $catalogues,
     'defaultmodelsource' => !empty($catalogues[(int) array_key_first($connections)]) ? 'catalogue' : 'manual',
     'defaultvalues' => $globaldefaults,
+    'showknowledgemode' => true,
 ]);
 if ($form->is_cancelled()) {
     redirect($returnurl);
 }
+$currentknowledgebinding = $configurationrepository->get_knowledge_binding($assistantid);
 $defaults = (object) [
     'chatmode' => $currentbinding ? $currentbinding->valuemode : 'inherit',
     'instructionsmode' => 'inherit',
@@ -102,6 +104,7 @@ $defaults = (object) [
     'welcomemessagemode' => 'inherit',
     'websearchmode' => 'inherit',
     'autocontextmode' => 'inherit',
+    'knowledgemode' => $currentknowledgebinding ? $currentknowledgebinding->valuemode : 'inherit',
     'modelsource' => !empty($catalogues[(int) array_key_first($connections)]) ? 'catalogue' : 'manual',
 ];
 if ($currentbinding) {

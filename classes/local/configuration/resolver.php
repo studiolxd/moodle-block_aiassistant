@@ -90,8 +90,16 @@ final class resolver {
 
         $chat = self::global_chat_default();
         $chatdisabled = false;
+        $knowledgemode = 'inherit';
         $settings = self::global_defaults();
         foreach ($scopes as $scope) {
+            $knowledgebinding = $DB->get_record('block_aiassistant_binding', [
+                'scopeid' => $scope->id,
+                'purpose' => 'knowledge',
+            ]);
+            if ($knowledgebinding && $knowledgebinding->valuemode !== 'inherit') {
+                $knowledgemode = $knowledgebinding->valuemode;
+            }
             $binding = $DB->get_record('block_aiassistant_binding', [
                 'scopeid' => $scope->id,
                 'purpose' => 'chat',
@@ -158,6 +166,7 @@ final class resolver {
             'contextid' => (int) $placement->contextid,
             'chat' => $chat,
             'chatdisabled' => $chatdisabled,
+            'knowledgemode' => $knowledgemode,
             'settings' => (object) $settings,
             'maxoutputtokensceiling' => $globaltokenceiling,
             'revisions' => array_map(static fn(stdClass $scope): int => (int) $scope->revision, $scopes),
