@@ -41,7 +41,8 @@ final class run_repository {
     public const ACTIVE_STATUSES = ['queued', 'running', 'waiting_tool', 'cancel_requested'];
 
     public function __construct(/** @var ?repository Conversation repository. */
-    private ?repository $conversations = null) {
+        private ?repository $conversations = null
+    ) {
         $this->conversations = $conversations ?? new repository();
     }
 

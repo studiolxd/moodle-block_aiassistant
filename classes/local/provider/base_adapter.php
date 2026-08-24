@@ -32,7 +32,8 @@ use stdClass;
  */
 abstract class base_adapter implements provider_adapter_interface {
     public function __construct(/** @var ?http_client Injected HTTP client, or null to create the default one. */
-    protected ?http_client $client = null) {
+        protected ?http_client $client = null
+    ) {
         $this->client = $client ?? new http_client();
     }
 

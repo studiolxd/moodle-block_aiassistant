@@ -479,7 +479,8 @@ final class test_chat_provider implements chat_provider_interface {
     public ?chat_request $lastrequest = null;
 
     public function __construct(/** @var bool Whether the next call should throw to simulate a provider failure. */
-    private bool $fail = false) {
+        private bool $fail = false
+    ) {
     }
 
     public function get_provider_code(): string {
@@ -642,7 +643,8 @@ final class test_embedding_provider implements embedding_provider_interface {
      * @param array $vectorsbytext (array<string, float[]>.)
      */
     public function __construct(/** @var array Fixed embedding vector to return for each known input text. */
-    private array $vectorsbytext) {
+        private array $vectorsbytext
+    ) {
     }
 
     public function get_provider_code(): string {

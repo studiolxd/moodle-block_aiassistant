@@ -305,7 +305,8 @@ final class fake_embedding_provider implements embedding_provider_interface {
      * @param array $vectorsbytext (array<string, float[]>.)
      */
     public function __construct(/** @var array Fixed embedding vector to return for each known input text. */
-    private array $vectorsbytext) {
+        private array $vectorsbytext
+    ) {
     }
 
     public function get_provider_code(): string {

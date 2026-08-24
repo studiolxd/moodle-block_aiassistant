@@ -35,7 +35,8 @@ use GuzzleHttp\Exception\GuzzleException;
  */
 abstract class base_chat_adapter implements chat_provider_interface {
     public function __construct(/** @var ?http_client Injected HTTP client, or null to create the default one. */
-    protected ?http_client $client = null) {
+        protected ?http_client $client = null
+    ) {
         $this->client = $client ?? new http_client();
     }
 
