@@ -30,7 +30,13 @@ interface chat_provider_interface {
 
     public function create_response(stdClass $connection, string $apikey, chat_request $request): chat_response;
 
-    /** @return \Traversable<\block_aiassistant\local\chat\response_event> */
+    /**
+     * @param stdClass $connection
+     * @param string $apikey
+     * @param chat_request $request
+     * @param cancellation_interface $cancellation
+     * @return \Traversable<\block_aiassistant\local\chat\response_event>
+     */
     public function stream_response(
         stdClass $connection,
         string $apikey,

@@ -39,6 +39,7 @@ final class repository {
 
     /**
      * Find the closest context allowed to own an assistant.
+     * @param context $context
      */
     public function get_owner_context(context $context): context {
         $contextids = array_reverse(array_map('intval', explode('/', trim($context->path, '/'))));
@@ -53,6 +54,7 @@ final class repository {
 
     /**
      * Get the placement attached to a block instance.
+     * @param int $blockinstanceid
      */
     public function get_by_block_instance(int $blockinstanceid): ?stdClass {
         global $DB;
@@ -61,7 +63,11 @@ final class repository {
         return $record ?: null;
     }
 
-    /** Resolve one placement by its non-sequential public identifier. */
+    /**
+     * Resolve one placement by its non-sequential public identifier.
+     *
+     * @param string $publicid
+     */
     public function get_by_publicid(string $publicid): ?stdClass {
         global $DB;
 
@@ -71,6 +77,7 @@ final class repository {
 
     /**
      * Get a placement together with the assistant shown by the block.
+     * @param int $blockinstanceid
      */
     public function get_with_assistant(int $blockinstanceid): ?stdClass {
         global $DB;
@@ -86,7 +93,11 @@ final class repository {
         return $record ?: null;
     }
 
-    /** Get a public placement together with the assistant shown by it. */
+    /**
+     * Get a public placement together with the assistant shown by it.
+     *
+     * @param string $publicid
+     */
     public function get_with_assistant_by_publicid(string $publicid): ?stdClass {
         global $DB;
 
@@ -103,6 +114,8 @@ final class repository {
 
     /**
      * Create or update the placement graph for a block instance.
+     * @param int $blockinstanceid
+     * @param int $assistantid
      */
     public function save(int $blockinstanceid, int $assistantid): int {
         global $DB;
@@ -185,6 +198,7 @@ final class repository {
 
     /**
      * Delete the empty placement graph when Moodle removes a block instance.
+     * @param int $blockinstanceid
      */
     public function delete_by_block_instance(int $blockinstanceid): void {
         global $DB;
@@ -228,6 +242,8 @@ final class repository {
 
     /**
      * Check that an assistant is inherited by this block context.
+     * @param int $assistantid
+     * @param context_block $blockcontext
      */
     private function get_available_assistant(int $assistantid, context_block $blockcontext): stdClass {
         global $DB;
@@ -249,7 +265,10 @@ final class repository {
     /**
      * Write allowlisted placement lifecycle metadata.
      *
-     * @param array<string, scalar|null> $metadata
+     * @param context $context
+     * @param string $action
+     * @param int $placementid
+     * @param array $metadata (array<string, scalar|null>.)
      */
     private function audit(context $context, string $action, int $placementid, array $metadata): void {
         global $DB, $USER;

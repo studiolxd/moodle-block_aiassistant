@@ -28,7 +28,8 @@ defined('MOODLE_INTERNAL') || die();
 /** Resolve the vector store backend for one knowledge index. */
 final class vector_store_manager {
     /**
-     * @param array<string, vector_store_interface>|null $overrides Test doubles keyed
+     * @param ?connection_repository $connections
+     * @param ?array $overrides (array<string, vector_store_interface>|null.) Test doubles keyed
      *        by backend code (e.g. 'qdrant'), bypassing real connection resolution.
      */
     public function __construct(

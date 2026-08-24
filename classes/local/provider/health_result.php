@@ -29,7 +29,9 @@ defined('MOODLE_INTERNAL') || die();
  */
 final class health_result {
     /**
+     * @param bool $available
      * @param model_descriptor[] $models
+     * @param ?string $errorcode
      */
     public function __construct(
         public bool $available,

@@ -37,7 +37,11 @@ final class registry {
         return array_keys(self::TOOLS);
     }
 
-    /** Instantiate one tool by name. */
+    /**
+     * Instantiate one tool by name.
+     *
+     * @param string $name
+     */
     public static function get(string $name): tool_interface {
         if (!isset(self::TOOLS[$name])) {
             throw new \coding_exception('Unknown block_aiassistant tool: ' . $name);

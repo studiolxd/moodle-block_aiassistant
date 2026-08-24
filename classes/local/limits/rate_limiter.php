@@ -32,6 +32,8 @@ final class rate_limiter {
      * Only genuinely new requests should call this; idempotent retries of an
      * already-accepted request must not be re-checked or re-counted.
      *
+     * @param context $context
+     * @param int $userid
      * @throws moodle_exception
      */
     public function enforce(context $context, int $userid): void {

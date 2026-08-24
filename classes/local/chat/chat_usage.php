@@ -22,7 +22,13 @@ defined('MOODLE_INTERNAL') || die();
 
 /** Normalised token accounting. */
 final class chat_usage {
-    /** @param array<string, int|float|string|bool|null> $providerusage */
+    /**
+     * @param int $inputtokens
+     * @param int $outputtokens
+     * @param int $cachedtokens
+     * @param int $reasoningtokens
+     * @param array $providerusage (array<string, int|float|string|bool|null>.)
+     */
     public function __construct(
         public int $inputtokens = 0,
         public int $outputtokens = 0,

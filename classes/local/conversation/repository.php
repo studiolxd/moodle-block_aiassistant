@@ -28,7 +28,12 @@ defined('MOODLE_INTERNAL') || die();
 
 /** Authorised persistence boundary for user conversations. */
 final class repository {
-    /** Create an active conversation owned by the authenticated user. */
+    /**
+     * Create an active conversation owned by the authenticated user.
+     *
+     * @param int $placementid
+     * @param ?string $title
+     */
     public function create(int $placementid, ?string $title = null): stdClass {
         global $DB, $USER;
 
@@ -57,7 +62,11 @@ final class repository {
         return $record;
     }
 
-    /** Return one conversation after applying owner or oversight permissions. */
+    /**
+     * Return one conversation after applying owner or oversight permissions.
+     *
+     * @param int $conversationid
+     */
     public function get(int $conversationid): stdClass {
         global $DB;
 
@@ -66,7 +75,11 @@ final class repository {
         return $conversation;
     }
 
-    /** Return one active conversation and require permission to generate in it. */
+    /**
+     * Return one active conversation and require permission to generate in it.
+     *
+     * @param int $conversationid
+     */
     public function get_for_use(int $conversationid): stdClass {
         global $DB, $USER;
 
@@ -79,7 +92,11 @@ final class repository {
         return $conversation;
     }
 
-    /** Resolve a public UUID without weakening normal use authorisation. */
+    /**
+     * Resolve a public UUID without weakening normal use authorisation.
+     *
+     * @param string $publicid
+     */
     public function get_for_use_by_publicid(string $publicid): stdClass {
         global $DB;
 
@@ -87,19 +104,28 @@ final class repository {
         return $this->get_for_use((int) $conversationid);
     }
 
-    /** @return stdClass[] Messages in stable conversation order. */
+    /**
+     * @param int $conversationid
+     * @return stdClass[] Messages in stable conversation order.
+     */
     public function get_messages(int $conversationid): array {
         $this->get($conversationid);
         return $this->load_messages($conversationid);
     }
 
-    /** @return stdClass[] Messages for an owned, writable conversation. */
+    /**
+     * @param int $conversationid
+     * @return stdClass[] Messages for an owned, writable conversation.
+     */
     public function get_messages_for_use(int $conversationid): array {
         $this->get_for_use($conversationid);
         return $this->load_messages($conversationid);
     }
 
-    /** @return stdClass[] */
+    /**
+     * @param int $conversationid
+     * @return stdClass[]
+     */
     private function load_messages(int $conversationid): array {
         global $DB;
 
@@ -110,7 +136,12 @@ final class repository {
         ));
     }
 
-    /** @return stdClass[] Visible conversations for one placement. */
+    /**
+     * @param int $placementid
+     * @param int $limitfrom
+     * @param int $limitnum
+     * @return stdClass[] Visible conversations for one placement.
+     */
     public function get_for_placement(int $placementid, int $limitfrom = 0, int $limitnum = 50): array {
         global $DB, $USER;
 
@@ -135,7 +166,11 @@ final class repository {
         ));
     }
 
-    /** @return stdClass[] Only the current user's conversations, including for supervisors. */
+    /**
+     * @param int $placementid
+     * @param int $limitnum
+     * @return stdClass[] Only the current user's conversations, including for supervisors.
+     */
     public function get_own_for_placement(int $placementid, int $limitnum = 50): array {
         global $DB, $USER;
 
@@ -152,7 +187,11 @@ final class repository {
         ));
     }
 
-    /** Archive an owned conversation; completed history remains readable. */
+    /**
+     * Archive an owned conversation; completed history remains readable.
+     *
+     * @param int $conversationid
+     */
     public function archive(int $conversationid): void {
         global $DB, $USER;
 
@@ -204,7 +243,11 @@ final class repository {
         return $record;
     }
 
-    /** Recalculate retention from the latest user-visible activity. */
+    /**
+     * Recalculate retention from the latest user-visible activity.
+     *
+     * @param int $timestamp
+     */
     public function expiry_from(int $timestamp): ?int {
         $days = (int) get_config('block_aiassistant', 'conversationretentiondays');
         return $days > 0 ? $timestamp + ($days * DAYSECS) : null;

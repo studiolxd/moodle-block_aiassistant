@@ -62,7 +62,13 @@ final class service {
         $this->retriever = $retriever ?? new \block_aiassistant\local\knowledge\retriever();
     }
 
-    /** Execute a buffered provider response, running any tool rounds, and persist the outcome. */
+    /**
+     * Execute a buffered provider response, running any tool rounds, and persist the outcome.
+     *
+     * @param int $conversationid
+     * @param string $clientrequestid
+     * @param string $text
+     */
     public function execute(int $conversationid, string $clientrequestid, string $text): stdClass {
         $run = $this->prepare($conversationid, $clientrequestid, $text);
         if (!$this->runs->claim((int) $run->id)) {
@@ -114,7 +120,14 @@ final class service {
         }
     }
 
-    /** Start a durable streaming response. Iterating events performs the remote call(s). */
+    /**
+     * Start a durable streaming response. Iterating events performs the remote call(s).
+     *
+     * @param int $conversationid
+     * @param string $clientrequestid
+     * @param string $text
+     * @param ?cancellation_interface $cancellation
+     */
     public function stream(
         int $conversationid,
         string $clientrequestid,
@@ -179,6 +192,7 @@ final class service {
     }
 
     /**
+     * @param stdClass $run
      * @return array{0: chat_provider_interface, 1: stdClass, 2: string}
      */
     private function provider_request(stdClass $run): array {
@@ -202,6 +216,7 @@ final class service {
      *
      * Re-reads the full persisted history on every call (including any earlier tool
      * rounds of this run) so each turn is built from the single source of truth.
+     * @param stdClass $run
      */
     private function build_request(stdClass $run): chat_request {
         $snapshot = json_decode($run->configsnapshot, true, 32, JSON_THROW_ON_ERROR);
@@ -253,7 +268,8 @@ final class service {
      * When enabled, render the current course's general information as extra
      * system instructions, refreshed on every turn rather than persisted.
      *
-     * @param array<string, mixed> $settings
+     * @param stdClass $run
+     * @param array $settings (array<string, mixed>.)
      */
     private function resolve_auto_context(stdClass $run, array $settings): string {
         if (empty($settings['autocontext'])) {
@@ -283,7 +299,11 @@ final class service {
         return implode("\n", $lines);
     }
 
-    /** @param array<string, mixed> $config @return chat_tool[] */
+    /**
+     * @param stdClass $run
+     * @param array $config (array<string, mixed>.)
+     * @return chat_tool[]
+     */
     private function resolve_tools_for_run(stdClass $run, array $config): array {
         $settings = is_array($config['settings'] ?? null) ? $config['settings'] : [];
         $enablednames = is_array($settings['tools'] ?? null) ? $settings['tools'] : [];
@@ -327,6 +347,8 @@ final class service {
      * disabled = neither), plus the placement's overlay knowledge base, which
      * is always additive regardless of that mode.
      *
+     * @param stdClass $run
+     * @param string $knowledgemode
      * @return int[]
      */
     private function knowledge_base_ids_for_run(stdClass $run, string $knowledgemode): array {
@@ -368,7 +390,9 @@ final class service {
         return $kbaseid ? (int) $kbaseid : false;
     }
 
-    /** @param int[] $knowledgebaseids */
+    /**
+     * @param int[] $knowledgebaseids
+     */
     private function knowledge_base_has_ready_documents(array $knowledgebaseids): bool {
         global $DB;
 
@@ -380,7 +404,12 @@ final class service {
         );
     }
 
-    /** Apply the tool-call request event, then execute and persist each result. */
+    /**
+     * Apply the tool-call request event, then execute and persist each result.
+     *
+     * @param int $runid
+     * @param array $toolcalls
+     */
     private function execute_tool_round(int $runid, array $toolcalls): void {
         $this->runs->apply_event($runid, new response_event('tool_call.requested', 0, [
             'toolcalls' => array_map(static fn(chat_tool_call $call): array => [
@@ -404,6 +433,11 @@ final class service {
      * Drive one or more provider turns, executing tool rounds between them, yielding
      * every event as it is persisted.
      *
+     * @param int $runid
+     * @param chat_provider_interface $provider
+     * @param stdClass $connection
+     * @param string $apikey
+     * @param cancellation_interface $cancellation
      * @return \Generator<response_event>
      */
     private function persisted_stream(
@@ -472,7 +506,8 @@ final class service {
      * Execute one tool round's calls and persist each result. The 'tool_call.requested'
      * event for this round must already be applied before calling this.
      *
-     * @param array<int, array{id: string, name: string, arguments: array<string, mixed>}> $rawtoolcalls
+     * @param int $runid
+     * @param array $rawtoolcalls (array<int, array{id: string, name: string, arguments: array<string, mixed>}>.)
      */
     private function execute_tool_round_from_payload(int $runid, array $rawtoolcalls): void {
         $run = $this->reload_run($runid);

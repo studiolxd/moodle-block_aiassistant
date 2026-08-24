@@ -36,7 +36,8 @@ final class provider_manager {
     private array $overrides;
 
     /**
-     * @param array<string, provider_adapter_interface> $overrides Test or extension adapters.
+     * @param array $overrides (array<string, provider_adapter_interface>.) Test or extension adapters.
+     * @param ?http_client $client
      */
     public function __construct(array $overrides = [], private ?http_client $client = null) {
         $this->overrides = $overrides;

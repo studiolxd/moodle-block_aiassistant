@@ -25,7 +25,11 @@ defined('MOODLE_INTERNAL') || die();
 
 /** Shared helpers for tools that operate on the course containing the placement. */
 abstract class course_scoped_tool implements tool_interface {
-    /** Resolve the course record for the placement's context, or null outside a course. */
+    /**
+     * Resolve the course record for the placement's context, or null outside a course.
+     *
+     * @param context $context
+     */
     protected function resolve_course(context $context): ?stdClass {
         global $DB;
 

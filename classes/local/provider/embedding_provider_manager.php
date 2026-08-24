@@ -27,7 +27,9 @@ final class embedding_provider_manager {
     /** @var array<string, embedding_provider_interface> */
     private array $providers;
 
-    /** @param array<string, embedding_provider_interface>|null $providers */
+    /**
+     * @param ?array $providers (array<string, embedding_provider_interface>|null.)
+     */
     public function __construct(?array $providers = null) {
         $this->providers = $providers ?? [
             'openai' => new openai_embedding_adapter(),

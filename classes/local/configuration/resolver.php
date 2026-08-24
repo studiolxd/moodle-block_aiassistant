@@ -36,6 +36,7 @@ final class resolver {
      *
      * The database status records lifecycle state, while this value is derived
      * so changes to global defaults are reflected immediately for every assistant.
+     * @param stdClass $assistant
      */
     public static function assistant_configuration_status(stdClass $assistant): string {
         global $DB;
@@ -72,6 +73,7 @@ final class resolver {
 
     /**
      * Resolve global, assistant, and placement values for one run snapshot.
+     * @param int $placementid
      */
     public function resolve(int $placementid): stdClass {
         global $DB;
@@ -187,6 +189,9 @@ final class resolver {
      * Append a scope's own contribution to whatever was inherited so far, instead
      * of replacing it. Text settings are joined with a blank line; list settings
      * are merged and de-duplicated, preserving inherited order.
+     * @param string $settingkey
+     * @param mixed $inherited
+     * @param mixed $addition
      */
     private static function extend_value(string $settingkey, mixed $inherited, mixed $addition): mixed {
         if (is_array($inherited) || is_array($addition)) {

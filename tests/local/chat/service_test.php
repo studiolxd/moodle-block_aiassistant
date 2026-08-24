@@ -583,7 +583,9 @@ final class test_knowledge_tool_provider implements chat_provider_interface {
 
 /** Deterministic embedding double keyed by exact input text. */
 final class test_embedding_provider implements embedding_provider_interface {
-    /** @param array<string, float[]> $vectorsbytext */
+    /**
+     * @param array $vectorsbytext (array<string, float[]>.)
+     */
     public function __construct(private array $vectorsbytext) {
     }
 

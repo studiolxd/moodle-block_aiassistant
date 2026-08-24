@@ -116,7 +116,11 @@ final class extractor_chunker_test extends advanced_testcase {
         $extractor->extract($docxfile);
     }
 
-    /** Build a minimal valid .docx package containing the given paragraphs. */
+    /**
+     * Build a minimal valid .docx package containing the given paragraphs.
+     *
+     * @param array $paragraphs
+     */
     private function build_docx(array $paragraphs): string {
         $tmpfile = tempnam(sys_get_temp_dir(), 'aiassistant_docx');
         $zip = new \ZipArchive();

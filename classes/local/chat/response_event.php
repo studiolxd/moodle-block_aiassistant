@@ -27,7 +27,11 @@ final class response_event {
         'response.cancelled', 'response.failed', 'tool_call.requested', 'tool_result.received',
     ];
 
-    /** @param array<string, mixed> $payload */
+    /**
+     * @param string $type
+     * @param int $sequence
+     * @param array $payload (array<string, mixed>.)
+     */
     public function __construct(public string $type, public int $sequence, public array $payload = []) {
         if (!in_array($type, self::TYPES, true) || $sequence < 0) {
             throw new \InvalidArgumentException('invalid_response_event');

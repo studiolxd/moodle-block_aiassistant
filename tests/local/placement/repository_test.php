@@ -104,6 +104,7 @@ final class repository_test extends advanced_testcase {
     }
 
     /**
+     * @param string $name
      * @return array<string, mixed>
      */
     private function assistant_data(string $name): array {

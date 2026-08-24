@@ -34,7 +34,11 @@ abstract class base_chat_adapter implements chat_provider_interface {
         $this->client = $client ?? new http_client();
     }
 
-    /** @param array<string, string> $headers @param array<string, mixed> $payload */
+    /**
+     * @param string $url
+     * @param array $headers (array<string, string>.)
+     * @param array $payload (array<string, mixed>.)
+     */
     protected function post_json(string $url, array $headers, array $payload): array {
         $timeout = (int) get_config('block_aiassistant', 'requesttimeout');
         $timeout = max(5, $timeout > 0 ? $timeout : 120);
@@ -73,7 +77,7 @@ abstract class base_chat_adapter implements chat_provider_interface {
      * Never retries once any response content has been produced (see post_sse).
      *
      * @template T
-     * @param callable(): T $attempt
+     * @param callable $attempt (callable(): T.)
      * @return T
      */
     private function with_retries(callable $attempt) {
@@ -104,8 +108,10 @@ abstract class base_chat_adapter implements chat_provider_interface {
     /**
      * POST a request and yield decoded Server-Sent Event data objects.
      *
-     * @param array<string, string> $headers
-     * @param array<string, mixed> $payload
+     * @param string $url
+     * @param array $headers (array<string, string>.)
+     * @param array $payload (array<string, mixed>.)
+     * @param cancellation_interface $cancellation
      * @return \Traversable<array<string, mixed>>
      */
     protected function post_sse(
@@ -171,7 +177,10 @@ abstract class base_chat_adapter implements chat_provider_interface {
         }
     }
 
-    /** @return array<string, mixed>|null */
+    /**
+     * @param string $block
+     * @return array<string, mixed>|null
+     */
     private function decode_sse_block(string $block): ?array {
         $datalines = [];
         foreach (preg_split('/\r?\n/', $block) ?: [] as $line) {
@@ -206,6 +215,10 @@ abstract class base_chat_adapter implements chat_provider_interface {
     /**
      * Buffered compatibility stream. Provider-specific SSE implementations will
      * override this while preserving the same event contract.
+     * @param \stdClass $connection
+     * @param string $apikey
+     * @param chat_request $request
+     * @param cancellation_interface $cancellation
      */
     public function stream_response(
         \stdClass $connection,

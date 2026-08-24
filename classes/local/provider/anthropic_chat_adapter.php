@@ -140,12 +140,18 @@ final class anthropic_chat_adapter extends base_chat_adapter {
         }
     }
 
-    /** @return array<string, string> */
+    /**
+     * @param string $apikey
+     * @return array<string, string>
+     */
     private function headers(string $apikey): array {
         return ['x-api-key' => $apikey, 'anthropic-version' => '2023-06-01'];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param chat_request $request
+     * @return array<string, mixed>
+     */
     private function payload(chat_request $request): array {
         $payload = [
             'model' => $request->model,
@@ -197,7 +203,10 @@ final class anthropic_chat_adapter extends base_chat_adapter {
         return $apimessages;
     }
 
-    /** @return array<int, array<string, mixed>> */
+    /**
+     * @param chat_message $message
+     * @return array<int, array<string, mixed>>
+     */
     private function content_blocks(chat_message $message): array {
         if ($message->role === 'tool') {
             return [[
@@ -259,7 +268,10 @@ final class anthropic_chat_adapter extends base_chat_adapter {
         );
     }
 
-    /** @return array{inputtokens: int, outputtokens: int, cachedtokens: int, reasoningtokens: int} */
+    /**
+     * @param array $usage
+     * @return array{inputtokens: int, outputtokens: int, cachedtokens: int, reasoningtokens: int}
+     */
     private function usage_payload(array $usage): array {
         return [
             'inputtokens' => (int) ($usage['input_tokens'] ?? 0)

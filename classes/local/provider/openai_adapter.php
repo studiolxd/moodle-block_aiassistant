@@ -73,6 +73,7 @@ final class openai_adapter extends base_adapter {
      * The OpenAI models endpoint has no capability field, so retain only known
      * text/reasoning families and reject specialised non-chat variants.
      * Unknown future models remain usable through the manual model option.
+     * @param string $modelcode
      */
     private function is_chat_model(string $modelcode): bool {
         $normalised = strtolower($modelcode);

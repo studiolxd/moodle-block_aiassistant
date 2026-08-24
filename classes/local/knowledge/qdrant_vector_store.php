@@ -151,7 +151,9 @@ final class qdrant_vector_store implements vector_store_interface {
     }
 
     /**
-     * @param array<string, mixed>|null $payload
+     * @param string $method
+     * @param string $path
+     * @param ?array $payload (array<string, mixed>|null.)
      * @return array<string, mixed>
      */
     private function request(string $method, string $path, ?array $payload = null): array {

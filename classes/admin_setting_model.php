@@ -38,7 +38,7 @@ final class admin_setting_model extends admin_setting {
      * @param string $visiblename Visible label.
      * @param string $description Help text.
      * @param string $defaultsetting Default model code.
-     * @param array<int, array<string, string>> $catalogues Model choices by connection.
+     * @param array $catalogues (array<int, array<string, string>>.) Model choices by connection.
      */
     public function __construct(
         string $name,

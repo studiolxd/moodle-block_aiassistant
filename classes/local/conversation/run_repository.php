@@ -40,7 +40,12 @@ final class run_repository {
         $this->conversations = $conversations ?? new repository();
     }
 
-    /** Return an authorised idempotent run when it already exists. */
+    /**
+     * Return an authorised idempotent run when it already exists.
+     *
+     * @param int $conversationid
+     * @param string $clientrequestid
+     */
     public function get_by_client_request(int $conversationid, string $clientrequestid): ?stdClass {
         global $DB;
 
@@ -55,7 +60,12 @@ final class run_repository {
     /**
      * Persist the user request, assistant draft, and idempotent run atomically.
      *
-     * @param array<string, mixed> $configsnapshot Resolved, secret-free effective configuration.
+     * @param int $conversationid
+     * @param string $clientrequestid
+     * @param string $text
+     * @param int $connectionid
+     * @param string $modelcode
+     * @param array $configsnapshot (array<string, mixed>.) Resolved, secret-free effective configuration.
      */
     public function start(
         int $conversationid,
@@ -156,7 +166,12 @@ final class run_repository {
         }
     }
 
-    /** Apply one normalised provider event to its durable run. */
+    /**
+     * Apply one normalised provider event to its durable run.
+     *
+     * @param int $runid
+     * @param response_event $event
+     */
     public function apply_event(int $runid, response_event $event): stdClass {
         global $DB;
 
@@ -263,6 +278,7 @@ final class run_repository {
      * Atomically claim a queued run before making an external request.
      *
      * A false result means another request already claimed or completed it.
+     * @param int $runid
      */
     public function claim(int $runid): bool {
         global $DB;
@@ -456,7 +472,9 @@ final class run_repository {
     /**
      * Persist an assistant tool-request turn as its own message and open toolcall rows.
      *
-     * @param array<int, array{id: string, name: string, arguments: array<string, mixed>}> $toolcalls
+     * @param stdClass $run
+     * @param array $toolcalls (array<int, array{id: string, name: string, arguments: array<string, mixed>}>.)
+     * @param int $now
      */
     private function record_tool_calls(stdClass $run, array $toolcalls, int $now): void {
         global $DB;
@@ -506,7 +524,9 @@ final class run_repository {
     /**
      * Persist one tool's result as a 'tool' role message and close its toolcall row.
      *
-     * @param array<string, mixed> $payload
+     * @param stdClass $run
+     * @param array $payload (array<string, mixed>.)
+     * @param int $now
      * @return bool Whether toolcall rows for this run are still awaiting a result.
      */
     private function record_tool_result(stdClass $run, array $payload, int $now): bool {
@@ -557,6 +577,9 @@ final class run_repository {
     /**
      * Reassign the run's final-answer draft message to a later sequence so it always
      * sorts after the tool round messages that preceded it.
+     * @param stdClass $run
+     * @param int $sequence
+     * @param int $now
      */
     private function push_response_message_to_end(stdClass $run, int $sequence, int $now): void {
         global $DB;
@@ -606,7 +629,10 @@ final class run_repository {
         );
     }
 
-    /** @return array<string|int, mixed> */
+    /**
+     * @param array $values
+     * @return array<string|int, mixed>
+     */
     private function redact_secrets(array $values): array {
         $clean = [];
         foreach ($values as $key => $value) {

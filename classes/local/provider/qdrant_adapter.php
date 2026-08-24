@@ -37,7 +37,12 @@ final class qdrant_adapter extends base_adapter {
         return 'qdrant';
     }
 
-    /** Qdrant has no chat/embedding model catalogue to list. */
+    /**
+     * Qdrant has no chat/embedding model catalogue to list.
+     *
+     * @param stdClass $connection
+     * @param string $apikey
+     */
     public function list_models(stdClass $connection, string $apikey): array {
         return [];
     }

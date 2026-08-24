@@ -29,7 +29,12 @@ defined('MOODLE_INTERNAL') || die();
  * base sizes expected in v1.
  */
 final class moodle_vector_store implements vector_store_interface {
-    /** No backend-side index/collection to provision; the generic table is shared. */
+    /**
+     * No backend-side index/collection to provision; the generic table is shared.
+     *
+     * @param stdClass $index
+     * @param int $dimension
+     */
     public function create_index(stdClass $index, int $dimension): void {
     }
 
@@ -99,7 +104,11 @@ final class moodle_vector_store implements vector_store_interface {
         $DB->delete_records('block_aiassistant_vector', ['indexid' => $index->id]);
     }
 
-    /** Always available: it is the Moodle database the plugin already depends on. */
+    /**
+     * Always available: it is the Moodle database the plugin already depends on.
+     *
+     * @param stdClass $index
+     */
     public function health_check(stdClass $index): bool {
         return true;
     }

@@ -22,7 +22,11 @@ defined('MOODLE_INTERNAL') || die();
 
 /** One tool call requested by the provider. */
 final class chat_tool_call {
-    /** @param array<string, mixed> $arguments Decoded, model-supplied arguments. */
+    /**
+     * @param string $id
+     * @param string $name
+     * @param array $arguments (array<string, mixed>.) Decoded, model-supplied arguments.
+     */
     public function __construct(
         public string $id,
         public string $name,

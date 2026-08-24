@@ -125,7 +125,11 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
         }
     }
 
-    /** Create a minimal assistant row, owned by the restored course, with no scope wired yet. */
+    /**
+     * Create a minimal assistant row, owned by the restored course, with no scope wired yet.
+     *
+     * @param stdClass $data
+     */
     private function create_placeholder_assistant(stdClass $data): int {
         global $DB;
 

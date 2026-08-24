@@ -30,6 +30,9 @@ final class chunker {
      * boundaries where possible, with $overlapchars of trailing context carried
      * into the next chunk so a fact split across chunks is still retrievable.
      *
+     * @param string $text
+     * @param int $maxchars
+     * @param int $overlapchars
      * @return string[]
      */
     public function chunk(string $text, int $maxchars = 2000, int $overlapchars = 200): array {
@@ -64,7 +67,11 @@ final class chunker {
         return array_values(array_filter(array_map('trim', $chunks), static fn(string $c): bool => $c !== ''));
     }
 
-    /** A cheap, provider-agnostic token estimate used to size embedding batches. */
+    /**
+     * A cheap, provider-agnostic token estimate used to size embedding batches.
+     *
+     * @param string $text
+     */
     public function estimate_tokens(string $text): int {
         return (int) ceil(mb_strlen($text) / self::CHARS_PER_TOKEN_ESTIMATE);
     }

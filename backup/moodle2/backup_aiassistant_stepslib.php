@@ -100,9 +100,9 @@ class backup_aiassistant_block_structure_step extends backup_block_structure_ste
      *
      * @param string $name Root element name for this branch ('placement_scope' or 'assistant_scope').
      * @param string $prefix Short tag-name prefix ('p' or 'a') keeping this branch's child element
+     * @param int|null $filesctxid Fixed context id holding this branch's files, or null for the
      *                       names distinct from the other branch's, as Moodle's backup element
      *                       registry is unique per whole structure tree, not per parent.
-     * @param int|null $filesctxid Fixed context id holding this branch's files, or null for the
      *                             block's own context (the default used for placement knowledge).
      */
     private function build_scope_branch(string $name, string $prefix, ?int $filesctxid): backup_nested_element {
@@ -161,7 +161,12 @@ class backup_aiassistant_block_structure_step extends backup_block_structure_ste
         $scope->set_source_array($scoperecord ? [$scoperecord] : []);
     }
 
-    /** Whether an assistant's owner context is the backed-up course itself. */
+    /**
+     * Whether an assistant's owner context is the backed-up course itself.
+     *
+     * @param int $assistantcontextid
+     * @param int $courseid
+     */
     private function assistant_owned_by_course(int $assistantcontextid, int $courseid): bool {
         try {
             $assistantcontext = \context::instance_by_id($assistantcontextid, IGNORE_MISSING);

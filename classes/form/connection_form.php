@@ -128,8 +128,8 @@ final class connection_form extends moodleform {
     /**
      * Validate provider-specific requirements without making remote calls.
      *
-     * @param array<string, mixed> $data Submitted values.
-     * @param array<string, mixed> $files Submitted files.
+     * @param mixed $data (array<string, mixed>.) Submitted values.
+     * @param mixed $files (array<string, mixed>.) Submitted files.
      * @return array<string, string>
      */
     public function validation($data, $files): array {

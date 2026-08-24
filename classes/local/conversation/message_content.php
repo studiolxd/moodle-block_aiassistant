@@ -22,7 +22,11 @@ defined('MOODLE_INTERNAL') || die();
 
 /** Versioned serialisation for locally persisted message content. */
 final class message_content {
-    /** Encode one text content block. Draft assistant messages may be empty. */
+    /**
+     * Encode one text content block. Draft assistant messages may be empty.
+     *
+     * @param string $text
+     */
     public static function encode_text(string $text): string {
         return json_encode([
             'version' => 1,
@@ -34,7 +38,12 @@ final class message_content {
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
-    /** Append a streamed text delta while preserving the versioned envelope. */
+    /**
+     * Append a streamed text delta while preserving the versioned envelope.
+     *
+     * @param string $contentjson
+     * @param string $delta
+     */
     public static function append_text(string $contentjson, string $delta): string {
         $content = json_decode($contentjson, true, 32, JSON_THROW_ON_ERROR);
         if (
@@ -52,7 +61,11 @@ final class message_content {
         );
     }
 
-    /** Extract text for domain checks and provider request construction. */
+    /**
+     * Extract text for domain checks and provider request construction.
+     *
+     * @param string $contentjson
+     */
     public static function get_text(string $contentjson): string {
         $content = json_decode($contentjson, true, 32, JSON_THROW_ON_ERROR);
         $text = $content['blocks'][0]['text'] ?? null;
@@ -62,7 +75,11 @@ final class message_content {
         return $text;
     }
 
-    /** The persisted block type: 'text', 'tool_calls', or 'tool_result'. */
+    /**
+     * The persisted block type: 'text', 'tool_calls', or 'tool_result'.
+     *
+     * @param string $contentjson
+     */
     public static function block_type(string $contentjson): string {
         $content = json_decode($contentjson, true, 32, JSON_THROW_ON_ERROR);
         $type = $content['blocks'][0]['type'] ?? null;
@@ -75,7 +92,7 @@ final class message_content {
     /**
      * Encode the tool calls an assistant turn requested, with no visible text.
      *
-     * @param array<int, array{id: string, name: string, arguments: array<string, mixed>}> $toolcalls
+     * @param array $toolcalls (array<int, array{id: string, name: string, arguments: array<string, mixed>}>.)
      */
     public static function encode_tool_calls(array $toolcalls): string {
         return json_encode([
@@ -91,6 +108,7 @@ final class message_content {
     /**
      * Extract the tool calls from an assistant tool-request turn.
      *
+     * @param string $contentjson
      * @return array<int, array{id: string, name: string, arguments: array<string, mixed>}>
      */
     public static function get_tool_calls(string $contentjson): array {
@@ -106,7 +124,13 @@ final class message_content {
         return $toolcalls;
     }
 
-    /** Encode one tool's result as the content of a 'tool' role message. */
+    /**
+     * Encode one tool's result as the content of a 'tool' role message.
+     *
+     * @param string $toolcallid
+     * @param string $name
+     * @param array $result
+     */
     public static function encode_tool_result(string $toolcallid, string $name, array $result): string {
         return json_encode([
             'version' => 1,
@@ -123,6 +147,7 @@ final class message_content {
     /**
      * Extract one tool's result.
      *
+     * @param string $contentjson
      * @return array{toolcallid: string, name: string, result: array<string, mixed>}
      */
     public static function get_tool_result(string $contentjson): array {

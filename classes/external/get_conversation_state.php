@@ -43,7 +43,11 @@ final class get_conversation_state extends external_api {
         ]);
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param string $placement
+     * @param string $conversation
+     * @return array<string, mixed>
+     */
     public static function execute(string $placement, string $conversation = ''): array {
         $params = self::validate_parameters(self::execute_parameters(), [
             'placement' => $placement,

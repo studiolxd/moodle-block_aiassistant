@@ -47,6 +47,7 @@ final class repository {
 
     /**
      * Return the explicit chat binding stored on an assistant scope.
+     * @param int $assistantid
      */
     public function get_chat_binding(int $assistantid): ?stdClass {
         $assistant = (new \block_aiassistant\local\assistant\repository())->get_managed($assistantid);
@@ -56,6 +57,7 @@ final class repository {
     /**
      * Return explicit settings keyed by their stable schema key.
      *
+     * @param int $assistantid
      * @return array<string, stdClass>
      */
     public function get_settings(int $assistantid): array {
@@ -63,7 +65,11 @@ final class repository {
         return $this->get_scope_settings((int) $assistant->configscopeid);
     }
 
-    /** Return the explicit knowledge base mode stored on an assistant scope. */
+    /**
+     * Return the explicit knowledge base mode stored on an assistant scope.
+     *
+     * @param int $assistantid
+     */
     public function get_knowledge_binding(int $assistantid): ?stdClass {
         global $DB;
 
@@ -78,7 +84,8 @@ final class repository {
     /**
      * Save an assistant-level chat binding and update its readiness state.
      *
-     * @param array<string, mixed> $data
+     * @param int $assistantid
+     * @param array $data (array<string, mixed>.)
      */
     public function save_chat_binding(int $assistantid, array $data): void {
         $data['chatmode'] = $data['valuemode'] ?? '';
@@ -89,7 +96,8 @@ final class repository {
     /**
      * Save independently inherited parameters in one scope revision.
      *
-     * @param array<string, mixed> $data
+     * @param int $assistantid
+     * @param array $data (array<string, mixed>.)
      */
     public function save_assistant_configuration(int $assistantid, array $data): void {
         $assistantrepository = new \block_aiassistant\local\assistant\repository();
@@ -108,6 +116,7 @@ final class repository {
 
     /**
      * Return the explicit chat binding stored on a placement scope.
+     * @param int $placementid
      */
     public function get_placement_chat_binding(int $placementid): ?stdClass {
         global $DB;
@@ -121,6 +130,7 @@ final class repository {
     /**
      * Return explicit settings stored on a placement scope.
      *
+     * @param int $placementid
      * @return array<string, stdClass>
      */
     public function get_placement_settings(int $placementid): array {
@@ -135,7 +145,8 @@ final class repository {
     /**
      * Save independently inherited parameters on a placement scope.
      *
-     * @param array<string, mixed> $data
+     * @param int $placementid
+     * @param array $data (array<string, mixed>.)
      */
     public function save_placement_configuration(int $placementid, array $data): void {
         global $DB;
@@ -156,7 +167,12 @@ final class repository {
     /**
      * Persist one complete explicit scope configuration.
      *
-     * @param array<string, mixed> $data
+     * @param int $scopeid
+     * @param context $context
+     * @param array $data (array<string, mixed>.)
+     * @param string $targettype
+     * @param int $targetid
+     * @param ?stdClass $assistant
      */
     private function save_scope_configuration(
         int $scopeid,
@@ -310,6 +326,7 @@ final class repository {
 
     /**
      * Read one scope chat binding without adding presentation semantics.
+     * @param int $scopeid
      */
     private function get_scope_chat_binding(int $scopeid): ?stdClass {
         global $DB;
@@ -324,6 +341,7 @@ final class repository {
     /**
      * Read settings keyed by stable schema key.
      *
+     * @param int $scopeid
      * @return array<string, stdClass>
      */
     private function get_scope_settings(int $scopeid): array {
@@ -341,6 +359,8 @@ final class repository {
 
     /**
      * Validate an explicit inheritance mode.
+     * @param string $mode
+     * @param bool $allowextend
      */
     private function validate_mode(string $mode, bool $allowextend = false): string {
         $allowed = $allowextend ? self::EXTENDABLE_VALUE_MODES : self::VALUE_MODES;
@@ -353,7 +373,8 @@ final class repository {
     /**
      * Validate and normalise one value before JSON persistence.
      *
-     * @param array<string, mixed> $data
+     * @param string $settingkey
+     * @param array $data (array<string, mixed>.)
      * @return string|float|int|string[]
      */
     private function normalise_setting(string $settingkey, array $data): string|float|int|bool|array {
@@ -415,7 +436,10 @@ final class repository {
     /**
      * Insert or update one explicit setting row.
      *
-     * @param string|float|int|bool|string[]|null $value
+     * @param int $scopeid
+     * @param string $settingkey
+     * @param string $mode
+     * @param string|float|int|bool|array|null $value Array values are string[].
      */
     private function upsert_setting(
         int $scopeid,
@@ -446,6 +470,8 @@ final class repository {
 
     /**
      * Create or refresh a manual model record for a connection.
+     * @param stdClass $connection
+     * @param string $modelcode
      */
     private function upsert_manual_model(stdClass $connection, string $modelcode): int {
         global $DB;

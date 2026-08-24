@@ -602,7 +602,9 @@ final class chat_adapters_test extends advanced_testcase {
         ], 'Course instructions', 512);
     }
 
-    /** @param array<int, array<string, mixed>> $events */
+    /**
+     * @param array $events (array<int, array<string, mixed>>.)
+     */
     private function sse(array $events): string {
         return implode("\n\n", array_map(
             static fn(array $event): string => 'data: ' . json_encode($event, JSON_THROW_ON_ERROR),

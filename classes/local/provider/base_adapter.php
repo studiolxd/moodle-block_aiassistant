@@ -58,7 +58,8 @@ abstract class base_adapter implements provider_adapter_interface {
     /**
      * Perform a GET and decode a JSON object without retaining remote error bodies.
      *
-     * @param array<string, string> $headers
+     * @param string $url
+     * @param array $headers (array<string, string>.)
      * @return array<string, mixed>
      */
     protected function get_json(string $url, array $headers): array {

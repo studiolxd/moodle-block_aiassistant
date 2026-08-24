@@ -48,6 +48,7 @@ final class repository {
     /**
      * Return assistants owned by one context.
      *
+     * @param context $context
      * @return stdClass[]
      */
     public function get_owned(context $context): array {
@@ -79,6 +80,7 @@ final class repository {
 
     /**
      * Return an assistant after checking its owning-context permission.
+     * @param int $assistantid
      */
     public function get_managed(int $assistantid): stdClass {
         global $DB;
@@ -93,6 +95,8 @@ final class repository {
     /**
      * Return enabled or pending assistants inherited by a target context.
      *
+     * @param context $context
+     * @param ?int $includeassistantid
      * @return stdClass[]
      */
     public function get_visible(context $context, ?int $includeassistantid = null): array {
@@ -120,7 +124,8 @@ final class repository {
     /**
      * Create an assistant, configuration scope and base knowledge container.
      *
-     * @param array<string, mixed> $data Validated values.
+     * @param context $context
+     * @param array $data (array<string, mixed>.) Validated values.
      */
     public function create(context $context, array $data): int {
         global $DB, $USER;
@@ -177,7 +182,8 @@ final class repository {
     /**
      * Update assistant metadata and enabled state.
      *
-     * @param array<string, mixed> $data Validated values.
+     * @param int $assistantid
+     * @param array $data (array<string, mixed>.) Validated values.
      */
     public function update(int $assistantid, array $data): void {
         global $DB;
@@ -207,6 +213,7 @@ final class repository {
     /**
      * Populate a filemanager draft area with the assistant's current avatar, if any.
      *
+     * @param stdClass $assistant
      * @param stdClass $defaults Form defaults, mutated with the draft item id.
      */
     public function prepare_avatar_draft_area(stdClass $assistant, stdClass $defaults): void {
@@ -223,7 +230,11 @@ final class repository {
         $defaults->avatarfile = $draftitemid;
     }
 
-    /** Return the assistant's avatar URL, or null when none has been uploaded. */
+    /**
+     * Return the assistant's avatar URL, or null when none has been uploaded.
+     *
+     * @param stdClass $assistant
+     */
     public function get_avatar_url(stdClass $assistant): ?moodle_url {
         $fs = get_file_storage();
         $files = $fs->get_area_files(
@@ -251,7 +262,9 @@ final class repository {
     /**
      * Persist the avatar filemanager draft area into permanent assistant-scoped storage.
      *
-     * @param array<string, mixed> $data
+     * @param context $context
+     * @param int $assistantid
+     * @param array $data (array<string, mixed>.)
      */
     private function save_avatar(context $context, int $assistantid, array $data): void {
         if (!isset($data['avatarfile'])) {
@@ -269,6 +282,7 @@ final class repository {
 
     /**
      * Delete an assistant that has no placements or knowledge documents.
+     * @param int $assistantid
      */
     public function delete(int $assistantid): void {
         global $DB;
@@ -313,6 +327,7 @@ final class repository {
 
     /**
      * Limit assistant ownership to the context types agreed for v1.
+     * @param context $context
      */
     private function validate_context(context $context): void {
         if (!in_array($context->contextlevel, self::ALLOWED_CONTEXT_LEVELS, true)) {
@@ -323,7 +338,10 @@ final class repository {
     /**
      * Write allowlisted audit metadata without assistant content.
      *
-     * @param array<string, scalar|null> $metadata
+     * @param context $context
+     * @param string $action
+     * @param int $assistantid
+     * @param array $metadata (array<string, scalar|null>.)
      */
     private function audit(context $context, string $action, int $assistantid, array $metadata): void {
         global $DB, $USER;

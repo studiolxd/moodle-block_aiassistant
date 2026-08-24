@@ -50,6 +50,7 @@ final class provider_registry {
 
     /**
      * Whether a provider code is registered.
+     * @param string $providercode
      */
     public static function is_supported(string $providercode): bool {
         return in_array($providercode, self::PROVIDERS, true);
@@ -57,6 +58,7 @@ final class provider_registry {
 
     /**
      * Whether an API key is required when creating this connection type.
+     * @param string $providercode
      */
     public static function requires_api_key(string $providercode): bool {
         return $providercode !== 'qdrant';
@@ -64,6 +66,7 @@ final class provider_registry {
 
     /**
      * Whether an explicit endpoint is required.
+     * @param string $providercode
      */
     public static function requires_endpoint(string $providercode): bool {
         return $providercode === 'qdrant';

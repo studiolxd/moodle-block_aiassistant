@@ -43,7 +43,9 @@ interface tool_interface {
     /**
      * Execute the tool for the acting user in the placement's context.
      *
-     * @param array<string, mixed> $arguments Model-supplied arguments, already
+     * @param context $context
+     * @param int $userid
+     * @param array $arguments (array<string, mixed>.) Model-supplied arguments, already
      *     validated against get_parameters_schema() shape by the caller.
      * @return array<string, mixed> JSON-serialisable result.
      */

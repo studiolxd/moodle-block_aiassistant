@@ -182,6 +182,7 @@ final class block_aiassistant_test extends advanced_testcase {
 
     /**
      * Construct a course page and return a loaded assistant block instance.
+     * @param \stdClass $course
      */
     private function create_block(\stdClass $course): \block_aiassistant {
         $page = $this->construct_page($course);
@@ -195,6 +196,7 @@ final class block_aiassistant_test extends advanced_testcase {
 
     /**
      * Construct a block-capable course page.
+     * @param \stdClass $course
      */
     private function construct_page(\stdClass $course): moodle_page {
         $page = new moodle_page();

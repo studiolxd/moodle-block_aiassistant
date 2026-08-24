@@ -42,12 +42,20 @@ final class extractor {
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     ];
 
-    /** Whether this extractor supports the given mimetype. */
+    /**
+     * Whether this extractor supports the given mimetype.
+     *
+     * @param string $mimetype
+     */
     public function supports(string $mimetype): bool {
         return in_array($mimetype, self::SUPPORTED_MIMETYPES, true);
     }
 
-    /** Extract plain text content from a stored knowledge document file. */
+    /**
+     * Extract plain text content from a stored knowledge document file.
+     *
+     * @param stored_file $file
+     */
     public function extract(stored_file $file): string {
         $mimetype = (string) $file->get_mimetype();
         if (!$this->supports($mimetype)) {
@@ -72,7 +80,11 @@ final class extractor {
         return trim($content);
     }
 
-    /** Parse PDF text with the vendored smalot/pdfparser library. */
+    /**
+     * Parse PDF text with the vendored smalot/pdfparser library.
+     *
+     * @param stored_file $file
+     */
     private function extract_pdf(stored_file $file): string {
         require_once(__DIR__ . '/../../../thirdpartylibs/smalot/pdfparser/autoload.php');
 
@@ -91,7 +103,11 @@ final class extractor {
         return $text;
     }
 
-    /** Parse a modern Word (.docx) package: unzip and read word/document.xml. */
+    /**
+     * Parse a modern Word (.docx) package: unzip and read word/document.xml.
+     *
+     * @param stored_file $file
+     */
     private function extract_docx(stored_file $file): string {
         $tmppath = $file->copy_content_to_temp('block_aiassistant_docx');
         try {

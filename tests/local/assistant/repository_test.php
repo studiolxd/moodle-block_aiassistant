@@ -196,7 +196,11 @@ final class repository_test extends advanced_testcase {
         ));
     }
 
-    /** Create a draft-area image file and return its draft item id. */
+    /**
+     * Create a draft-area image file and return its draft item id.
+     *
+     * @param string $filename
+     */
     private function create_draft_avatar(string $filename): int {
         global $USER;
 
@@ -215,7 +219,7 @@ final class repository_test extends advanced_testcase {
     /**
      * Construct valid repository input with selected overrides.
      *
-     * @param array<string, mixed> $overrides
+     * @param array $overrides (array<string, mixed>.)
      * @return array<string, mixed>
      */
     private function assistant_data(array $overrides = []): array {

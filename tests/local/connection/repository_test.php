@@ -148,7 +148,7 @@ final class repository_test extends advanced_testcase {
     /**
      * Construct valid repository input with selected overrides.
      *
-     * @param array<string, mixed> $overrides
+     * @param array $overrides (array<string, mixed>.)
      * @return array<string, mixed>
      */
     private function connection_data(array $overrides = []): array {

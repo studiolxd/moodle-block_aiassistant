@@ -27,7 +27,13 @@ defined('MOODLE_INTERNAL') || die();
 
 /** Build the shared Mustache context for every chat presentation mode. */
 final class chat_view {
-    /** @return array<string, mixed> */
+    /**
+     * @param stdClass $placement
+     * @param context $usecontext
+     * @param string $rootid
+     * @param bool $hideblockshell
+     * @return array<string, mixed>
+     */
     public static function build(
         stdClass $placement,
         context $usecontext,

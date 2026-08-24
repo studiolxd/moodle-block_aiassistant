@@ -263,6 +263,8 @@ final class chat_binding_form extends moodleform {
     /**
      * Add an explicit mode selector for one parameter.
      *
+     * @param string $name
+     * @param ?string $label
      * @param bool $allowextend Offer "extend the default" alongside inherit/value/disabled.
      */
     private function add_mode_select(string $name, ?string $label = null, bool $allowextend = false): void {
@@ -283,6 +285,7 @@ final class chat_binding_form extends moodleform {
     /**
      * Show the value used when the parameter mode is "default".
      *
+     * @param string $name
      * @param mixed $value Scalar, list, or null when the effective default is empty.
      */
     private function add_default_note(string $name, mixed $value): void {
@@ -305,8 +308,8 @@ final class chat_binding_form extends moodleform {
     /**
      * Validate only the fields required by the selected explicit mode.
      *
-     * @param array<string, mixed> $data
-     * @param array<string, mixed> $files
+     * @param mixed $data (array<string, mixed>.)
+     * @param mixed $files (array<string, mixed>.)
      * @return array<string, string>
      */
     public function validation($data, $files): array {

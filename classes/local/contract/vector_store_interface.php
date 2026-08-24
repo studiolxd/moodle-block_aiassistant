@@ -36,19 +36,23 @@ interface vector_store_interface {
      * Ensure the backend-side index/collection exists for this Moodle index,
      * sized for the given embedding dimension. Idempotent: safe to call before
      * every upsert once the dimension is known.
+     * @param stdClass $index
+     * @param int $dimension
      */
     public function create_index(stdClass $index, int $dimension): void;
 
     /**
      * Upsert vectors for a batch of chunks.
      *
-     * @param array<int, float[]> $vectorsbychunkid chunkid => embedding vector
+     * @param stdClass $index
+     * @param array $vectorsbychunkid (array<int, float[]>.) chunkid => embedding vector
      */
     public function upsert(stdClass $index, array $vectorsbychunkid): void;
 
     /**
      * Remove vectors for the given chunk ids.
      *
+     * @param stdClass $index
      * @param int[] $chunkids
      */
     public function delete(stdClass $index, array $chunkids): void;
@@ -56,14 +60,24 @@ interface vector_store_interface {
     /**
      * Search this index for the chunks most similar to the query vector.
      *
+     * @param stdClass $index
      * @param float[] $queryvector
+     * @param int $topk
      * @return array<int, float> chunkid => similarity score, highest first
      */
     public function search(stdClass $index, array $queryvector, int $topk): array;
 
-    /** Permanently remove the backend-side index/collection and all its vectors. */
+    /**
+     * Permanently remove the backend-side index/collection and all its vectors.
+     *
+     * @param stdClass $index
+     */
     public function drop_index(stdClass $index): void;
 
-    /** Whether the backend is currently reachable for this index. */
+    /**
+     * Whether the backend is currently reachable for this index.
+     *
+     * @param stdClass $index
+     */
     public function health_check(stdClass $index): bool;
 }

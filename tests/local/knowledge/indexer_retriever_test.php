@@ -279,7 +279,9 @@ final class indexer_retriever_test extends advanced_testcase {
 
 /** Deterministic embedding double keyed by exact input text. */
 final class fake_embedding_provider implements embedding_provider_interface {
-    /** @param array<string, float[]> $vectorsbytext */
+    /**
+     * @param array $vectorsbytext (array<string, float[]>.)
+     */
     public function __construct(private array $vectorsbytext) {
     }
 

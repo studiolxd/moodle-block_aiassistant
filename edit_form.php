@@ -189,8 +189,8 @@ class block_aiassistant_edit_form extends block_edit_form {
     /**
      * Validate selection against current context and inline creation permission.
      *
-     * @param array<string, mixed> $data
-     * @param array<string, mixed> $files
+     * @param mixed $data (array<string, mixed>.)
+     * @param mixed $files (array<string, mixed>.)
      * @return array<string, string>
      */
     public function validation($data, $files): array {

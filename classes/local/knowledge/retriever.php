@@ -41,6 +41,8 @@ final class retriever {
 
     /**
      * @param int[] $knowledgebaseids
+     * @param string $query
+     * @param int $topk
      * @return array<int, array{text: string, document: string, chunkno: int, similarity: float}>
      */
     public function search(array $knowledgebaseids, string $query, int $topk = 5): array {
@@ -71,7 +73,12 @@ final class retriever {
         return $this->hydrate($topchunkids, $scored);
     }
 
-    /** @return array<int, float> chunkid => cosine similarity */
+    /**
+     * @param \stdClass $index
+     * @param string $query
+     * @param int $topk
+     * @return array<int, float> chunkid => cosine similarity
+     */
     private function score_index(\stdClass $index, string $query, int $topk): array {
         $connection = $this->connections->get((int) $index->embeddingconnid);
         $apikey = $this->connections->get_api_key($connection);
@@ -90,7 +97,7 @@ final class retriever {
 
     /**
      * @param int[] $chunkids
-     * @param array<int, float> $scores
+     * @param array $scores (array<int, float>.)
      * @return array<int, array{text: string, document: string, chunkno: int, similarity: float}>
      */
     private function hydrate(array $chunkids, array $scores): array {

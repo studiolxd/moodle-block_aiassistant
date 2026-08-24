@@ -40,7 +40,10 @@ defined('MOODLE_INTERNAL') || die();
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class provider implements \core_privacy\local\metadata\provider, \core_privacy\local\request\core_userlist_provider, \core_privacy\local\request\plugin\provider {
-    /** @return collection */
+    /**
+     * @param collection $collection
+     * @return collection
+     */
     public static function get_metadata(collection $collection): collection {
         $collection->add_database_table('block_aiassistant_conv', [
             'userid' => 'privacy:metadata:block_aiassistant_conv:userid',
@@ -77,7 +80,10 @@ final class provider implements \core_privacy\local\metadata\provider, \core_pri
         return $collection;
     }
 
-    /** @return contextlist */
+    /**
+     * @param int $userid
+     * @return contextlist
+     */
     public static function get_contexts_for_userid(int $userid): contextlist {
         $contextlist = new contextlist();
         $contextlist->add_from_sql(
@@ -95,7 +101,11 @@ final class provider implements \core_privacy\local\metadata\provider, \core_pri
         return $contextlist;
     }
 
-    /** Add every user referenced by conversations, usage, or audit records in the given context. */
+    /**
+     * Add every user referenced by conversations, usage, or audit records in the given context.
+     *
+     * @param userlist $userlist
+     */
     public static function get_users_in_context(userlist $userlist): void {
         $context = $userlist->get_context();
         $userlist->add_from_sql(
@@ -116,7 +126,11 @@ final class provider implements \core_privacy\local\metadata\provider, \core_pri
         );
     }
 
-    /** Export every conversation, usage, and audit record the user owns in the approved contexts. */
+    /**
+     * Export every conversation, usage, and audit record the user owns in the approved contexts.
+     *
+     * @param approved_contextlist $contextlist
+     */
     public static function export_user_data(approved_contextlist $contextlist): void {
         $userid = (int) $contextlist->get_user()->id;
         foreach ($contextlist->get_contexts() as $context) {
@@ -126,7 +140,11 @@ final class provider implements \core_privacy\local\metadata\provider, \core_pri
         }
     }
 
-    /** Fully erase all placement data within a context, regardless of owner. */
+    /**
+     * Fully erase all placement data within a context, regardless of owner.
+     *
+     * @param context $context
+     */
     public static function delete_data_for_all_users_in_context(context $context): void {
         global $DB;
 
@@ -141,7 +159,11 @@ final class provider implements \core_privacy\local\metadata\provider, \core_pri
         $DB->set_field('block_aiassistant_audit', 'actorid', null, ['contextid' => $context->id]);
     }
 
-    /** Erase one user's conversations, usage, and audit attribution across the approved contexts. */
+    /**
+     * Erase one user's conversations, usage, and audit attribution across the approved contexts.
+     *
+     * @param approved_contextlist $contextlist
+     */
     public static function delete_data_for_user(approved_contextlist $contextlist): void {
         $userid = (int) $contextlist->get_user()->id;
         foreach ($contextlist->get_contexts() as $context) {
@@ -149,7 +171,11 @@ final class provider implements \core_privacy\local\metadata\provider, \core_pri
         }
     }
 
-    /** Erase the approved users' conversations, usage, and audit attribution within one context. */
+    /**
+     * Erase the approved users' conversations, usage, and audit attribution within one context.
+     *
+     * @param approved_userlist $userlist
+     */
     public static function delete_data_for_users(approved_userlist $userlist): void {
         $context = $userlist->get_context();
         foreach ($userlist->get_userids() as $userid) {
@@ -206,7 +232,11 @@ final class provider implements \core_privacy\local\metadata\provider, \core_pri
         }
     }
 
-    /** Render any persisted message content block as readable export text. */
+    /**
+     * Render any persisted message content block as readable export text.
+     *
+     * @param string $contentjson
+     */
     private static function export_message_text(string $contentjson): string {
         return match (message_content::block_type($contentjson)) {
             'tool_calls' => implode(', ', array_map(

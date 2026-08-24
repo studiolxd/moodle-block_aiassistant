@@ -27,7 +27,9 @@ final class chat_provider_manager {
     /** @var array<string, chat_provider_interface> */
     private array $providers;
 
-    /** @param array<string, chat_provider_interface>|null $providers */
+    /**
+     * @param ?array $providers (array<string, chat_provider_interface>|null.)
+     */
     public function __construct(?array $providers = null) {
         $this->providers = $providers ?? [
             'openai' => new openai_chat_adapter(),

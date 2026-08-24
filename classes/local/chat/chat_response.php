@@ -22,7 +22,14 @@ defined('MOODLE_INTERNAL') || die();
 
 /** Completed normalised response. */
 final class chat_response {
-    /** @param chat_tool_call[] $toolcalls Present when the provider wants to call tools. */
+    /**
+     * @param string $providerrequestid
+     * @param string $model
+     * @param string $text
+     * @param string $finishreason
+     * @param chat_usage $usage
+     * @param chat_tool_call[] $toolcalls Present when the provider wants to call tools.
+     */
     public function __construct(
         public string $providerrequestid,
         public string $model,

@@ -23,8 +23,11 @@ defined('MOODLE_INTERNAL') || die();
 /** Immutable provider-neutral chat request. */
 final class chat_request {
     /**
+     * @param string $model
      * @param chat_message[] $messages
-     * @param array<string, string|int|float|bool> $metadata
+     * @param string $instructions
+     * @param ?int $maxoutputtokens
+     * @param array $metadata (array<string, string|int|float|bool>.)
      * @param chat_tool[] $tools Tools the provider may call in its response.
      * @param bool $websearch Enable the provider's own native web search tool.
      */

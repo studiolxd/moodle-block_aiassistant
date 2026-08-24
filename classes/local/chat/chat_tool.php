@@ -22,7 +22,11 @@ defined('MOODLE_INTERNAL') || die();
 
 /** A tool definition offered to the provider for one request. */
 final class chat_tool {
-    /** @param array<string, mixed> $parameters JSON schema object describing accepted arguments. */
+    /**
+     * @param string $name
+     * @param string $description
+     * @param array $parameters (array<string, mixed>.) JSON schema object describing accepted arguments.
+     */
     public function __construct(
         public string $name,
         public string $description,

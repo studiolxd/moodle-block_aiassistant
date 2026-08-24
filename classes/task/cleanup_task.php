@@ -44,7 +44,11 @@ final class cleanup_task extends \core\task\scheduled_task {
         $this->scrub_old_run_errors($now);
     }
 
-    /** Delete conversations past their per-conversation retention deadline, cascading their data. */
+    /**
+     * Delete conversations past their per-conversation retention deadline, cascading their data.
+     *
+     * @param int $now
+     */
     private function purge_expired_conversations(int $now): void {
         global $DB;
 
@@ -57,7 +61,11 @@ final class cleanup_task extends \core\task\scheduled_task {
         cascade_deleter::delete($conversationids);
     }
 
-    /** Drop raw usage records once they age past the configured retention window. */
+    /**
+     * Drop raw usage records once they age past the configured retention window.
+     *
+     * @param int $now
+     */
     private function purge_old_usage(int $now): void {
         global $DB;
 
@@ -70,7 +78,11 @@ final class cleanup_task extends \core\task\scheduled_task {
         ]);
     }
 
-    /** Drop audit records once they age past the configured retention window. */
+    /**
+     * Drop audit records once they age past the configured retention window.
+     *
+     * @param int $now
+     */
     private function purge_old_audit(int $now): void {
         global $DB;
 
@@ -83,7 +95,11 @@ final class cleanup_task extends \core\task\scheduled_task {
         ]);
     }
 
-    /** Scrub provider error detail from old failed runs, keeping the run outcome itself. */
+    /**
+     * Scrub provider error detail from old failed runs, keeping the run outcome itself.
+     *
+     * @param int $now
+     */
     private function scrub_old_run_errors(int $now): void {
         global $DB;
 

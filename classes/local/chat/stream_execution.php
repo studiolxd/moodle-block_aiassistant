@@ -24,7 +24,11 @@ defined('MOODLE_INTERNAL') || die();
 
 /** A durable run and its provider-neutral stream. */
 final class stream_execution {
-    /** @param \Traversable<response_event> $events */
+    /**
+     * @param stdClass $run
+     * @param \Traversable $events (\Traversable<response_event>.)
+     * @param bool $claimed
+     */
     public function __construct(public stdClass $run, public \Traversable $events, public bool $claimed) {
     }
 }

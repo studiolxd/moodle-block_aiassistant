@@ -54,7 +54,9 @@ final class repository {
     /**
      * Return enabled connections inherited by a context.
      *
-     * @param string[]|null $providercodes Optional provider allowlist.
+     * @param context $context
+     * @param ?array $providercodes Optional provider code allowlist (string[]).
+     * @param ?int $includeconnectionid
      * @return stdClass[]
      */
     public function get_available(
@@ -93,6 +95,7 @@ final class repository {
 
     /**
      * Return one connection, without secrets.
+     * @param int $connectionid
      */
     public function get(int $connectionid): stdClass {
         global $DB;
@@ -102,6 +105,8 @@ final class repository {
 
     /**
      * Return a connection after checking context visibility and capability.
+     * @param int $connectionid
+     * @param context $context
      */
     public function get_authorised(int $connectionid, context $context): stdClass {
         global $DB;
@@ -133,7 +138,7 @@ final class repository {
     /**
      * Insert a connection and its optional API key atomically.
      *
-     * @param array<string, mixed> $data Validated form data.
+     * @param array $data (array<string, mixed>.) Validated form data.
      */
     public function create(array $data): int {
         global $DB, $USER;
@@ -167,7 +172,8 @@ final class repository {
     /**
      * Update non-secret values and optionally replace or clear the API key.
      *
-     * @param array<string, mixed> $data Validated form data.
+     * @param int $connectionid
+     * @param array $data (array<string, mixed>.) Validated form data.
      */
     public function update(int $connectionid, array $data): void {
         global $DB;
@@ -208,6 +214,7 @@ final class repository {
 
     /**
      * Delete an unused connection and its owned records.
+     * @param int $connectionid
      */
     public function delete(int $connectionid): void {
         global $DB;
@@ -233,6 +240,7 @@ final class repository {
 
     /**
      * Whether this connection has an API key stored.
+     * @param int $connectionid
      */
     public function has_api_key(int $connectionid): bool {
         global $DB;
@@ -245,6 +253,7 @@ final class repository {
 
     /**
      * Decrypt the API key for backend adapters only.
+     * @param stdClass $connection
      */
     public function get_api_key(stdClass $connection): string {
         global $DB;
@@ -260,6 +269,7 @@ final class repository {
     /**
      * Persist a valid remote catalogue atomically and mark the connection ready.
      *
+     * @param int $connectionid
      * @param \block_aiassistant\local\provider\model_descriptor[] $models
      */
     public function save_successful_check(int $connectionid, array $models): void {
@@ -315,6 +325,8 @@ final class repository {
 
     /**
      * Record only a safe error category and retain the previous valid catalogue.
+     * @param int $connectionid
+     * @param string $errorcode
      */
     public function save_failed_check(int $connectionid, string $errorcode): void {
         global $DB;
@@ -330,6 +342,7 @@ final class repository {
 
     /**
      * Count enabled models in the latest retained catalogue.
+     * @param int $connectionid
      */
     public function count_enabled_models(int $connectionid): int {
         global $DB;
@@ -343,6 +356,7 @@ final class repository {
     /**
      * Return the retained model catalogue for one connection.
      *
+     * @param int $connectionid
      * @return stdClass[]
      */
     public function get_models(int $connectionid): array {
@@ -356,6 +370,8 @@ final class repository {
 
     /**
      * Store a replacement API key without ever retaining its plaintext.
+     * @param int $connectionid
+     * @param string $apikey
      */
     private function replace_api_key(int $connectionid, string $apikey): void {
         global $DB;
@@ -385,7 +401,8 @@ final class repository {
     /**
      * Encode the allowlisted, non-secret connection options.
      *
-     * @param array<string, mixed> $data
+     * @param string $providercode
+     * @param array $data (array<string, mixed>.)
      */
     private function encode_options(string $providercode, array $data): string {
         $options = [];
@@ -409,7 +426,9 @@ final class repository {
     /**
      * Enforce connection invariants below the presentation layer.
      *
-     * @param array<string, mixed> $data
+     * @param string $providercode
+     * @param array $data (array<string, mixed>.)
+     * @param bool $hasexistingkey
      */
     private function validate_data(string $providercode, array $data, bool $hasexistingkey): void {
         if (!provider_registry::is_supported($providercode)) {

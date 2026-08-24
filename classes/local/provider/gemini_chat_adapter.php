@@ -116,7 +116,10 @@ final class gemini_chat_adapter extends base_chat_adapter {
         }
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param chat_request $request
+     * @return array<string, mixed>
+     */
     private function payload(chat_request $request): array {
         $payload = ['contents' => array_map(fn(chat_message $message): array => [
             'role' => $message->role === 'assistant' ? 'model' : 'user',
@@ -145,7 +148,10 @@ final class gemini_chat_adapter extends base_chat_adapter {
         return $payload;
     }
 
-    /** @return array<int, array<string, mixed>> */
+    /**
+     * @param chat_message $message
+     * @return array<int, array<string, mixed>>
+     */
     private function parts(chat_message $message): array {
         if ($message->role === 'tool') {
             return [['functionResponse' => [
@@ -216,7 +222,11 @@ final class gemini_chat_adapter extends base_chat_adapter {
         );
     }
 
-    /** @param array<string, mixed> $call @return array{id: string, name: string, arguments: array<string, mixed>}|null */
+    /**
+     * @param array $call (array<string, mixed>.)
+     * @param int $fallbackindex
+     * @return array{id: string, name: string, arguments: array<string, mixed>}|null
+     */
     private function decode_function_call(array $call, int $fallbackindex): ?array {
         $name = (string) ($call['name'] ?? '');
         if ($name === '') {
@@ -232,7 +242,10 @@ final class gemini_chat_adapter extends base_chat_adapter {
         return ['id' => $id, 'name' => $name, 'arguments' => is_array($arguments) ? $arguments : []];
     }
 
-    /** @return array{inputtokens: int, outputtokens: int, cachedtokens: int, reasoningtokens: int} */
+    /**
+     * @param array $usage
+     * @return array{inputtokens: int, outputtokens: int, cachedtokens: int, reasoningtokens: int}
+     */
     private function usage_payload(array $usage): array {
         return [
             'inputtokens' => (int) ($usage['promptTokenCount'] ?? 0),

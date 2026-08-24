@@ -39,12 +39,16 @@ interface provider_adapter_interface {
     /**
      * Fetch the model catalogue available to one credential.
      *
+     * @param stdClass $connection
+     * @param string $apikey
      * @return \block_aiassistant\local\provider\model_descriptor[]
      */
     public function list_models(stdClass $connection, string $apikey): array;
 
     /**
      * Verify credentials and connectivity without generating content.
+     * @param stdClass $connection
+     * @param string $apikey
      */
     public function health_check(stdClass $connection, string $apikey): health_result;
 }

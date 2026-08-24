@@ -29,8 +29,10 @@ defined('MOODLE_INTERNAL') || die();
  */
 final class model_descriptor {
     /**
-     * @param array<string, mixed> $capabilities
-     * @param array<string, mixed> $metadata
+     * @param string $modelcode
+     * @param string $displayname
+     * @param array $capabilities (array<string, mixed>.)
+     * @param array $metadata (array<string, mixed>.)
      */
     public function __construct(
         public string $modelcode,

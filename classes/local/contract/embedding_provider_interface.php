@@ -29,6 +29,9 @@ interface embedding_provider_interface {
     /**
      * Embed a batch of texts with one model, preserving input order.
      *
+     * @param stdClass $connection
+     * @param string $apikey
+     * @param string $model
      * @param string[] $texts
      * @return array{vectors: array<int, float[]>, dimension: int}
      */

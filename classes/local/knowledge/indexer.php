@@ -52,7 +52,11 @@ final class indexer {
         $this->vectorstores = $vectorstores ?? new vector_store_manager($this->connections);
     }
 
-    /** Process one pending or failed document version end to end. */
+    /**
+     * Process one pending or failed document version end to end.
+     *
+     * @param int $documentversionid
+     */
     public function process(int $documentversionid): void {
         global $DB;
 
@@ -112,7 +116,11 @@ final class indexer {
         }
     }
 
-    /** @return int[] Chunk ids, in order. */
+    /**
+     * @param int $documentversionid
+     * @param array $chunktexts
+     * @return int[] Chunk ids, in order.
+     */
     private function store_chunks(int $documentversionid, array $chunktexts): array {
         global $DB;
 
@@ -133,7 +141,11 @@ final class indexer {
         return $chunkids;
     }
 
-    /** @param int[] $chunkids @param string[] $chunktexts */
+    /**
+     * @param stdClass $index
+     * @param int[] $chunkids
+     * @param string[] $chunktexts
+     */
     private function embed_and_store_vectors(stdClass $index, array $chunkids, array $chunktexts): void {
         global $DB;
 
@@ -166,7 +178,12 @@ final class indexer {
         }
     }
 
-    /** Return the knowledge base's active index, creating a "portable RAG in Moodle" one if none exists. */
+    /**
+     * Return the knowledge base's active index, creating a "portable RAG in Moodle" one if none exists.
+     *
+     * @param stdClass $kbase
+     * @param context $context
+     */
     private function get_or_create_active_index(stdClass $kbase, context $context): stdClass {
         global $DB;
 
@@ -232,7 +249,10 @@ final class indexer {
         return ['qdrant', $connectionid];
     }
 
-    /** @return array{0: string, 1: stdClass} */
+    /**
+     * @param context $context
+     * @return array{0: string, 1: stdClass}
+     */
     private function pick_embedding_connection(context $context): array {
         global $DB;
 

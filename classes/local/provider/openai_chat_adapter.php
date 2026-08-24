@@ -106,7 +106,11 @@ final class openai_chat_adapter extends base_chat_adapter {
         }
     }
 
-    /** @return array<string, string> */
+    /**
+     * @param stdClass $connection
+     * @param string $apikey
+     * @return array<string, string>
+     */
     private function headers(stdClass $connection, string $apikey): array {
         $headers = ['Authorization' => 'Bearer ' . $apikey];
         $options = json_decode((string) $connection->nonsecretjson, true) ?: [];
@@ -119,7 +123,10 @@ final class openai_chat_adapter extends base_chat_adapter {
         return $headers;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param chat_request $request
+     * @return array<string, mixed>
+     */
     private function payload(chat_request $request): array {
         $input = [];
         foreach ($request->messages as $message) {
@@ -153,7 +160,10 @@ final class openai_chat_adapter extends base_chat_adapter {
         return $payload;
     }
 
-    /** @return array<int, array<string, mixed>> */
+    /**
+     * @param chat_message $message
+     * @return array<int, array<string, mixed>>
+     */
     private function input_items(chat_message $message): array {
         if ($message->role === 'tool') {
             return [[
@@ -224,7 +234,10 @@ final class openai_chat_adapter extends base_chat_adapter {
         );
     }
 
-    /** @param array<string, mixed> $item @return array{id: string, name: string, arguments: array<string, mixed>}|null */
+    /**
+     * @param array $item (array<string, mixed>.)
+     * @return array{id: string, name: string, arguments: array<string, mixed>}|null
+     */
     private function decode_function_call(array $item): ?array {
         if (($item['type'] ?? '') !== 'function_call') {
             return null;
@@ -238,7 +251,10 @@ final class openai_chat_adapter extends base_chat_adapter {
         return ['id' => $callid, 'name' => $name, 'arguments' => is_array($arguments) ? $arguments : []];
     }
 
-    /** @return array{inputtokens: int, outputtokens: int, cachedtokens: int, reasoningtokens: int} */
+    /**
+     * @param array $usage
+     * @return array{inputtokens: int, outputtokens: int, cachedtokens: int, reasoningtokens: int}
+     */
     private function usage_payload(array $usage): array {
         return [
             'inputtokens' => (int) ($usage['input_tokens'] ?? 0),
@@ -248,7 +264,10 @@ final class openai_chat_adapter extends base_chat_adapter {
         ];
     }
 
-    /** @return array<string, int|float|string|bool|null> */
+    /**
+     * @param array $usage
+     * @return array<string, int|float|string|bool|null>
+     */
     private function scalar_usage(array $usage): array {
         return array_filter($usage, static fn($value): bool => is_scalar($value) || $value === null);
     }

@@ -39,7 +39,11 @@ final class repository {
         'accepted_types' => ['.txt', '.md', '.markdown', '.html', '.htm', '.csv', '.pdf', '.docx'],
     ];
 
-    /** @return stdClass[] Documents in a knowledge base, most recently modified first. */
+    /**
+     * @param int $knowledgebaseid
+     * @param context $context
+     * @return stdClass[] Documents in a knowledge base, most recently modified first.
+     */
     public function get_documents(int $knowledgebaseid, context $context): array {
         global $DB;
 
@@ -56,6 +60,10 @@ final class repository {
      * document sharing the same name, and queue it for processing.
      *
      * A byte-identical re-upload of the current version is a silent no-op.
+     * @param int $knowledgebaseid
+     * @param context $context
+     * @param int $draftitemid
+     * @param int $userid
      */
     public function upload_document(
         int $knowledgebaseid,
@@ -153,6 +161,7 @@ final class repository {
      * ensuring no documents remain first (assistant/placement deletion already
      * enforces this) so there are no chunks/vectors left to clean up here beyond
      * the empty backend collection itself.
+     * @param int $knowledgebaseid
      */
     public function delete_knowledge_base_indexes(int $knowledgebaseid): void {
         global $DB;
@@ -207,6 +216,7 @@ final class repository {
      * its own vector store backend so external (e.g. Qdrant) points are removed
      * remotely, not just orphaned in the local mapping table.
      *
+     * @param vector_store_manager $vectorstores
      * @param int[] $chunkids
      */
     private function delete_vectors_for_chunks(vector_store_manager $vectorstores, array $chunkids): void {
@@ -239,7 +249,12 @@ final class repository {
         }
     }
 
-    /** Delete the stored file(s) for one document version, wherever their context lives. */
+    /**
+     * Delete the stored file(s) for one document version, wherever their context lives.
+     *
+     * @param \file_storage $fs
+     * @param int $documentversionid
+     */
     private function delete_version_files(\file_storage $fs, int $documentversionid): void {
         global $DB;
 
