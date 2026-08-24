@@ -3527,7 +3527,7 @@ CI local (moodle-plugin-ci real, ver 36.9):
   savepoints              OK
   mustache                OK
   phpdoc                  OK (0 errores)
-  phpcs                   74 errores / 25 avisos (bajado desde 1104/554; ver 36.9)
+  phpcs                   0 errores / 0 avisos (bajado desde 1104/554; ver 36.9)
   behat                   8/8 escenarios, 70/70 pasos, con Selenium/Chrome real
 ```
 
@@ -3787,11 +3787,11 @@ aserciones y 0 fallos, además del notice externo conocido.
   verdad en local con Selenium/Chrome (ver 36.9): 8/8 escenarios, 70/70
   pasos, en verde**, no solo verificados sintácticamente. `phplint`,
   `validate`, `savepoints`, `mustache` y `phpdoc` también corren en verde en
-  local. `phpcs` bajó de 1104/554 a 391/47 pero no llega a cero (ver 36.9
-  para el desglose exacto de lo que queda, todo mecánico/documentación). El
-  único bloqueo real para dar esto por cerrado del todo es un run verde en
-  GitHub Actions, que sigue sin poder verificarse por falta de créditos en la
-  cuenta del usuario — no por trabajo pendiente del plugin.
+  local. `phpcs` bajó de 1104/554 a **0 errores / 0 avisos** (ver 36.9 para
+  el detalle de todo el proceso hasta llegar a cero). El único bloqueo real
+  para dar esto por cerrado del todo es un run verde en GitHub Actions, que
+  sigue sin poder verificarse por falta de créditos en la cuenta del
+  usuario — no por trabajo pendiente del plugin.
 
 ### 36.6 Incremento completado — backup, restore y duplicación
 
@@ -4192,25 +4192,53 @@ código):
    bajó de 160 a 62 (interfaces, adaptadores de proveedor, herramientas,
    backup/restore, y varios helpers de `run_repository.php`/`repository.php`
    ya documentados con descripciones reales, no genéricas).
-   Lo que **queda pendiente de verdad, sin resolver** al cierre de esta
-   sesión:
-   ```
-    62  moodle.Commenting.MissingDocblock.Function       (funciones sin ningún docblock, ~15 ficheros)
-    18  moodle.Commenting.MissingDocblock.MissingTestcaseMethodDescription
-     6  PSR1.Classes.ClassDeclaration.MultipleClasses    (varias clases de test double por fichero)
-     5  moodle.Files.LineLength.TooLong
-     4  moodle.Commenting.MissingDocblock.Constant
-     2  moodle.Commenting.ValidTags.Invalid
-     1  moodle.Commenting.InlineComment.NotCapital
-     1  Generic.CodeAnalysis.UselessOverridingMethod.Found
-   ```
-   No se abordaron por límite de tiempo/turno, no por dificultad — son el
-   mismo tipo de trabajo mecánico que las categorías ya resueltas, y el
-   patrón de arreglo (script + verificación contra `phpcs` real +
-   `simulate_moodlecheck.php`) ya está establecido y podría reutilizarse en
-   el siguiente incremento. `PSR1.Classes.ClassDeclaration.MultipleClasses`
-   es distinto de los demás: no es de documentación, exige separar clases de
-   test double a ficheros propios, un cambio estructural más que mecánico.
+   **Cierre final de la misma sesión**: se completaron las categorías
+   restantes con el mismo patrón (script + verificación contra `phpcs`/`phpdoc`
+   reales de `moodle-plugin-ci` + `simulate_moodlecheck.php` para diagnóstico
+   local sin depender de rondas lentas). Los 62 `MissingDocblock.Function`
+   restantes se documentaron a mano, uno a uno, leyendo cada función
+   (`service.php`, `run_repository.php`, `qdrant_vector_store.php`,
+   `moodle_vector_store.php`, `vector_store_manager.php`, `rate_limiter.php`,
+   `checker.php`, adaptadores de proveedor, `repository.php` de conocimiento y
+   de conversación, `backup`/`restore_aiassistant_stepslib.php` completos, las
+   6 herramientas `execute()`, `privacy/provider.php`, formularios y external
+   functions). Los 18 `MissingTestcaseMethodDescription` (helpers de test) se
+   documentaron igual. Los 6 `PSR1.Classes.ClassDeclaration.MultipleClasses`
+   se resolvieron de verdad, no se descartaron: las clases de test double
+   (`test_chat_provider`, `test_tool_calling_provider`,
+   `test_knowledge_tool_provider`, `test_embedding_provider` en
+   `service_test.php`; `fake_embedding_provider` y `fake_vector_store` en
+   `indexer_retriever_test.php`) se movieron a ficheros propios
+   (`tests/local/chat/test_*_fixture.php`, `tests/local/knowledge/fake_*_fixture.php`,
+   sin sufijo `_test.php` para que PHPUnit no los trate como suites), cargados
+   con `require_once(__DIR__ . '/...')` desde el test principal; se verificó
+   ejecutando ambos ficheros de test de forma aislada tras la separación
+   (9/9 y 4/4 pruebas respectivamente) antes de dar la suite completa por
+   buena. El resto suelto (`LineLength`, `MissingDocblock.Constant`,
+   `ValidTags.Invalid` — un `@template T` no soportado por el comprobador de
+   Moodle, sustituido por `@return mixed` real —, `InlineComment.NotCapital`,
+   `UselessOverridingMethod` — se resolvió pasando explícitamente los tres
+   argumentos de `RuntimeException::__construct` en vez de un passthrough de
+   uno solo) se corrigió uno a uno.
+
+   **Error de proceso encontrado y corregido dentro de la propia sesión**: al
+   añadir descripciones a las 133 funciones de los pasos anteriores, muchas
+   quedaron con un docblock de solo-descripción (sin `@param`) en funciones
+   que sí tienen parámetros, lo que rompió `phpdoc` (pasó de 0 a 133 errores).
+   Se detectó de inmediato al reverificar, y se corrigió reejecutando el mismo
+   script `fix_phpdoc.php` ya probado (que completa los `@param` en orden
+   posicional) sobre todo el árbol; quedaron 15 casos sueltos con parámetros
+   sin tipo (`@param $data` en los manejadores `process_aia_*` de
+   `restore_aiassistant_stepslib.php`, donde el script no pudo inferir un tipo
+   real) que se corrigieron a mano añadiendo `@param array $data`/`@param
+   string $content`.
+
+   **Resultado final verificado, sin salvedades**: `phpcs` **0 errores / 0
+   avisos** (desde 1104/554 al inicio de esta tarea). `phpdoc` 0 errores.
+   `phplint`, `validate`, `savepoints`, `mustache` en verde. 121 pruebas
+   PHPUnit, 551 aserciones, 0 fallos. 8 escenarios Behat, 70 pasos, 0 fallos
+   (incluidos los 3 de accesibilidad vía axe-core real). Todo verificado tras
+   el último commit, no solo en un punto intermedio.
 6. [x] Verificación final: 121 pruebas, 551 aserciones, 0 fallos, y los 8
    escenarios/70 pasos de Behat (incluida accesibilidad) siguen en verde tras
    cada bloque de cambios de esta sesión (varios commits incrementales, cada
