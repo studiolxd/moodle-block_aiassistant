@@ -36,10 +36,15 @@ final class chat_usage {
      * @param array $providerusage (array<string, int|float|string|bool|null>.)
      */
     public function __construct(
+        /** @var int Tokens consumed by the prompt. */
         public int $inputtokens = 0,
+        /** @var int Tokens generated in the response. */
         public int $outputtokens = 0,
+        /** @var int Input tokens served from the provider's prompt cache. */
         public int $cachedtokens = 0,
+        /** @var int Tokens spent on internal reasoning, when the provider reports them. */
         public int $reasoningtokens = 0,
+        /** @var array Raw scalar usage fields the provider returned, kept for auditing. */
         public array $providerusage = []
     ) {
         foreach ([$inputtokens, $outputtokens, $cachedtokens, $reasoningtokens] as $value) {

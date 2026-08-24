@@ -34,8 +34,11 @@ final class health_result {
      * @param ?string $errorcode
      */
     public function __construct(
+        /** @var bool Whether the connection responded successfully. */
         public bool $available,
+        /** @var array The refreshed model catalogue, when available. */
         public array $models = [],
+        /** @var ?string Sanitised machine-readable error code, when unavailable. */
         public ?string $errorcode = null
     ) {
     }

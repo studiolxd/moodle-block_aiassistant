@@ -39,7 +39,9 @@ final class vector_store_manager {
      *        by backend code (e.g. 'qdrant'), bypassing real connection resolution.
      */
     public function __construct(
+        /** @var ?connection_repository Connection repository. */
         private ?connection_repository $connections = null,
+        /** @var ?array Test vector store backends keyed by backend code. */
         private ?array $overrides = null
     ) {
         $this->connections = $connections ?? new connection_repository();

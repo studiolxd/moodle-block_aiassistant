@@ -53,12 +53,19 @@ final class service {
     private const KNOWLEDGE_TOP_K = 5;
 
     public function __construct(
+        /** @var ?resolver Effective configuration resolver. */
         private ?resolver $resolver = null,
+        /** @var ?conversation_repository Conversation repository. */
         private ?conversation_repository $conversations = null,
+        /** @var ?run_repository Run repository. */
         private ?run_repository $runs = null,
+        /** @var ?connection_repository Connection repository. */
         private ?connection_repository $connections = null,
+        /** @var ?chat_provider_manager Chat provider manager. */
         private ?chat_provider_manager $providers = null,
+        /** @var ?rate_limiter Rate, quota, and concurrency limiter. */
         private ?rate_limiter $limiter = null,
+        /** @var ?\block_aiassistant\local\knowledge\retriever Knowledge base retriever. */
         private ?\block_aiassistant\local\knowledge\retriever $retriever = null
     ) {
         $this->resolver = $resolver ?? new resolver();

@@ -39,7 +39,8 @@ final class provider_manager {
      * @param array $overrides (array<string, provider_adapter_interface>.) Test or extension adapters.
      * @param ?http_client $client
      */
-    public function __construct(array $overrides = [], private ?http_client $client = null) {
+    public function __construct(array $overrides = [], /** @var ?http_client Injected HTTP client, or null to create the default one. */
+    private ?http_client $client = null) {
         $this->overrides = $overrides;
     }
 

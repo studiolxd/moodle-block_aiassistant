@@ -31,7 +31,9 @@ use context_system;
  */
 final class checker {
     public function __construct(
+        /** @var ?repository Connection repository. */
         private ?repository $repository = null,
+        /** @var ?provider_manager Provider manager. */
         private ?provider_manager $providers = null
     ) {
         $this->repository = $repository ?? new repository();

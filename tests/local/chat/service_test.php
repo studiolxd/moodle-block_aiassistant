@@ -469,12 +469,17 @@ final class service_test extends advanced_testcase {
  * Deterministic provider double used only at the contract boundary.
  */
 final class test_chat_provider implements chat_provider_interface {
+    /** @var int Number of buffered create_response() calls made. */
     public int $bufferedcalls = 0;
+    /** @var int Number of stream_response() calls made. */
     public int $streamcalls = 0;
+    /** @var string API key received by the most recent call. */
     public string $lastapikey = '';
+    /** @var ?chat_request The chat_request received by the most recent call. */
     public ?chat_request $lastrequest = null;
 
-    public function __construct(private bool $fail = false) {
+    public function __construct(/** @var bool Whether the next call should throw to simulate a provider failure. */
+    private bool $fail = false) {
     }
 
     public function get_provider_code(): string {
@@ -520,7 +525,9 @@ final class test_chat_provider implements chat_provider_interface {
  * Provider double that requests one tool call, then answers using its result.
  */
 final class test_tool_calling_provider implements chat_provider_interface {
+    /** @var int Number of buffered create_response() calls made. */
     public int $bufferedcalls = 0;
+    /** @var int Number of stream_response() calls made. */
     public int $streamcalls = 0;
     /** @var chat_request[] */
     public array $requests = [];
@@ -580,6 +587,7 @@ final class test_tool_calling_provider implements chat_provider_interface {
  * Provider double that requests the knowledge base search tool, then answers using its result.
  */
 final class test_knowledge_tool_provider implements chat_provider_interface {
+    /** @var int Number of buffered create_response() calls made. */
     public int $bufferedcalls = 0;
 
     public function get_provider_code(): string {
@@ -633,7 +641,8 @@ final class test_embedding_provider implements embedding_provider_interface {
      *
      * @param array $vectorsbytext (array<string, float[]>.)
      */
-    public function __construct(private array $vectorsbytext) {
+    public function __construct(/** @var array Fixed embedding vector to return for each known input text. */
+    private array $vectorsbytext) {
     }
 
     public function get_provider_code(): string {

@@ -35,6 +35,9 @@ final class stream_execution {
      * @param \Traversable $events (\Traversable<response_event>.)
      * @param bool $claimed
      */
-    public function __construct(public stdClass $run, public \Traversable $events, public bool $claimed) {
+    public function __construct(/** @var stdClass The durable run record this stream belongs to. */
+    public stdClass $run, /** @var \Traversable The live provider-neutral event stream. */
+    public \Traversable $events, /** @var bool Whether this call claimed the run for itself. */
+    public bool $claimed) {
     }
 }

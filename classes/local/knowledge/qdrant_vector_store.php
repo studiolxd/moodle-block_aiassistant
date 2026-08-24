@@ -37,9 +37,13 @@ use stdClass;
  */
 final class qdrant_vector_store implements vector_store_interface {
     public function __construct(
+        /** @var string Qdrant HTTPS endpoint, without a trailing slash. */
         private string $endpoint,
+        /** @var string Qdrant API key, empty for a self-hosted instance without auth. */
         private string $apikey,
+        /** @var string Prefix used to name this backend's Qdrant collections. */
         private string $collectionprefix,
+        /** @var ?http_client Injected HTTP client, or null to create the default one. */
         private ?http_client $client = null
     ) {
         $this->endpoint = rtrim($endpoint, '/');

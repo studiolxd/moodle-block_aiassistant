@@ -34,8 +34,11 @@ final class chat_tool {
      * @param array $parameters (array<string, mixed>.) JSON schema object describing accepted arguments.
      */
     public function __construct(
+        /** @var string Machine name sent to the provider. */
         public string $name,
+        /** @var string Natural-language description guiding tool selection. */
         public string $description,
+        /** @var array JSON schema object describing accepted arguments. */
         public array $parameters
     ) {
         if (trim($name) === '' || trim($description) === '') {

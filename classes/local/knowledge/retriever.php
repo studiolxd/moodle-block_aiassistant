@@ -32,8 +32,11 @@ use block_aiassistant\local\provider\embedding_provider_manager;
  */
 final class retriever {
     public function __construct(
+        /** @var ?connection_repository Connection repository. */
         private ?connection_repository $connections = null,
+        /** @var ?embedding_provider_manager Embedding provider manager. */
         private ?embedding_provider_manager $providers = null,
+        /** @var ?vector_store_manager Vector store manager. */
         private ?vector_store_manager $vectorstores = null
     ) {
         $this->connections = $connections ?? new connection_repository();

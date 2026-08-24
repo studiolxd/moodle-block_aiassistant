@@ -34,8 +34,11 @@ final class chat_tool_call {
      * @param array $arguments (array<string, mixed>.) Decoded, model-supplied arguments.
      */
     public function __construct(
+        /** @var string The provider's identifier for this call. */
         public string $id,
+        /** @var string The tool name being called. */
         public string $name,
+        /** @var array Decoded, model-supplied arguments. */
         public array $arguments
     ) {
         if (trim($id) === '' || trim($name) === '') {

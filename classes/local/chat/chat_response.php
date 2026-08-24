@@ -37,11 +37,17 @@ final class chat_response {
      * @param chat_tool_call[] $toolcalls Present when the provider wants to call tools.
      */
     public function __construct(
+        /** @var string The provider's own identifier for this response. */
         public string $providerrequestid,
+        /** @var string The model that actually produced the response. */
         public string $model,
+        /** @var string The response text. */
         public string $text,
+        /** @var string Why generation stopped. */
         public string $finishreason,
+        /** @var chat_usage Normalised token accounting for this response. */
         public chat_usage $usage,
+        /** @var array Present when the provider wants to call tools. */
         public array $toolcalls = []
     ) {
         if ($text === '' && !$toolcalls) {

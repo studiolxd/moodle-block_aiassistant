@@ -26,7 +26,8 @@ namespace block_aiassistant\local\provider;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class remote_exception extends \RuntimeException {
-    public function __construct(public string $errorcategory) {
+    public function __construct(/** @var string Sanitised, machine-readable error category. */
+    public string $errorcategory) {
         parent::__construct($errorcategory);
     }
 }

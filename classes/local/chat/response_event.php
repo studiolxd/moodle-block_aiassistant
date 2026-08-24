@@ -38,7 +38,10 @@ final class response_event {
      * @param int $sequence
      * @param array $payload (array<string, mixed>.)
      */
-    public function __construct(public string $type, public int $sequence, public array $payload = []) {
+    public function __construct(/** @var string Event type, one of self::TYPES. */
+    public string $type, /** @var int Monotonic ordering of this event within the run. */
+    public int $sequence, /** @var array Event-type-specific data. */
+    public array $payload = []) {
         if (!in_array($type, self::TYPES, true) || $sequence < 0) {
             throw new \InvalidArgumentException('invalid_response_event');
         }

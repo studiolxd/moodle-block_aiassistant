@@ -38,12 +38,19 @@ final class chat_request {
      * @param bool $websearch Enable the provider's own native web search tool.
      */
     public function __construct(
+        /** @var string The provider model identifier to use. */
         public string $model,
+        /** @var array The conversation history to send. */
         public array $messages,
+        /** @var string System instructions for the model. */
         public string $instructions = '',
+        /** @var ?int Maximum tokens the model may generate, or null for the provider default. */
         public ?int $maxoutputtokens = null,
+        /** @var array Provider-specific metadata to attach to the request. */
         public array $metadata = [],
+        /** @var array Tools the model may call. */
         public array $tools = [],
+        /** @var bool Whether to enable the provider's own native web search tool. */
         public bool $websearch = false
     ) {
         if (trim($model) === '' || !$messages) {

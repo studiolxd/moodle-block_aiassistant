@@ -45,10 +45,15 @@ final class indexer {
     private const EMBED_BATCH_SIZE = 32;
 
     public function __construct(
+        /** @var ?connection_repository Connection repository. */
         private ?connection_repository $connections = null,
+        /** @var ?embedding_provider_manager Embedding provider manager. */
         private ?embedding_provider_manager $providers = null,
+        /** @var ?chunker Document chunker. */
         private ?chunker $chunker = null,
+        /** @var ?extractor Document text extractor. */
         private ?extractor $extractor = null,
+        /** @var ?vector_store_manager Vector store manager. */
         private ?vector_store_manager $vectorstores = null
     ) {
         $this->connections = $connections ?? new connection_repository();

@@ -36,10 +36,15 @@ final class chat_message {
      * @param string|null $toolname The name of the tool this tool-role message answers.
      */
     public function __construct(
+        /** @var string 'user' | 'assistant' | 'tool'. */
         public string $role,
+        /** @var string Visible text; empty for an assistant turn that only requests tools. */
         public string $text = '',
+        /** @var array Tool calls requested by an assistant turn. */
         public array $toolcalls = [],
+        /** @var ?string The call this tool-role message answers. */
         public ?string $toolcallid = null,
+        /** @var ?string The name of the tool this tool-role message answers. */
         public ?string $toolname = null
     ) {
         if (!in_array($role, ['user', 'assistant', 'tool'], true)) {

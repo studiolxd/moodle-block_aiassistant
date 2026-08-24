@@ -304,7 +304,8 @@ final class fake_embedding_provider implements embedding_provider_interface {
      *
      * @param array $vectorsbytext (array<string, float[]>.)
      */
-    public function __construct(private array $vectorsbytext) {
+    public function __construct(/** @var array Fixed embedding vector to return for each known input text. */
+    private array $vectorsbytext) {
     }
 
     public function get_provider_code(): string {
@@ -322,6 +323,7 @@ final class fake_embedding_provider implements embedding_provider_interface {
  * In-memory double standing in for an external vector store (e.g. Qdrant) in tests.
  */
 final class fake_vector_store implements \block_aiassistant\local\contract\vector_store_interface {
+    /** @var bool Whether create_index() has been called. */
     public bool $indexcreated = false;
     /** @var array<int, float[]> */
     public array $vectors = [];

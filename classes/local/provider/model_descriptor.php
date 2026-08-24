@@ -35,9 +35,13 @@ final class model_descriptor {
      * @param array $metadata (array<string, mixed>.)
      */
     public function __construct(
+        /** @var string The provider's own model identifier. */
         public string $modelcode,
+        /** @var string Human-readable model name. */
         public string $displayname,
+        /** @var array Provider-reported model capabilities. */
         public array $capabilities = [],
+        /** @var array Additional provider-reported model metadata. */
         public array $metadata = []
     ) {
     }
