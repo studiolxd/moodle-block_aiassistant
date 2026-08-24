@@ -245,6 +245,9 @@ final class backup_restore_test extends advanced_testcase {
         $this->assertSame((int) $newcoursecontext->id, (int) $newassistant->contextid);
     }
 
+    /**
+     * Assert the generated backup XML never contains the connection's ciphertext or table name.
+     */
     private function assert_backup_excludes_secret(string $backupid, int $connectionid): void {
         global $DB;
 
@@ -260,10 +263,16 @@ final class backup_restore_test extends advanced_testcase {
         }
     }
 
+    /**
+     * Return the extracted temp directory for a backup id.
+     */
     private function basepath(string $backupid): string {
         return make_backup_temp_directory($backupid, false);
     }
 
+    /**
+     * Create a filemanager draft area containing one plain-text file.
+     */
     private function create_draft_file(string $filename, string $content): int {
         global $USER;
 
@@ -280,6 +289,9 @@ final class backup_restore_test extends advanced_testcase {
         return $draftitemid;
     }
 
+    /**
+     * Create an enabled OpenAI connection with a real-shaped secret, to test secret exclusion.
+     */
     private function create_openai_connection(): int {
         return (new \block_aiassistant\local\connection\repository())->create([
             'name' => 'Backup test OpenAI',
@@ -289,6 +301,9 @@ final class backup_restore_test extends advanced_testcase {
         ]);
     }
 
+    /**
+     * Run a full-course, import-mode backup and return its backup id.
+     */
     private function backup_course(\stdClass $course): string {
         global $CFG, $USER;
 
@@ -308,6 +323,9 @@ final class backup_restore_test extends advanced_testcase {
         return $backupid;
     }
 
+    /**
+     * Restore a backup into a brand new course and return its id.
+     */
     private function restore_course(string $backupid): int {
         global $CFG, $DB, $USER;
 

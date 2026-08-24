@@ -357,6 +357,9 @@ final class service_test extends advanced_testcase {
         $this->assertNotContains('assistant-only.txt', $documents);
     }
 
+    /**
+     * Create a filemanager draft area containing one plain-text file.
+     */
     private function create_text_draft(string $filename, string $content): int {
         global $USER;
 
@@ -478,6 +481,9 @@ final class test_chat_provider implements chat_provider_interface {
     /** @var ?chat_request The chat_request received by the most recent call. */
     public ?chat_request $lastrequest = null;
 
+    /**
+     * Fake chat provider that always fails, to test provider-error handling.
+     */
     public function __construct(/** @var bool Whether the next call should throw to simulate a provider failure. */
         private bool $fail = false
     ) {

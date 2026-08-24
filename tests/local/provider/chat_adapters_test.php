@@ -600,6 +600,9 @@ final class chat_adapters_test extends advanced_testcase {
         $this->assertInstanceOf(gemini_chat_adapter::class, $manager->get('gemini'));
     }
 
+    /**
+     * Build a minimal single-message chat request for the given model.
+     */
     private function request(string $model): chat_request {
         return new chat_request($model, [
             new chat_message('user', 'Hello'),

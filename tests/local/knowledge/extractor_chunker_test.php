@@ -208,6 +208,9 @@ final class extractor_chunker_test extends advanced_testcase {
         $this->assertSame(0, $chunker->estimate_tokens(''));
     }
 
+    /**
+     * Store a fixture file with the given name, mimetype, and content.
+     */
     private function create_file(string $filename, string $mimetype, string $content): \stored_file {
         global $USER;
 

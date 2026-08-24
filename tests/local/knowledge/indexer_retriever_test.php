@@ -246,6 +246,9 @@ final class indexer_retriever_test extends advanced_testcase {
         $indexer->process((int) $doc->currentversion);
     }
 
+    /**
+     * Create a filemanager draft area containing one plain-text file.
+     */
     private function create_draft_file(string $filename, string $content): int {
         global $USER;
 
@@ -262,6 +265,9 @@ final class indexer_retriever_test extends advanced_testcase {
         return $draftitemid;
     }
 
+    /**
+     * Create an enabled OpenAI connection for embedding tests.
+     */
     private function create_openai_connection(): int {
         return (new \block_aiassistant\local\connection\repository())->create([
             'name' => 'Knowledge test OpenAI',
@@ -275,6 +281,9 @@ final class indexer_retriever_test extends advanced_testcase {
         ]);
     }
 
+    /**
+     * Create an enabled Qdrant connection for vector store backend tests.
+     */
     private function create_qdrant_connection(): int {
         $connections = new \block_aiassistant\local\connection\repository();
         $connectionid = $connections->create([
@@ -335,20 +344,32 @@ final class fake_vector_store implements \block_aiassistant\local\contract\vecto
     /** @var array<int, float[]> */
     public array $vectors = [];
 
+    /**
+     * Record that an index was created, without any real backend storage.
+     */
     public function create_index(stdClass $index, int $dimension): void {
         $this->indexcreated = true;
     }
 
+    /**
+     * Store chunk vectors in memory, keyed by chunk id.
+     */
     public function upsert(stdClass $index, array $vectorsbychunkid): void {
         $this->vectors += $vectorsbychunkid;
     }
 
+    /**
+     * Remove the given chunks' vectors from memory.
+     */
     public function delete(stdClass $index, array $chunkids): void {
         foreach ($chunkids as $chunkid) {
             unset($this->vectors[$chunkid]);
         }
     }
 
+    /**
+     * Brute-force cosine-similarity search over the in-memory vectors.
+     */
     public function search(stdClass $index, array $queryvector, int $topk): array {
         $querynorm = sqrt(array_sum(array_map(static fn(float $v): float => $v * $v, $queryvector)));
         $scored = [];
@@ -367,6 +388,9 @@ final class fake_vector_store implements \block_aiassistant\local\contract\vecto
         return array_slice($scored, 0, max(1, $topk), true);
     }
 
+    /**
+     * Clear all in-memory vectors.
+     */
     public function drop_index(stdClass $index): void {
         $this->vectors = [];
     }
