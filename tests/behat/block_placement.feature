@@ -30,13 +30,12 @@ Feature: Add and configure an AI assistant block placement
       | Chat presentation      | Inside the block |
       | Name                   | Course helper     |
     And I press "Save changes"
-    Then I should see "Customise this placement" in the "AI assistant" "block"
-    And I should not see "This AI assistant placement is not configured yet." in the "AI assistant" "block"
+    Then I should see "Customise this placement" in the "Course helper" "block"
+    And I should not see "This AI assistant placement is not configured yet." in the "Course helper" "block"
 
   @javascript @accessibility
   Scenario: The block configuration form meets accessibility standards
     Given I am on the "Course 1" course page logged in as teacher1
     And I turn editing mode on
-    And I add the "AI assistant" block
-    When I configure the "AI assistant" block
+    When I add the "AI assistant..." block
     Then the page should meet accessibility standards

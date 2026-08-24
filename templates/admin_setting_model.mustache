@@ -3,6 +3,21 @@
 
     Connection-aware global model selector. The markup deliberately relies on
     Bootstrap and Moodle form classes so themes can replace or restyle it.
+
+    Example context (json):
+    {
+        "id": "id_s_block_aiassistant_defaultmodel",
+        "name": "s_block_aiassistant_defaultmodel",
+        "sourcecatalogue": true,
+        "sourcemanual": false,
+        "hascatalogue": true,
+        "catalogueoptions": [
+            {"value": "gpt-4o", "label": "GPT-4o", "selected": true}
+        ],
+        "manualvalue": "",
+        "js": true,
+        "jsconfig": "{}"
+    }
 }}
 <div id="{{id}}_wrapper" class="block_aiassistant-model-setting">
     <label class="visually-hidden" for="{{id}}_source">

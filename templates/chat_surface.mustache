@@ -2,6 +2,23 @@
     @template block_aiassistant/chat_surface
 
     Shared Bootstrap chat surface used by every presentation mode.
+
+    Example context (json):
+    {
+        "rootid": "block-aiassistant-chat-1",
+        "description": "Ask me anything about this course.",
+        "isdisabled": false,
+        "ispending": false,
+        "isguest": false,
+        "status": "",
+        "chatready": true,
+        "hasstarters": true,
+        "starters": [
+            {"text": "What is this course about?"}
+        ],
+        "js": true,
+        "jsconfig": "{}"
+    }
 }}
 <div id="{{rootid}}" class="block-aiassistant-placement" data-region="aiassistant-placement">
     {{#description}}

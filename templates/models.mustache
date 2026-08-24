@@ -2,6 +2,23 @@
     @template block_aiassistant/models
 
     Read-only cached model catalogue for one provider connection.
+
+    Example context (json):
+    {
+        "returnurl": "https://example.com/blocks/aiassistant/connections.php",
+        "hasmodels": true,
+        "models": [
+            {
+                "displayname": "GPT-4o",
+                "modelcode": "gpt-4o",
+                "source": "OpenAI",
+                "statusclass": "success",
+                "status": "Enabled",
+                "fetchedat": "1 January 2026",
+                "expiresat": "8 January 2026"
+            }
+        ]
+    }
 }}
 <div class="block_aiassistant block_aiassistant-models">
     <div class="mb-3">

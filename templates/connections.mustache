@@ -3,6 +3,27 @@
 
     Provider connection administration. All visual structure uses Moodle's
     Bootstrap classes so themes can restyle it without plugin-specific CSS.
+
+    Example context (json):
+    {
+        "addurl": "https://example.com/blocks/aiassistant/connection.php",
+        "hasconnections": true,
+        "connections": [
+            {
+                "name": "My OpenAI connection",
+                "provider": "OpenAI",
+                "statusclass": "success",
+                "status": "Ready",
+                "lastchecked": "1 January 2026",
+                "checkerror": "",
+                "modelsurl": "https://example.com/blocks/aiassistant/models.php?connectionid=1",
+                "modelcount": 12,
+                "hasapikey": true,
+                "editurl": "https://example.com/blocks/aiassistant/connection.php?id=1",
+                "deleteurl": "https://example.com/blocks/aiassistant/connections.php?delete=1"
+            }
+        ]
+    }
 }}
 <div class="block_aiassistant block_aiassistant-connections">
     <div class="d-flex justify-content-end mb-3">

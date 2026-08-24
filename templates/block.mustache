@@ -3,6 +3,31 @@
 
     Bootstrap presentation shells. Themes may override this template or the shared
     chat_surface partial independently.
+
+    Example context (json):
+    {
+        "isinline": true,
+        "ismodal": false,
+        "isdrawer": false,
+        "isfloating": false,
+        "isfullpage": false,
+        "rootid": "block-aiassistant-chat-1",
+        "name": "Course helper",
+        "avatarurl": false,
+        "fullpageurl": "https://example.com/blocks/aiassistant/chat.php?blockinstanceid=1",
+        "description": "Ask me anything about this course.",
+        "isdisabled": false,
+        "ispending": false,
+        "isguest": false,
+        "status": "",
+        "chatready": true,
+        "hasstarters": true,
+        "starters": [
+            {"text": "What is this course about?"}
+        ],
+        "js": true,
+        "jsconfig": "{}"
+    }
 }}
 {{#isinline}}
     {{> block_aiassistant/chat_surface }}

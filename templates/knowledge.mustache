@@ -2,6 +2,20 @@
     @template block_aiassistant/knowledge
 
     Knowledge base document listing for one assistant or placement.
+
+    Example context (json):
+    {
+        "hasdocuments": true,
+        "documents": [
+            {
+                "name": "policy.txt",
+                "statusclass": "success",
+                "status": "Ready",
+                "timemodified": "1 January 2026",
+                "deleteurl": "https://example.com/blocks/aiassistant/knowledge.php?delete=1"
+            }
+        ]
+    }
 }}
 {{#hasdocuments}}
 <table class="generaltable w-100">

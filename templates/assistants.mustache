@@ -2,6 +2,27 @@
     @template block_aiassistant/assistants
 
     Reusable assistant administration for one owning context.
+
+    Example context (json):
+    {
+        "showallcontexts": false,
+        "contextname": "Course 1",
+        "cancreate": true,
+        "addurl": "https://example.com/blocks/aiassistant/assistant_config.php",
+        "hasassistants": true,
+        "assistants": [
+            {
+                "name": "Course helper",
+                "description": "Answers questions about this course.",
+                "ownercontext": "Course 1",
+                "statusclass": "success",
+                "status": "Configured",
+                "configureurl": "https://example.com/blocks/aiassistant/assistant_config.php?id=1",
+                "editurl": "https://example.com/blocks/aiassistant/assistant.php?id=1",
+                "deleteurl": "https://example.com/blocks/aiassistant/assistants.php?delete=1"
+            }
+        ]
+    }
 }}
 <div class="block_aiassistant block_aiassistant-assistants">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">

@@ -52,7 +52,7 @@ final class connection_form extends moodleform {
             'size' => 50,
         ]);
         $mform->setType('name', PARAM_TEXT);
-        $mform->addRule('name', null, 'required', null, 'client');
+        $mform->addRule('name', get_string('required'), 'required', null, 'client');
 
         if ($isedit) {
             $providercode = (string) ($this->_customdata['providercode'] ?? '');

@@ -54,7 +54,7 @@ final class assistant_form extends moodleform {
             'size' => 60,
         ]);
         $mform->setType('name', PARAM_TEXT);
-        $mform->addRule('name', null, 'required', null, 'client');
+        $mform->addRule('name', get_string('required'), 'required', null, 'client');
 
         $mform->addElement(
             'textarea',

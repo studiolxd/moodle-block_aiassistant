@@ -1,4 +1,4 @@
-@block_aiassistant
+@block @block_aiassistant
 Feature: Manage an assistant's knowledge base documents
   In order to let an assistant search relevant material
   As a user with the manageknowledge capability
@@ -15,6 +15,7 @@ Feature: Manage an assistant's knowledge base documents
     And I click on "Configure" "link" in the "Knowledge test assistant" "table_row"
     And I follow "Manage knowledge base documents"
 
+  @javascript @_file_upload
   Scenario: Uploading a plain text document queues it for processing
     Given I should see "No documents have been uploaded to this knowledge base yet."
     When I upload "/blocks/aiassistant/tests/fixtures/sample.txt" file to "Document" filemanager

@@ -43,7 +43,7 @@ final class knowledge_upload_form extends moodleform {
             null,
             knowledge_repository::UPLOAD_FILE_OPTIONS
         );
-        $mform->addRule('documentfile', null, 'required', null, 'client');
+        $mform->addRule('documentfile', get_string('required'), 'required', null, 'client');
         $mform->addHelpButton('documentfile', 'knowledge:document', 'block_aiassistant');
 
         $this->add_action_buttons(false, get_string('knowledge:upload', 'block_aiassistant'));
