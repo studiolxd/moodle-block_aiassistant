@@ -31,6 +31,9 @@ use stdClass;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 abstract class base_adapter implements provider_adapter_interface {
+    /**
+     * Create the adapter, optionally injecting an HTTP client for tests.
+     */
     public function __construct(/** @var ?http_client Injected HTTP client, or null to create the default one. */
         protected ?http_client $client = null
     ) {

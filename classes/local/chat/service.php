@@ -52,6 +52,9 @@ final class service {
      */
     private const KNOWLEDGE_TOP_K = 5;
 
+    /**
+     * Create the chat orchestration service, optionally injecting its collaborators for tests.
+     */
     public function __construct(
         /** @var ?resolver Effective configuration resolver. */
         private ?resolver $resolver = null,
@@ -173,6 +176,9 @@ final class service {
         return new stream_execution($this->reload_run((int) $run->id), $events, true);
     }
 
+    /**
+     * Resolve config, claim idempotency, and start a new run for a user's message.
+     */
     private function prepare(int $conversationid, string $clientrequestid, string $text): stdClass {
         $conversation = $this->conversations->get_for_use($conversationid);
         $existing = $this->runs->get_by_client_request($conversationid, $clientrequestid);
@@ -395,6 +401,9 @@ final class service {
         return array_values(array_unique(array_map('intval', $ids)));
     }
 
+    /**
+     * Look up the knowledge base id for a single configuration scope kind (e.g. 'global').
+     */
     private function knowledge_base_id_for_scope_kind(string $scopekind): int|false {
         global $DB;
 
@@ -446,6 +455,9 @@ final class service {
         ], $toolcalls));
     }
 
+    /**
+     * Return the configured maximum number of tool-calling rounds per turn.
+     */
     private function max_tool_iterations(): int {
         return max(1, (int) get_config('block_aiassistant', 'maxtooliterations'));
     }
@@ -588,6 +600,9 @@ final class service {
         }
     }
 
+    /**
+     * Re-fetch a run record by id, for use after a tool round may have changed it.
+     */
     private function reload_run(int $runid): stdClass {
         global $DB;
 

@@ -208,6 +208,9 @@ final class openai_chat_adapter extends base_chat_adapter {
         ]];
     }
 
+    /**
+     * Convert a raw OpenAI Responses API response into a normalised chat response.
+     */
     private function normalise_response(array $data, chat_request $request): chat_response {
         $text = '';
         $toolcalls = [];

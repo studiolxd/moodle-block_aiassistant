@@ -47,6 +47,9 @@ final class vector_store_manager {
         $this->connections = $connections ?? new connection_repository();
     }
 
+    /**
+     * Resolve the vector store backend an index's own row declares it uses.
+     */
     public function for_index(stdClass $index): vector_store_interface {
         $backend = (string) $index->vectorbackend;
         if (isset($this->overrides[$backend])) {
@@ -58,6 +61,9 @@ final class vector_store_manager {
         };
     }
 
+    /**
+     * Build a Qdrant vector store client for the given connection.
+     */
     private function qdrant_store(?int $connectionid): qdrant_vector_store {
         if (!$connectionid) {
             throw new remote_exception('missing_vector_connection');

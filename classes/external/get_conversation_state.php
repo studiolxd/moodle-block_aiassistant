@@ -35,6 +35,9 @@ use core_external\external_value;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class get_conversation_state extends external_api {
+    /**
+     * Describe this external function's accepted parameters.
+     */
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
             'placement' => new external_value(PARAM_ALPHANUMEXT, 'Placement public UUID'),
@@ -124,6 +127,9 @@ final class get_conversation_state extends external_api {
         ];
     }
 
+    /**
+     * Describe this external function's return structure.
+     */
     public static function execute_returns(): external_single_structure {
         return new external_single_structure([
             'selected' => new external_value(PARAM_ALPHANUMEXT, 'Selected conversation UUID'),

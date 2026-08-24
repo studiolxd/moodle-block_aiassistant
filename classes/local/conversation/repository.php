@@ -222,6 +222,9 @@ final class repository {
         }
     }
 
+    /**
+     * Throw unless the current user may view this conversation, own or supervised.
+     */
     private function require_can_view(stdClass $conversation): void {
         global $USER;
 
@@ -233,6 +236,9 @@ final class repository {
         require_capability('block/aiassistant:viewallconversations', $context);
     }
 
+    /**
+     * Fetch an active placement row, or throw if it is missing or inactive.
+     */
     private function get_active_placement(int $placementid): stdClass {
         global $DB;
 

@@ -189,12 +189,18 @@ final class gemini_chat_adapter extends base_chat_adapter {
         return [['text' => $message->text]];
     }
 
+    /**
+     * Build the Gemini generateContent (or streaming) endpoint URL for a request's model.
+     */
     private function url(chat_request $request, bool $stream): string {
         return 'https://generativelanguage.googleapis.com/v1beta/models/'
             . rawurlencode($request->model)
             . ($stream ? ':streamGenerateContent?alt=sse' : ':generateContent');
     }
 
+    /**
+     * Convert a raw Gemini generateContent response into a normalised chat response.
+     */
     private function normalise_response(array $data, chat_request $request): chat_response {
         $candidate = $data['candidates'][0] ?? null;
         $text = '';

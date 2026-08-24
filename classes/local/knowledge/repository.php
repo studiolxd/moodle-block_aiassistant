@@ -189,6 +189,9 @@ final class repository {
         $DB->delete_records('block_aiassistant_kindex', ['knowledgebaseid' => $knowledgebaseid]);
     }
 
+    /**
+     * Delete a document, its versions, chunks, vectors, and files after a capability check.
+     */
     public function delete_document(int $documentid, context $context): void {
         global $DB;
 
@@ -281,6 +284,9 @@ final class repository {
         }
     }
 
+    /**
+     * Fetch the single uploaded file from a filemanager draft area.
+     */
     private function get_single_draft_file(int $draftitemid): \stored_file {
         global $USER;
 

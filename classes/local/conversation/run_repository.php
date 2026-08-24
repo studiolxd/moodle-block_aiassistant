@@ -40,6 +40,9 @@ final class run_repository {
     /** @var string[] Statuses counted as an active, in-progress generation. */
     public const ACTIVE_STATUSES = ['queued', 'running', 'waiting_tool', 'cancel_requested'];
 
+    /**
+     * Create the repository, optionally injecting a conversation repository.
+     */
     public function __construct(/** @var ?repository Conversation repository. */
         private ?repository $conversations = null
     ) {
@@ -315,6 +318,9 @@ final class run_repository {
         }
     }
 
+    /**
+     * Close a run and its response message into their terminal states.
+     */
     private function finish(stdClass $run, string $runstatus, string $messagestatus, array $payload, int $now): void {
         global $DB;
 
@@ -357,6 +363,9 @@ final class run_repository {
         ]);
     }
 
+    /**
+     * Persist normalised token usage for a run, from its terminal event payload.
+     */
     private function save_usage(stdClass $run, array $payload, int $now): void {
         global $DB;
 
@@ -414,6 +423,9 @@ final class run_repository {
         }
     }
 
+    /**
+     * Fetch a run's draft response message, which is still safe to mutate.
+     */
     private function get_mutable_response(stdClass $run): stdClass {
         global $DB;
 
@@ -427,6 +439,9 @@ final class run_repository {
         return $message;
     }
 
+    /**
+     * Insert a new message row at the next sequence position.
+     */
     private function insert_message(
         int $conversationid,
         int $sequence,
@@ -449,6 +464,9 @@ final class run_repository {
         );
     }
 
+    /**
+     * Insert a message and its versioned content block in one call.
+     */
     private function insert_message_content(
         int $conversationid,
         int $sequence,
@@ -597,6 +615,9 @@ final class run_repository {
         ]);
     }
 
+    /**
+     * Throw if the given connection is missing, disabled, or outside the context's reach.
+     */
     private function require_connection_available(int $connectionid, int $contextid): void {
         global $DB;
 
@@ -619,6 +640,9 @@ final class run_repository {
         }
     }
 
+    /**
+     * Throw if the caller-supplied idempotency key, message text, or model code is malformed.
+     */
     private function validate_start_data(string $clientrequestid, string $text, string $modelcode): void {
         if (!preg_match('/^[A-Za-z0-9._:-]{1,64}$/', $clientrequestid)) {
             throw new moodle_exception('error:invalidclientrequestid', 'block_aiassistant');
@@ -628,6 +652,9 @@ final class run_repository {
         }
     }
 
+    /**
+     * Encode a config snapshot as JSON, redacting anything credential-shaped first.
+     */
     private function encode_snapshot(array $snapshot): string {
         return json_encode(
             ['version' => 1, 'config' => $this->redact_secrets($snapshot)],
@@ -656,6 +683,9 @@ final class run_repository {
         return $clean;
     }
 
+    /**
+     * Sanitise a caller-supplied identifier to a safe charset and length, or null if empty.
+     */
     private function clean_identifier(mixed $value, int $maxlength): ?string {
         if (!is_scalar($value) || trim((string) $value) === '') {
             return null;
@@ -663,6 +693,9 @@ final class run_repository {
         return core_text::substr(preg_replace('/[^A-Za-z0-9._:\/-]/', '_', (string) $value) ?? '', 0, $maxlength);
     }
 
+    /**
+     * Whether a run's terminal status and an incoming event type describe the same outcome.
+     */
     private function is_same_terminal_event(string $status, string $eventtype): bool {
         return ($status === 'completed' && $eventtype === 'response.completed')
             || ($status === 'cancelled' && $eventtype === 'response.cancelled')

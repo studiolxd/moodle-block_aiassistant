@@ -44,6 +44,9 @@ final class indexer {
      */
     private const EMBED_BATCH_SIZE = 32;
 
+    /**
+     * Create the indexer, optionally injecting its collaborators for tests.
+     */
     public function __construct(
         /** @var ?connection_repository Connection repository. */
         private ?connection_repository $connections = null,
@@ -285,6 +288,9 @@ final class indexer {
         throw new moodle_exception('error:noembeddingconnection', 'block_aiassistant');
     }
 
+    /**
+     * Resolve the Moodle context that owns a knowledge base, by its scope kind.
+     */
     private function resolve_owner_context(stdClass $kbase): context {
         global $DB;
 
@@ -299,6 +305,9 @@ final class indexer {
         return context::instance_by_id((int) $placement->contextid, MUST_EXIST);
     }
 
+    /**
+     * Fetch the single uploaded file for a document version.
+     */
     private function get_stored_file(context $context, int $documentversionid): \stored_file {
         $fs = get_file_storage();
         $files = array_values(array_filter(

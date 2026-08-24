@@ -245,6 +245,9 @@ final class anthropic_chat_adapter extends base_chat_adapter {
         return [['type' => 'text', 'text' => $message->text]];
     }
 
+    /**
+     * Convert a raw Anthropic Messages API response into a normalised chat response.
+     */
     private function normalise_response(array $data, chat_request $request): chat_response {
         $text = '';
         $toolcalls = [];

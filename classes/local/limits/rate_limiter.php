@@ -48,6 +48,9 @@ final class rate_limiter {
         $this->enforce_concurrent_course($context);
     }
 
+    /**
+     * Throw if the user has exceeded the configured per-window request rate.
+     */
     private function enforce_window(int $userid, int $now): void {
         global $DB;
 
@@ -67,6 +70,9 @@ final class rate_limiter {
         }
     }
 
+    /**
+     * Throw if the user has exceeded the configured daily request quota.
+     */
     private function enforce_daily(int $userid, int $now): void {
         global $DB;
 
@@ -85,6 +91,9 @@ final class rate_limiter {
         }
     }
 
+    /**
+     * Throw if the user already has too many generations running concurrently.
+     */
     private function enforce_concurrent_user(int $userid): void {
         global $DB;
 
@@ -107,6 +116,9 @@ final class rate_limiter {
         }
     }
 
+    /**
+     * Throw if the course already has too many generations running concurrently.
+     */
     private function enforce_concurrent_course(context $context): void {
         global $DB;
 

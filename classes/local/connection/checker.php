@@ -30,6 +30,9 @@ use context_system;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class checker {
+    /**
+     * Create the checker, optionally injecting its collaborators for tests.
+     */
     public function __construct(
         /** @var ?repository Connection repository. */
         private ?repository $repository = null,
@@ -40,6 +43,9 @@ final class checker {
         $this->providers = $providers ?? new provider_manager();
     }
 
+    /**
+     * Check a connection's reachability and refresh its cached model catalogue.
+     */
     public function check(int $connectionid): health_result {
         require_capability('block/aiassistant:managecredentials', context_system::instance());
         $connection = $this->repository->get($connectionid);

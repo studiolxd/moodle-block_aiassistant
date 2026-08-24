@@ -33,6 +33,9 @@ require_once($CFG->libdir . '/formslib.php');
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class knowledge_upload_form extends moodleform {
+    /**
+     * Define the single required-document-file field.
+     */
     protected function definition(): void {
         $mform = $this->_form;
 

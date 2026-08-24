@@ -34,6 +34,9 @@ use GuzzleHttp\Exception\GuzzleException;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 abstract class base_chat_adapter implements chat_provider_interface {
+    /**
+     * Create the adapter, optionally injecting an HTTP client for tests.
+     */
     public function __construct(/** @var ?http_client Injected HTTP client, or null to create the default one. */
         protected ?http_client $client = null
     ) {
@@ -102,6 +105,9 @@ abstract class base_chat_adapter implements chat_provider_interface {
         }
     }
 
+    /**
+     * Whether a sanitised remote exception represents a transient failure worth retrying.
+     */
     private function is_retryable(remote_exception $exception): bool {
         if ($exception->errorcategory === 'transport') {
             return true;
@@ -212,6 +218,9 @@ abstract class base_chat_adapter implements chat_provider_interface {
         return $decoded;
     }
 
+    /**
+     * Normalise a provider's own finish-reason string to the plugin's common vocabulary.
+     */
     protected function finish_reason(?string $reason): string {
         return match ($reason) {
             'stop', 'end_turn', 'STOP' => 'stop',

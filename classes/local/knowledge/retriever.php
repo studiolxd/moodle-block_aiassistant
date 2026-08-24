@@ -31,6 +31,9 @@ use block_aiassistant\local\provider\embedding_provider_manager;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class retriever {
+    /**
+     * Create the retriever, optionally injecting its collaborators for tests.
+     */
     public function __construct(
         /** @var ?connection_repository Connection repository. */
         private ?connection_repository $connections = null,

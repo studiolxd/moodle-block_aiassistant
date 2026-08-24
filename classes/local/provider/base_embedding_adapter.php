@@ -30,6 +30,9 @@ use GuzzleHttp\Exception\GuzzleException;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 abstract class base_embedding_adapter implements embedding_provider_interface {
+    /**
+     * Create the adapter, optionally injecting an HTTP client for tests.
+     */
     public function __construct(/** @var ?http_client Injected HTTP client, or null to create the default one. */
         protected ?http_client $client = null
     ) {
@@ -98,6 +101,9 @@ abstract class base_embedding_adapter implements embedding_provider_interface {
         }
     }
 
+    /**
+     * Whether a sanitised remote exception represents a transient failure worth retrying.
+     */
     private function is_retryable(remote_exception $exception): bool {
         if ($exception->errorcategory === 'transport') {
             return true;

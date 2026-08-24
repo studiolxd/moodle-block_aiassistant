@@ -54,6 +54,9 @@ final class chat_usage {
         }
     }
 
+    /**
+     * Return the combined input and output token count.
+     */
     public function total_tokens(): int {
         return $this->inputtokens + $this->outputtokens;
     }
