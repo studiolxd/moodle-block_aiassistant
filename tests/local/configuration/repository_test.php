@@ -22,8 +22,6 @@ use advanced_testcase;
 use context_course;
 use context_system;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Inherited configuration repository tests.
  *

@@ -28,8 +28,6 @@ use block_aiassistant\local\chat\response_event;
 use block_aiassistant\local\contract\cancellation_interface;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Anthropic Messages API adapter. */
 final class anthropic_chat_adapter extends base_chat_adapter {
     public function get_provider_code(): string {

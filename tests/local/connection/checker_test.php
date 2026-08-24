@@ -25,8 +25,6 @@ use block_aiassistant\local\provider\model_descriptor;
 use block_aiassistant\local\provider\provider_manager;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Connection check orchestration tests.
  *

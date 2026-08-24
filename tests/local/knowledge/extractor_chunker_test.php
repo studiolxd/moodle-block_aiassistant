@@ -21,8 +21,6 @@ namespace block_aiassistant\local\knowledge;
 use advanced_testcase;
 use context_user;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Text extraction and chunking tests. */
 final class extractor_chunker_test extends advanced_testcase {
     /** Plain text and HTML are extracted; unsupported formats are rejected. */

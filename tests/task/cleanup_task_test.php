@@ -24,8 +24,6 @@ use block_aiassistant\local\conversation\repository;
 use block_aiassistant\local\conversation\run_repository;
 use context_course;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Retention cleanup task tests. */
 final class cleanup_task_test extends advanced_testcase {
     /** Conversations past their retention deadline are cascade-deleted with their runs and usage. */

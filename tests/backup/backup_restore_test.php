@@ -27,8 +27,6 @@ use context_user;
 use restore_controller;
 use restore_dbops;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Course backup/restore/duplication tests for the aiassistant block.
  *

@@ -21,8 +21,6 @@ namespace block_aiassistant\local\knowledge;
 use block_aiassistant\local\contract\vector_store_interface;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Default portable vector backend: stores vectors in the Moodle database and
  * searches them by brute-force cosine similarity. Safe for the modest knowledge

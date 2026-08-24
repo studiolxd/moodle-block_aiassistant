@@ -18,8 +18,6 @@ declare(strict_types=1);
 
 namespace block_aiassistant\local\knowledge;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Splits extracted document text into overlapping, citable chunks. */
 final class chunker {
     /** Rough characters-per-token ratio used only to size embedding batches. */

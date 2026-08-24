@@ -23,8 +23,6 @@ use context_block;
 use context_course;
 use context_system;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Built-in read tool tests against a real course, run, and grade fixture. */
 final class registry_test extends advanced_testcase {
     /** The registry resolves every known tool name and drops unknown ones. */

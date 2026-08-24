@@ -24,8 +24,6 @@ use core\uuid;
 use moodle_exception;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Component and filearea storing permanent knowledge document files. */
 final class repository {
     public const FILE_COMPONENT = 'block_aiassistant';

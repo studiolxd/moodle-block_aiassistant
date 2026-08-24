@@ -24,8 +24,6 @@ use core_text;
 use moodle_exception;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Authorised persistence boundary for user conversations. */
 final class repository {
     /**

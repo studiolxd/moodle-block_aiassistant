@@ -20,8 +20,6 @@ namespace block_aiassistant\local\tools;
 
 use context;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * A read-only tool the model may call, scoped to the acting user's own data.
  *

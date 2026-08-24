@@ -23,8 +23,6 @@ use block_aiassistant\local\contract\vector_store_interface;
 use block_aiassistant\local\provider\remote_exception;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Resolve the vector store backend for one knowledge index. */
 final class vector_store_manager {
     /**

@@ -34,8 +34,6 @@ use context;
 use moodle_exception;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Orchestrates effective config, durable runs, credentials, and providers. */
 final class service {
     /** Synthetic tool name for the portable RAG knowledge base search, outside the tools registry. */

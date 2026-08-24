@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-$documentroot = rtrim((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''), DIRECTORY_SEPARATOR);
-$configfile = $documentroot !== '' ? $documentroot . '/config.php' : __DIR__ . '/../../config.php';
-if (!is_readable($configfile)) {
-    $configfile = __DIR__ . '/../../config.php';
-}
-require_once($configfile);
+declare(strict_types=1);
+
+// Prefer the web root so development symlinks resolve correctly.
+require_once(!empty($_SERVER['DOCUMENT_ROOT'])
+    ? rtrim($_SERVER['DOCUMENT_ROOT'], '/') . '/config.php'
+    : __DIR__ . '/../../config.php');
 
 $publicid = required_param('placement', PARAM_ALPHANUMEXT);
 $placement = (new \block_aiassistant\local\placement\repository())

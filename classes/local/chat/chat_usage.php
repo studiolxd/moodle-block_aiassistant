@@ -18,8 +18,6 @@ declare(strict_types=1);
 
 namespace block_aiassistant\local\chat;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Normalised token accounting. */
 final class chat_usage {
     /**

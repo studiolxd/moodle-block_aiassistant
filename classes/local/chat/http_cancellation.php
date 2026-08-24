@@ -20,8 +20,6 @@ namespace block_aiassistant\local\chat;
 
 use block_aiassistant\local\contract\cancellation_interface;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Cancels provider reads when the browser closes the streaming response. */
 final class http_cancellation implements cancellation_interface {
     public function is_cancelled(): bool {

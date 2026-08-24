@@ -23,8 +23,6 @@ use context;
 use moodle_url;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Build the shared Mustache context for every chat presentation mode. */
 final class chat_view {
     /**

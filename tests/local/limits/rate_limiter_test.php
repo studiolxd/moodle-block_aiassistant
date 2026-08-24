@@ -25,8 +25,6 @@ use context_block;
 use context_course;
 use moodle_exception;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Rate, daily quota, and concurrency limit enforcement tests. */
 final class rate_limiter_test extends advanced_testcase {
     /** A user is blocked once they reach the rolling window request limit. */

@@ -24,8 +24,6 @@ use context;
 use moodle_exception;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Extracts, chunks, embeds, and indexes one document version. */
 final class indexer {
     /** @var array<string, string> Default embedding model per provider, when none is configured. */

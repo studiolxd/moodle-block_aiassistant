@@ -20,8 +20,6 @@ namespace block_aiassistant\local\chat;
 
 use block_aiassistant\local\contract\cancellation_interface;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Cancellation token for callers that do not expose cancellation yet. */
 final class null_cancellation implements cancellation_interface {
     public function is_cancelled(): bool {

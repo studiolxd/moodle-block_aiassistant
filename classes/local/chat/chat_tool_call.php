@@ -18,8 +18,6 @@ declare(strict_types=1);
 
 namespace block_aiassistant\local\chat;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** One tool call requested by the provider. */
 final class chat_tool_call {
     /**

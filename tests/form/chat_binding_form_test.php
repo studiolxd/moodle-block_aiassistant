@@ -21,8 +21,6 @@ namespace block_aiassistant\form;
 use advanced_testcase;
 use context_system;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Render checks for the provider-neutral configuration form.
  *

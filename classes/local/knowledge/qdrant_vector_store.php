@@ -24,8 +24,6 @@ use core\http_client;
 use GuzzleHttp\Exception\GuzzleException;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Optional external vector backend backed by a Qdrant REST endpoint.
  *

@@ -23,8 +23,6 @@ use core\http_client;
 use GuzzleHttp\Exception\GuzzleException;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Shared safe HTTP behaviour for provider discovery adapters.
  *

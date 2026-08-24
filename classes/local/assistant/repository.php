@@ -24,8 +24,6 @@ use moodle_exception;
 use moodle_url;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Transactional persistence for reusable assistants and their owned scopes.
  *

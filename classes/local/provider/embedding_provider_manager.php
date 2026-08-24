@@ -20,8 +20,6 @@ namespace block_aiassistant\local\provider;
 
 use block_aiassistant\local\contract\embedding_provider_interface;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Resolve embedding adapters by stable provider code. */
 final class embedding_provider_manager {
     /** @var array<string, embedding_provider_interface> */

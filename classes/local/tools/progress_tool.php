@@ -20,8 +20,6 @@ namespace block_aiassistant\local\tools;
 
 use context;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** The user's own completion progress in the current course. */
 final class progress_tool extends course_scoped_tool {
     public function get_name(): string {

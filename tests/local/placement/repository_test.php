@@ -22,8 +22,6 @@ use advanced_testcase;
 use context_block;
 use context_course;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Placement repository tests.
  *

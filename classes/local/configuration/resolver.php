@@ -21,8 +21,6 @@ namespace block_aiassistant\local\configuration;
 use context;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Resolve immutable effective configuration across the three scope layers.
  *

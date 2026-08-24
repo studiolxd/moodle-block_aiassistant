@@ -18,8 +18,6 @@ declare(strict_types=1);
 
 namespace block_aiassistant\local\conversation;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Shared cascade deletion for conversations, used by retention cleanup and the Privacy API. */
 final class cascade_deleter {
     /**

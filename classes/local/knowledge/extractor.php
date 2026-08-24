@@ -20,8 +20,6 @@ namespace block_aiassistant\local\knowledge;
 
 use stored_file;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Extract plain text from the v1 set of knowledge document formats.
  *

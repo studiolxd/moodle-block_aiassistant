@@ -22,8 +22,6 @@ use block_aiassistant\local\provider\health_result;
 use block_aiassistant\local\provider\provider_manager;
 use context_system;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Orchestrate a credential-safe provider check and model refresh.
  *

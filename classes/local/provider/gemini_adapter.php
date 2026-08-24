@@ -20,8 +20,6 @@ namespace block_aiassistant\local\provider;
 
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Google Gemini model discovery adapter.
  *

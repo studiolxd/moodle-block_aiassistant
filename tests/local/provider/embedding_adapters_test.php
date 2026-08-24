@@ -23,8 +23,6 @@ use core\http_client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Contract fixtures for provider-neutral embedding adapters. */
 final class embedding_adapters_test extends advanced_testcase {
     public function test_openai_embeddings_are_normalised_and_reordered(): void {

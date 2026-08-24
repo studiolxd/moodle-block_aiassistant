@@ -22,8 +22,6 @@ use block_aiassistant\local\contract\embedding_provider_interface;
 use core\http_client;
 use GuzzleHttp\Exception\GuzzleException;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Shared safe HTTP behaviour for embedding provider adapters. */
 abstract class base_embedding_adapter implements embedding_provider_interface {
     public function __construct(protected ?http_client $client = null) {

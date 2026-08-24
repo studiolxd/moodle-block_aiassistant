@@ -29,8 +29,6 @@ use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 use core_privacy\tests\provider_testcase;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Privacy API export and erasure tests. */
 final class provider_test extends provider_testcase {
     /** A user's conversation context is discoverable and exports its content. */

@@ -24,8 +24,6 @@ use context_coursecat;
 use context_module;
 use context_system;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Assistant repository tests.
  *

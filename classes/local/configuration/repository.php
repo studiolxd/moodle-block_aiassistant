@@ -23,8 +23,6 @@ use core_text;
 use moodle_exception;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Persistence for schema-validated inherited assistant configuration.
  *

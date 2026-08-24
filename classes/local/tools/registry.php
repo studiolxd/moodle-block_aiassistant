@@ -18,8 +18,6 @@ declare(strict_types=1);
 
 namespace block_aiassistant\local\tools;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Registry of the built-in v1 read-only Moodle tools. */
 final class registry {
     /** @var array<string, class-string<tool_interface>> */

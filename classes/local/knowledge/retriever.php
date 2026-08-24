@@ -21,8 +21,6 @@ namespace block_aiassistant\local\knowledge;
 use block_aiassistant\local\connection\repository as connection_repository;
 use block_aiassistant\local\provider\embedding_provider_manager;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Exact (brute-force) cosine-similarity search over the portable Moodle-backed
  * vector store. Safe for the modest knowledge base sizes expected in v1; a

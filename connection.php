@@ -17,13 +17,9 @@
 declare(strict_types=1);
 
 // Prefer the web root so development symlinks resolve correctly.
-$configpath = !empty($_SERVER['DOCUMENT_ROOT'])
+require_once(!empty($_SERVER['DOCUMENT_ROOT'])
     ? rtrim($_SERVER['DOCUMENT_ROOT'], '/') . '/config.php'
-    : getcwd() . '/config.php';
-if (!is_file($configpath)) {
-    $configpath = __DIR__ . '/../../config.php';
-}
-require_once($configpath);
+    : __DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
 require_once($CFG->dirroot . '/blocks/aiassistant/lib.php');
 

@@ -18,8 +18,6 @@ declare(strict_types=1);
 
 namespace block_aiassistant\local\chat;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Completed normalised response. */
 final class chat_response {
     /**

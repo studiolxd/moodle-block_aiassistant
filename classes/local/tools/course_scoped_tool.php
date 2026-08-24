@@ -21,8 +21,6 @@ namespace block_aiassistant\local\tools;
 use context;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Shared helpers for tools that operate on the course containing the placement. */
 abstract class course_scoped_tool implements tool_interface {
     /**

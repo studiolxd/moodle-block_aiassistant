@@ -22,8 +22,6 @@ use block_aiassistant\local\contract\provider_adapter_interface;
 use core\http_client;
 use moodle_exception;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Resolve provider adapters without leaking provider conditionals into callers.
  *

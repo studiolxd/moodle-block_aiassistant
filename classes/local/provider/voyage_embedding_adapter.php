@@ -20,8 +20,6 @@ namespace block_aiassistant\local\provider;
 
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Voyage AI embeddings API adapter. */
 final class voyage_embedding_adapter extends base_embedding_adapter {
     public function get_provider_code(): string {

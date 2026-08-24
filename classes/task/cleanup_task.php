@@ -20,8 +20,6 @@ namespace block_aiassistant\task;
 
 use block_aiassistant\local\conversation\cascade_deleter;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Enforce the configured retention windows for conversations, usage, and audit records.
  *

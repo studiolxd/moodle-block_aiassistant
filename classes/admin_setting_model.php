@@ -20,8 +20,6 @@ namespace block_aiassistant;
 
 use admin_setting;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Provider-model setting whose catalogue follows the selected connection.
  *

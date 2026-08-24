@@ -22,8 +22,6 @@ use context;
 use grade_grade;
 use grade_item;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** The user's own grades in the current course. */
 final class grades_tool extends course_scoped_tool {
     public function get_name(): string {

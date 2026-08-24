@@ -21,8 +21,6 @@ namespace block_aiassistant\local\contract;
 use block_aiassistant\local\provider\health_result;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Provider-neutral discovery and health contract.
  *

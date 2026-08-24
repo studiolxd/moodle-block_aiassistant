@@ -20,8 +20,6 @@ namespace block_aiassistant\local\tools;
 
 use context;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Participants of the current course the user has permission to view. */
 final class participants_tool extends course_scoped_tool {
     public function get_name(): string {

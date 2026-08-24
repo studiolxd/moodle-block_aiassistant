@@ -26,8 +26,6 @@ use block_aiassistant\local\chat\response_event;
 use core\http_client;
 use GuzzleHttp\Exception\GuzzleException;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Shared safe HTTP behaviour for content generation adapters. */
 abstract class base_chat_adapter implements chat_provider_interface {
     public function __construct(protected ?http_client $client = null) {

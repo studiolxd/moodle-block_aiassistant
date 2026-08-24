@@ -22,8 +22,6 @@ use block_aiassistant\local\conversation\run_repository;
 use context;
 use moodle_exception;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Enforces the site-wide request rate, daily quota, and concurrency limits. */
 final class rate_limiter {
     /**

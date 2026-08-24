@@ -20,8 +20,6 @@ namespace block_aiassistant\local\provider;
 
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Qdrant connectivity check. Qdrant is a vector store, not a model provider, so
  * there is no catalogue to discover — health_check verifies the endpoint responds

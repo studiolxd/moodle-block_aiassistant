@@ -21,8 +21,6 @@ namespace block_aiassistant\local\tools;
 use context;
 use context_module;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** The user's own assignment submission status in the current course. */
 final class submissions_tool extends course_scoped_tool {
     public function get_name(): string {

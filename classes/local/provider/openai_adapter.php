@@ -20,8 +20,6 @@ namespace block_aiassistant\local\provider;
 
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * OpenAI model discovery adapter.
  *

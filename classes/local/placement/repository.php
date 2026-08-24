@@ -24,8 +24,6 @@ use core\uuid;
 use moodle_exception;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Persistence and lifecycle for assistant block placements.
  *

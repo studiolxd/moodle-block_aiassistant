@@ -21,8 +21,6 @@ namespace block_aiassistant\task;
 use block_aiassistant\local\knowledge\indexer;
 use core\task\adhoc_task;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Extract, chunk, embed, and index one knowledge document version. */
 final class process_document_task extends adhoc_task {
     public function execute(): void {

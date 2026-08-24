@@ -18,8 +18,6 @@ declare(strict_types=1);
 
 namespace block_aiassistant\local\connection;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Registry of provider connection types supported by the first release.
  *

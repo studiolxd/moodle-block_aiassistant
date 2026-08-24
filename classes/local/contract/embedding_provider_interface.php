@@ -20,8 +20,6 @@ namespace block_aiassistant\local\contract;
 
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Provider-neutral text embedding contract for the portable RAG pipeline. */
 interface embedding_provider_interface {
     public function get_provider_code(): string;

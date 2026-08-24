@@ -22,8 +22,6 @@ use advanced_testcase;
 use block_aiassistant\local\chat\response_event;
 use context_course;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Conversation, message, run, and usage persistence tests. */
 final class repositories_test extends advanced_testcase {
     /** Conversations carry ownership, placement isolation, and configured retention. */

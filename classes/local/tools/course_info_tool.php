@@ -20,8 +20,6 @@ namespace block_aiassistant\local\tools;
 
 use context;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** General information and the accessible content structure of the current course. */
 final class course_info_tool extends course_scoped_tool {
     public function get_name(): string {

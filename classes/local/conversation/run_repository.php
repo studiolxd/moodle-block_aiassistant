@@ -26,8 +26,6 @@ use core_text;
 use moodle_exception;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Transactional lifecycle for one provider response execution. */
 final class run_repository {
     /** @var string[] Statuses that will never receive another event. */

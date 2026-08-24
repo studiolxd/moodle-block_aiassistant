@@ -22,8 +22,6 @@ use advanced_testcase;
 use context_course;
 use moodle_page;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Block lifecycle integration tests.
  *

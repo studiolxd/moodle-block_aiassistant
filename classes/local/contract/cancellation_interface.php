@@ -18,8 +18,6 @@ declare(strict_types=1);
 
 namespace block_aiassistant\local\contract;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Cooperative cancellation boundary for provider streams. */
 interface cancellation_interface {
     public function is_cancelled(): bool;

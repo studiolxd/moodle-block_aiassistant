@@ -20,8 +20,6 @@ namespace block_aiassistant\local\tools;
 
 use context;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Upcoming calendar events visible to the user in the current course. */
 final class calendar_tool extends course_scoped_tool {
     public function get_name(): string {

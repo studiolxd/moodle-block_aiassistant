@@ -20,8 +20,6 @@ namespace block_aiassistant\local\contract;
 
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Backend-neutral vector storage and search for one RAG knowledge index.
  *

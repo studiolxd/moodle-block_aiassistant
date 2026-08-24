@@ -24,8 +24,6 @@ use core\http_client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Contract fixtures for the Qdrant external vector store, without touching a real network. */
 final class qdrant_vector_store_test extends advanced_testcase {
     public function test_create_index_creates_the_collection_when_missing(): void {

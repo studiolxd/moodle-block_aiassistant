@@ -18,8 +18,6 @@ declare(strict_types=1);
 
 namespace block_aiassistant\local\chat;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Normalised message used at the provider boundary, including tool rounds. */
 final class chat_message {
     /**

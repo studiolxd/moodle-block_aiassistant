@@ -24,8 +24,6 @@ use block_aiassistant\local\conversation\repository as conversation_repository;
 use block_aiassistant\local\conversation\run_repository;
 use context_course;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Conversation state external API tests. */
 final class get_conversation_state_test extends advanced_testcase {
     /** The API returns only the current user's navigation and completed history. */

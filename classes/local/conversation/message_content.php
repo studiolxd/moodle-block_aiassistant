@@ -18,8 +18,6 @@ declare(strict_types=1);
 
 namespace block_aiassistant\local\conversation;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Versioned serialisation for locally persisted message content. */
 final class message_content {
     /**

@@ -23,8 +23,6 @@ use core\http_client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Provider catalogue normalisation tests.
  *

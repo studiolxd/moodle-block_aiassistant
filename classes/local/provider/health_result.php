@@ -18,8 +18,6 @@ declare(strict_types=1);
 
 namespace block_aiassistant\local\provider;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Sanitised result of one provider health check.
  *

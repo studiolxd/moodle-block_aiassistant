@@ -18,8 +18,6 @@ declare(strict_types=1);
 
 namespace block_aiassistant\local\chat;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** One ordered event emitted by a provider stream. */
 final class response_event {
     public const TYPES = [

@@ -20,8 +20,6 @@ namespace block_aiassistant\local\chat;
 
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** A durable run and its provider-neutral stream. */
 final class stream_execution {
     /**

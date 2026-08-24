@@ -30,8 +30,6 @@ use core\http_client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Contract fixtures for provider-neutral generation adapters. */
 final class chat_adapters_test extends advanced_testcase {
     public function test_openai_responses_are_normalised(): void {

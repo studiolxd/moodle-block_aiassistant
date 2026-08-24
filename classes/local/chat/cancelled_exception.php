@@ -18,8 +18,6 @@ declare(strict_types=1);
 
 namespace block_aiassistant\local\chat;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Safe internal signal for a cooperatively cancelled stream. */
 final class cancelled_exception extends \RuntimeException {
 }

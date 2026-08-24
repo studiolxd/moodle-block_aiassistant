@@ -20,8 +20,6 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Backs up one aiassistant block placement: the placement row itself, its own
  * configuration scope (settings, binding, overlay knowledge base), and, only

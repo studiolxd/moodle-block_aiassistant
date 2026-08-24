@@ -27,8 +27,6 @@ use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Load the current user's conversation navigation and one message history. */
 final class get_conversation_state extends external_api {
     public static function execute_parameters(): external_function_parameters {

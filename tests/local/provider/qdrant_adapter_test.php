@@ -23,8 +23,6 @@ use core\http_client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Qdrant connectivity check contract fixtures. */
 final class qdrant_adapter_test extends advanced_testcase {
     public function test_health_check_succeeds_when_the_endpoint_responds(): void {

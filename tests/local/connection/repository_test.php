@@ -20,8 +20,6 @@ namespace block_aiassistant\local\connection;
 
 use advanced_testcase;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Connection repository tests.
  *

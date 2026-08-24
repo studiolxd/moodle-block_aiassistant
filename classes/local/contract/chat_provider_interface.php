@@ -22,8 +22,6 @@ use block_aiassistant\local\chat\chat_request;
 use block_aiassistant\local\chat\chat_response;
 use stdClass;
 
-defined('MOODLE_INTERNAL') || die();
-
 /** Provider-neutral content generation contract. */
 interface chat_provider_interface {
     public function get_provider_code(): string;
