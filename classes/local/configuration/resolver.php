@@ -209,7 +209,8 @@ final class resolver {
     /**
      * Return the functional defaults configured by the site administrator.
      *
-     * @return array{instructions: string, maxoutputtokens: int|null, conversationstarters: string[], tools: string[], welcomemessage: string, websearch: bool, autocontext: bool}
+     * @return array{instructions: string, maxoutputtokens: int|null, conversationstarters: string[],
+     *     tools: string[], welcomemessage: string, websearch: bool, autocontext: bool}
      */
     public static function global_defaults(): array {
         $starters = preg_split('/\R/u', (string) get_config(

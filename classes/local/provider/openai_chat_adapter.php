@@ -45,6 +45,9 @@ final class openai_chat_adapter extends base_chat_adapter {
 
     /**
      * Generate a buffered chat response.
+     * @param stdClass $connection
+     * @param string $apikey
+     * @param chat_request $request
      */
     public function create_response(stdClass $connection, string $apikey, chat_request $request): chat_response {
         $data = $this->post_json(
@@ -57,6 +60,10 @@ final class openai_chat_adapter extends base_chat_adapter {
 
     /**
      * Stream a chat response as normalised, ordered provider events.
+     * @param stdClass $connection
+     * @param string $apikey
+     * @param chat_request $request
+     * @param cancellation_interface $cancellation
      */
     public function stream_response(
         stdClass $connection,
@@ -210,6 +217,8 @@ final class openai_chat_adapter extends base_chat_adapter {
 
     /**
      * Convert a raw OpenAI Responses API response into a normalised chat response.
+     * @param array $data
+     * @param chat_request $request
      */
     private function normalise_response(array $data, chat_request $request): chat_response {
         $text = '';

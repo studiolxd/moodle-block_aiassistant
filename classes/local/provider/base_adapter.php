@@ -33,6 +33,7 @@ use stdClass;
 abstract class base_adapter implements provider_adapter_interface {
     /**
      * Create the adapter, optionally injecting an HTTP client for tests.
+     * @param ?http_client $client
      */
     public function __construct(/** @var ?http_client Injected HTTP client, or null to create the default one. */
         protected ?http_client $client = null
@@ -42,6 +43,8 @@ abstract class base_adapter implements provider_adapter_interface {
 
     /**
      * Check whether the connection is reachable and its credentials are valid.
+     * @param stdClass $connection
+     * @param string $apikey
      */
     public function health_check(stdClass $connection, string $apikey): health_result {
         try {

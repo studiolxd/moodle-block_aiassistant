@@ -37,7 +37,10 @@ use stdClass;
  * @copyright  2026 StudioLXD
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-final class provider implements \core_privacy\local\metadata\provider, \core_privacy\local\request\core_userlist_provider, \core_privacy\local\request\plugin\provider {
+final class provider implements
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\core_userlist_provider,
+    \core_privacy\local\request\plugin\provider {
     /**
      * Declare the personal data this plugin stores, including data sent to chat providers.
      *
@@ -187,6 +190,8 @@ final class provider implements \core_privacy\local\metadata\provider, \core_pri
 
     /**
      * Delete one user's conversations and usage, and anonymise their audit records, in a context.
+     * @param context $context
+     * @param int $userid
      */
     private static function delete_for_user_in_context(context $context, int $userid): void {
         global $DB;
@@ -207,6 +212,8 @@ final class provider implements \core_privacy\local\metadata\provider, \core_pri
 
     /**
      * Export one user's conversations and their messages in a context.
+     * @param context $context
+     * @param int $userid
      */
     private static function export_conversations(context $context, int $userid): void {
         global $DB;
@@ -261,6 +268,8 @@ final class provider implements \core_privacy\local\metadata\provider, \core_pri
 
     /**
      * Export one user's normalised token usage records in a context.
+     * @param context $context
+     * @param int $userid
      */
     private static function export_usage(context $context, int $userid): void {
         global $DB;
@@ -286,6 +295,8 @@ final class provider implements \core_privacy\local\metadata\provider, \core_pri
 
     /**
      * Export one user's security audit records in a context.
+     * @param context $context
+     * @param int $userid
      */
     private static function export_audit(context $context, int $userid): void {
         global $DB;

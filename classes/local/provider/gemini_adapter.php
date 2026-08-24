@@ -37,6 +37,8 @@ final class gemini_adapter extends base_adapter {
 
     /**
      * List the provider's available chat models.
+     * @param stdClass $connection
+     * @param string $apikey
      */
     public function list_models(stdClass $connection, string $apikey): array {
         $url = 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000';

@@ -36,6 +36,7 @@ use stdClass;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class repository {
+    /** @var string The secret name used to store a connection's encrypted API key. */
     private const SECRET_API_KEY = 'apikey';
 
     /**

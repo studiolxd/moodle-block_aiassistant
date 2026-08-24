@@ -42,6 +42,8 @@ final class moodle_vector_store implements vector_store_interface {
 
     /**
      * Upsert chunk vectors into the Moodle database, keyed by chunk id.
+     * @param stdClass $index
+     * @param array $vectorsbychunkid
      */
     public function upsert(stdClass $index, array $vectorsbychunkid): void {
         global $DB;
@@ -63,6 +65,8 @@ final class moodle_vector_store implements vector_store_interface {
 
     /**
      * Delete the given chunks' stored vector rows.
+     * @param stdClass $index
+     * @param array $chunkids
      */
     public function delete(stdClass $index, array $chunkids): void {
         global $DB;
@@ -77,6 +81,9 @@ final class moodle_vector_store implements vector_store_interface {
 
     /**
      * Brute-force cosine-similarity search over this index's stored vectors.
+     * @param stdClass $index
+     * @param array $queryvector
+     * @param int $topk
      */
     public function search(stdClass $index, array $queryvector, int $topk): array {
         global $DB;
@@ -111,6 +118,7 @@ final class moodle_vector_store implements vector_store_interface {
 
     /**
      * Delete all of this index's stored vector rows.
+     * @param stdClass $index
      */
     public function drop_index(stdClass $index): void {
         global $DB;

@@ -50,6 +50,8 @@ final class qdrant_adapter extends base_adapter {
 
     /**
      * Check whether the connection is reachable and its credentials are valid.
+     * @param stdClass $connection
+     * @param string $apikey
      */
     public function health_check(stdClass $connection, string $apikey): health_result {
         $options = json_decode((string) $connection->nonsecretjson, true) ?: [];

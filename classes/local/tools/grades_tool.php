@@ -54,6 +54,9 @@ final class grades_tool extends course_scoped_tool {
 
     /**
      * Return the acting user's own grades for the course.
+     * @param context $context
+     * @param int $userid
+     * @param array $arguments
      */
     public function execute(context $context, int $userid, array $arguments): array {
         global $CFG;

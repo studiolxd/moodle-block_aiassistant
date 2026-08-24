@@ -52,6 +52,9 @@ final class progress_tool extends course_scoped_tool {
 
     /**
      * Return the acting user's own course completion progress.
+     * @param context $context
+     * @param int $userid
+     * @param array $arguments
      */
     public function execute(context $context, int $userid, array $arguments): array {
         global $CFG;

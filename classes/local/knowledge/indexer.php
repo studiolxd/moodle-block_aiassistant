@@ -46,6 +46,11 @@ final class indexer {
 
     /**
      * Create the indexer, optionally injecting its collaborators for tests.
+     * @param ?connection_repository $connections
+     * @param ?embedding_provider_manager $providers
+     * @param ?chunker $chunker
+     * @param ?extractor $extractor
+     * @param ?vector_store_manager $vectorstores
      */
     public function __construct(
         /** @var ?connection_repository Connection repository. */
@@ -290,6 +295,7 @@ final class indexer {
 
     /**
      * Resolve the Moodle context that owns a knowledge base, by its scope kind.
+     * @param stdClass $kbase
      */
     private function resolve_owner_context(stdClass $kbase): context {
         global $DB;
@@ -307,6 +313,8 @@ final class indexer {
 
     /**
      * Fetch the single uploaded file for a document version.
+     * @param context $context
+     * @param int $documentversionid
      */
     private function get_stored_file(context $context, int $documentversionid): \stored_file {
         $fs = get_file_storage();

@@ -61,6 +61,7 @@ class backup_aiassistant_block_task extends backup_block_task {
 
     /**
      * No block content contains links that need remapping.
+     * @param $content
      */
     public static function encode_content_links($content) {
         return $content;

@@ -42,6 +42,7 @@ final class test_chat_provider implements chat_provider_interface {
 
     /**
      * Fake chat provider that always fails, to test provider-error handling.
+     * @param bool $fail
      */
     public function __construct(/** @var bool Whether the next call should throw to simulate a provider failure. */
         private bool $fail = false
@@ -57,6 +58,9 @@ final class test_chat_provider implements chat_provider_interface {
 
     /**
      * Generate a buffered chat response.
+     * @param stdClass $connection
+     * @param string $apikey
+     * @param chat_request $request
      */
     public function create_response(stdClass $connection, string $apikey, chat_request $request): chat_response {
         $this->bufferedcalls++;
@@ -76,6 +80,10 @@ final class test_chat_provider implements chat_provider_interface {
 
     /**
      * Stream a chat response as normalised, ordered provider events.
+     * @param stdClass $connection
+     * @param string $apikey
+     * @param chat_request $request
+     * @param cancellation_interface $cancellation
      */
     public function stream_response(
         stdClass $connection,

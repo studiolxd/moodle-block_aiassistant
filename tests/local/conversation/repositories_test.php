@@ -204,7 +204,10 @@ final class repositories_test extends advanced_testcase {
         $this->assertSame('running', $resumed->status);
 
         $completed = $repository->apply_event((int) $run->id, new response_event('text.delta', 3, ['text' => 'You are 42% done.']));
-        $completed = $repository->apply_event((int) $run->id, new response_event('response.completed', 4, ['finishreason' => 'stop']));
+        $completed = $repository->apply_event(
+            (int) $run->id,
+            new response_event('response.completed', 4, ['finishreason' => 'stop'])
+        );
         $this->assertSame('completed', $completed->status);
 
         $messages = array_values($DB->get_records(

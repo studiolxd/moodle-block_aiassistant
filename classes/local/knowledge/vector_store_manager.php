@@ -49,6 +49,7 @@ final class vector_store_manager {
 
     /**
      * Resolve the vector store backend an index's own row declares it uses.
+     * @param stdClass $index
      */
     public function for_index(stdClass $index): vector_store_interface {
         $backend = (string) $index->vectorbackend;
@@ -63,6 +64,7 @@ final class vector_store_manager {
 
     /**
      * Build a Qdrant vector store client for the given connection.
+     * @param ?int $connectionid
      */
     private function qdrant_store(?int $connectionid): qdrant_vector_store {
         if (!$connectionid) {

@@ -48,6 +48,10 @@ final class test_embedding_provider implements embedding_provider_interface {
 
     /**
      * Generate embedding vectors for the given texts.
+     * @param stdClass $connection
+     * @param string $apikey
+     * @param string $model
+     * @param array $texts
      */
     public function embed(stdClass $connection, string $apikey, string $model, array $texts): array {
         $vectors = array_map(fn(string $text): array => $this->vectorsbytext[$text]

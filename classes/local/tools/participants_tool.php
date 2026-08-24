@@ -52,6 +52,9 @@ final class participants_tool extends course_scoped_tool {
 
     /**
      * Return the course's enrolled participants visible to the acting user.
+     * @param context $context
+     * @param int $userid
+     * @param array $arguments
      */
     public function execute(context $context, int $userid, array $arguments): array {
         $course = $this->resolve_course($context);

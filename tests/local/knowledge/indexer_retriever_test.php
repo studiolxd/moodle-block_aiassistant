@@ -251,6 +251,8 @@ final class indexer_retriever_test extends advanced_testcase {
 
     /**
      * Create a filemanager draft area containing one plain-text file.
+     * @param string $filename
+     * @param string $content
      */
     private function create_draft_file(string $filename, string $content): int {
         global $USER;
@@ -306,4 +308,3 @@ final class indexer_retriever_test extends advanced_testcase {
         return $connectionid;
     }
 }
-

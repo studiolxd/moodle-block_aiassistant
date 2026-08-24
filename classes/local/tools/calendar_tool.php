@@ -61,6 +61,9 @@ final class calendar_tool extends course_scoped_tool {
 
     /**
      * Return the course's upcoming calendar events visible to the acting user.
+     * @param context $context
+     * @param int $userid
+     * @param array $arguments
      */
     public function execute(context $context, int $userid, array $arguments): array {
         global $CFG;

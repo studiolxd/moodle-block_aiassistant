@@ -52,6 +52,9 @@ final class course_info_tool extends course_scoped_tool {
 
     /**
      * Return the course's name, summary, and section structure.
+     * @param context $context
+     * @param int $userid
+     * @param array $arguments
      */
     public function execute(context $context, int $userid, array $arguments): array {
         $course = $this->resolve_course($context);

@@ -37,6 +37,8 @@ final class openai_adapter extends base_adapter {
 
     /**
      * List the provider's available chat models.
+     * @param stdClass $connection
+     * @param string $apikey
      */
     public function list_models(stdClass $connection, string $apikey): array {
         $headers = ['Authorization' => 'Bearer ' . $apikey];

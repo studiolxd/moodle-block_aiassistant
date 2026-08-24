@@ -36,6 +36,7 @@ use GuzzleHttp\Exception\GuzzleException;
 abstract class base_chat_adapter implements chat_provider_interface {
     /**
      * Create the adapter, optionally injecting an HTTP client for tests.
+     * @param ?http_client $client
      */
     public function __construct(/** @var ?http_client Injected HTTP client, or null to create the default one. */
         protected ?http_client $client = null
@@ -87,9 +88,8 @@ abstract class base_chat_adapter implements chat_provider_interface {
      * fix: network transport failures, provider rate limiting, and provider server errors.
      * Never retries once any response content has been produced (see post_sse).
      *
-     * @template T
-     * @param callable $attempt (callable(): T.)
-     * @return T
+     * @param callable $attempt Callable returning whatever the caller needs retried.
+     * @return mixed Whatever $attempt returned.
      */
     private function with_retries(callable $attempt) {
         $maxretries = max(0, (int) get_config('block_aiassistant', 'maxretries'));
@@ -107,6 +107,7 @@ abstract class base_chat_adapter implements chat_provider_interface {
 
     /**
      * Whether a sanitised remote exception represents a transient failure worth retrying.
+     * @param remote_exception $exception
      */
     private function is_retryable(remote_exception $exception): bool {
         if ($exception->errorcategory === 'transport') {
@@ -220,6 +221,7 @@ abstract class base_chat_adapter implements chat_provider_interface {
 
     /**
      * Normalise a provider's own finish-reason string to the plugin's common vocabulary.
+     * @param ?string $reason
      */
     protected function finish_reason(?string $reason): string {
         return match ($reason) {

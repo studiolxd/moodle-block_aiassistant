@@ -38,6 +38,10 @@ use stdClass;
 final class qdrant_vector_store implements vector_store_interface {
     /**
      * Create the Qdrant vector store backend for one collection prefix.
+     * @param string $endpoint
+     * @param string $apikey
+     * @param string $collectionprefix
+     * @param ?http_client $client
      */
     public function __construct(
         /** @var string Qdrant HTTPS endpoint, without a trailing slash. */
@@ -55,6 +59,8 @@ final class qdrant_vector_store implements vector_store_interface {
 
     /**
      * Create this index's dedicated Qdrant collection, sized for the given vector dimension.
+     * @param stdClass $index
+     * @param int $dimension
      */
     public function create_index(stdClass $index, int $dimension): void {
         $name = $this->collection_name($index);
@@ -68,6 +74,8 @@ final class qdrant_vector_store implements vector_store_interface {
 
     /**
      * Upsert chunk vectors into this index's Qdrant collection, keyed by chunk id.
+     * @param stdClass $index
+     * @param array $vectorsbychunkid
      */
     public function upsert(stdClass $index, array $vectorsbychunkid): void {
         global $DB;
@@ -99,6 +107,8 @@ final class qdrant_vector_store implements vector_store_interface {
 
     /**
      * Delete the given chunks' points from this index's Qdrant collection.
+     * @param stdClass $index
+     * @param array $chunkids
      */
     public function delete(stdClass $index, array $chunkids): void {
         global $DB;
@@ -117,6 +127,9 @@ final class qdrant_vector_store implements vector_store_interface {
 
     /**
      * Search this index's Qdrant collection for the nearest chunks to the query vector.
+     * @param stdClass $index
+     * @param array $queryvector
+     * @param int $topk
      */
     public function search(stdClass $index, array $queryvector, int $topk): array {
         $name = $this->collection_name($index);
@@ -137,6 +150,7 @@ final class qdrant_vector_store implements vector_store_interface {
 
     /**
      * Delete this index's entire Qdrant collection, if it exists.
+     * @param stdClass $index
      */
     public function drop_index(stdClass $index): void {
         global $DB;
@@ -150,6 +164,7 @@ final class qdrant_vector_store implements vector_store_interface {
 
     /**
      * Check whether the connection is reachable and its credentials are valid.
+     * @param stdClass $index
      */
     public function health_check(stdClass $index): bool {
         try {
@@ -162,6 +177,7 @@ final class qdrant_vector_store implements vector_store_interface {
 
     /**
      * Derive this index's deterministic, tenant-isolated Qdrant collection name.
+     * @param stdClass $index
      */
     private function collection_name(stdClass $index): string {
         return $this->collectionprefix . '_idx_' . (int) $index->id;
@@ -169,6 +185,7 @@ final class qdrant_vector_store implements vector_store_interface {
 
     /**
      * Whether the named Qdrant collection already exists.
+     * @param string $name
      */
     private function collection_exists(string $name): bool {
         try {

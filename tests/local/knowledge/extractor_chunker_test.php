@@ -210,6 +210,9 @@ final class extractor_chunker_test extends advanced_testcase {
 
     /**
      * Store a fixture file with the given name, mimetype, and content.
+     * @param string $filename
+     * @param string $mimetype
+     * @param string $content
      */
     private function create_file(string $filename, string $mimetype, string $content): \stored_file {
         global $USER;

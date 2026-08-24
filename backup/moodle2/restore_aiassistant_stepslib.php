@@ -91,6 +91,7 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Buffer the placement row; it is materialised in after_execute() once ids are known.
+     * @param $data
      */
     protected function process_aia_placement($data): void {
         $this->placementdata = (object) $data;
@@ -98,6 +99,7 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Resolve or clone the assistant referenced by this placement, per its saved mode.
+     * @param $data
      */
     protected function process_aia_assistantref($data): void {
         global $DB;
@@ -121,7 +123,7 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
         }
 
         if ($data->mode === 'clone') {
-            // configscopeid is patched once the assistant scope is created below.
+            // The configscopeid is patched once the assistant scope is created below.
             $this->newassistantid = $this->create_placeholder_assistant($data);
             $this->set_mapping(
                 'aia_assistant_avatar' . $this->file_mapping_suffix(),
@@ -167,7 +169,12 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
     private function ensure_bootstrap_scope(): int {
         global $DB;
 
-        $globalscope = $DB->get_record('block_aiassistant_cfgscope', ['scopekind' => 'global', 'parentid' => null], '*', MUST_EXIST);
+        $globalscope = $DB->get_record(
+            'block_aiassistant_cfgscope',
+            ['scopekind' => 'global', 'parentid' => null],
+            '*',
+            MUST_EXIST
+        );
         $now = time();
         return (int) $DB->insert_record('block_aiassistant_cfgscope', (object) [
             'parentid' => $globalscope->id,
@@ -180,6 +187,7 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Restore the placement's own configuration scope row.
+     * @param $data
      */
     protected function process_aia_pscope($data): void {
         $newscopeid = $this->create_scope($data);
@@ -188,6 +196,7 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Restore the (cloned) assistant's own configuration scope row and wire it to the assistant.
+     * @param $data
      */
     protected function process_aia_ascope($data): void {
         global $DB;
@@ -209,6 +218,7 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Insert a new configuration scope row with a placeholder parent, patched later.
+     * @param array $data
      */
     private function create_scope(array $data): int {
         global $DB;
@@ -227,6 +237,7 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Restore a chat/knowledge binding row on the placement scope.
+     * @param $data
      */
     protected function process_aia_pbinding($data): void {
         $this->create_binding((array) $data, 'aia_pscope');
@@ -234,6 +245,7 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Restore a chat/knowledge binding row on the assistant scope.
+     * @param $data
      */
     protected function process_aia_abinding($data): void {
         $this->create_binding((array) $data, 'aia_ascope');
@@ -241,6 +253,8 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Insert a binding row, dropping a connection reference that no longer exists on this site.
+     * @param array $data
+     * @param string $scopemapping
      */
     private function create_binding(array $data, string $scopemapping): void {
         global $DB;
@@ -275,6 +289,7 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Restore an explicit setting row on the placement scope.
+     * @param $data
      */
     protected function process_aia_psetting($data): void {
         $this->create_setting((array) $data, 'aia_pscope');
@@ -282,6 +297,7 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Restore an explicit setting row on the assistant scope.
+     * @param $data
      */
     protected function process_aia_asetting($data): void {
         $this->create_setting((array) $data, 'aia_ascope');
@@ -289,6 +305,8 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Insert a setting row against the given scope mapping.
+     * @param array $data
+     * @param string $scopemapping
      */
     private function create_setting(array $data, string $scopemapping): void {
         global $DB;
@@ -304,6 +322,7 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Restore the placement's overlay knowledge base row.
+     * @param $data
      */
     protected function process_aia_pkbase($data): void {
         $newid = $this->create_kbase((array) $data, 'aia_pscope');
@@ -312,6 +331,7 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Restore the assistant's base knowledge base row.
+     * @param $data
      */
     protected function process_aia_akbase($data): void {
         $newid = $this->create_kbase((array) $data, 'aia_ascope');
@@ -320,6 +340,8 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Insert a knowledge base row against the given scope mapping.
+     * @param array $data
+     * @param string $scopemapping
      */
     private function create_kbase(array $data, string $scopemapping): int {
         global $DB;
@@ -336,6 +358,7 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Restore a logical document row in the placement's overlay knowledge base.
+     * @param $data
      */
     protected function process_aia_pdoc($data): void {
         $newid = $this->create_doc((array) $data, 'aia_pkbase');
@@ -344,6 +367,7 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Restore a logical document row in the assistant's base knowledge base.
+     * @param $data
      */
     protected function process_aia_adoc($data): void {
         $newid = $this->create_doc((array) $data, 'aia_akbase');
@@ -352,6 +376,8 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Insert a document row, always starting pending and with no current version yet.
+     * @param array $data
+     * @param string $kbasemapping
      */
     private function create_doc(array $data, string $kbasemapping): int {
         global $DB;
@@ -378,6 +404,7 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Restore a document version row and its file for the placement's overlay knowledge base.
+     * @param $data
      */
     protected function process_aia_pdocver($data): void {
         $this->create_docver((array) $data, 'aia_pdoc', 'aia_pdocver_placement' . $this->file_mapping_suffix(), true, null);
@@ -385,6 +412,7 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Restore a document version row and its file for the assistant's base knowledge base.
+     * @param $data
      */
     protected function process_aia_adocver($data): void {
         $oldassistantcontextid = $this->assistantref ? (int) $this->assistantref->oldcontextid : null;
@@ -399,6 +427,11 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
 
     /**
      * Insert a document version row, restore its file, and queue it for re-indexing.
+     * @param array $data
+     * @param string $docmapping
+     * @param string $filemapping
+     * @param bool $restorefiles
+     * @param ?int $filesctxparentid
      */
     private function create_docver(
         array $data,
@@ -427,7 +460,9 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
             'timeprocessed' => null,
         ]);
 
-        if (!isset($this->doccurrentversion[$newdocid]) || (int) $data['versionno'] > $this->doccurrentversion[$newdocid]['versionno']) {
+        $isnewerversion = !isset($this->doccurrentversion[$newdocid])
+            || (int) $data['versionno'] > $this->doccurrentversion[$newdocid]['versionno'];
+        if ($isnewerversion) {
             $this->doccurrentversion[$newdocid] = ['versionno' => (int) $data['versionno'], 'docverid' => $newdocverid];
             $DB->set_field('block_aiassistant_doc', 'currentversion', $newdocverid, ['id' => $newdocid]);
         }

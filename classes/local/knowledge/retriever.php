@@ -33,6 +33,9 @@ use block_aiassistant\local\provider\embedding_provider_manager;
 final class retriever {
     /**
      * Create the retriever, optionally injecting its collaborators for tests.
+     * @param ?connection_repository $connections
+     * @param ?embedding_provider_manager $providers
+     * @param ?vector_store_manager $vectorstores
      */
     public function __construct(
         /** @var ?connection_repository Connection repository. */

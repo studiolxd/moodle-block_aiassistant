@@ -32,7 +32,9 @@ use stdClass;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class repository {
+    /** @var string Component owning stored knowledge document files. */
     public const FILE_COMPONENT = 'block_aiassistant';
+    /** @var string File area name for stored knowledge document files. */
     public const FILE_AREA = 'knowledgedoc';
 
     /** @var array<string, mixed> Filepicker options shared by the upload form and file API calls. */
@@ -191,6 +193,8 @@ final class repository {
 
     /**
      * Delete a document, its versions, chunks, vectors, and files after a capability check.
+     * @param int $documentid
+     * @param context $context
      */
     public function delete_document(int $documentid, context $context): void {
         global $DB;
@@ -286,6 +290,7 @@ final class repository {
 
     /**
      * Fetch the single uploaded file from a filemanager draft area.
+     * @param int $draftitemid
      */
     private function get_single_draft_file(int $draftitemid): \stored_file {
         global $USER;

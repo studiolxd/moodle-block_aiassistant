@@ -54,6 +54,13 @@ final class service {
 
     /**
      * Create the chat orchestration service, optionally injecting its collaborators for tests.
+     * @param ?resolver $resolver
+     * @param ?conversation_repository $conversations
+     * @param ?run_repository $runs
+     * @param ?connection_repository $connections
+     * @param ?chat_provider_manager $providers
+     * @param ?rate_limiter $limiter
+     * @param ?\block_aiassistant\local\knowledge\retriever $retriever
      */
     public function __construct(
         /** @var ?resolver Effective configuration resolver. */
@@ -178,6 +185,9 @@ final class service {
 
     /**
      * Resolve config, claim idempotency, and start a new run for a user's message.
+     * @param int $conversationid
+     * @param string $clientrequestid
+     * @param string $text
      */
     private function prepare(int $conversationid, string $clientrequestid, string $text): stdClass {
         $conversation = $this->conversations->get_for_use($conversationid);
@@ -403,6 +413,7 @@ final class service {
 
     /**
      * Look up the knowledge base id for a single configuration scope kind (e.g. 'global').
+     * @param string $scopekind
      */
     private function knowledge_base_id_for_scope_kind(string $scopekind): int|false {
         global $DB;
@@ -602,6 +613,7 @@ final class service {
 
     /**
      * Re-fetch a run record by id, for use after a tool round may have changed it.
+     * @param int $runid
      */
     private function reload_run(int $runid): stdClass {
         global $DB;

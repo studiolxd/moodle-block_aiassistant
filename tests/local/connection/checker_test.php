@@ -84,6 +84,8 @@ final class checker_test extends advanced_testcase {
 
             /**
              * List the provider's available chat models.
+             * @param stdClass $connection
+             * @param string $apikey
              */
             public function list_models(stdClass $connection, string $apikey): array {
                 return [new model_descriptor('gpt-test', 'GPT Test', [
@@ -93,6 +95,8 @@ final class checker_test extends advanced_testcase {
 
             /**
              * Check whether the connection is reachable and its credentials are valid.
+             * @param stdClass $connection
+             * @param string $apikey
              */
             public function health_check(stdClass $connection, string $apikey): health_result {
                 return new health_result(true, $this->list_models($connection, $apikey));
@@ -144,6 +148,8 @@ final class checker_test extends advanced_testcase {
 
             /**
              * List the provider's available chat models.
+             * @param stdClass $connection
+             * @param string $apikey
              */
             public function list_models(stdClass $connection, string $apikey): array {
                 return [];
@@ -151,6 +157,8 @@ final class checker_test extends advanced_testcase {
 
             /**
              * Check whether the connection is reachable and its credentials are valid.
+             * @param stdClass $connection
+             * @param string $apikey
              */
             public function health_check(stdClass $connection, string $apikey): health_result {
                 return new health_result(false, [], 'http_401');

@@ -159,6 +159,8 @@ class backup_aiassistant_block_structure_step extends backup_block_structure_ste
 
     /**
      * Attach the given scope's own row as the data source for a scope XML branch.
+     * @param backup_nested_element $scope
+     * @param int $scopeid
      */
     private function set_scope_branch_source(backup_nested_element $scope, int $scopeid): void {
         global $DB;

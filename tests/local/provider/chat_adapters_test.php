@@ -602,6 +602,7 @@ final class chat_adapters_test extends advanced_testcase {
 
     /**
      * Build a minimal single-message chat request for the given model.
+     * @param string $model
      */
     private function request(string $model): chat_request {
         return new chat_request($model, [

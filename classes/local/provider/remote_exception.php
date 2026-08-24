@@ -28,10 +28,11 @@ namespace block_aiassistant\local\provider;
 final class remote_exception extends \RuntimeException {
     /**
      * Create a sanitised remote-provider exception with no credentials or raw response body.
+     * @param string $errorcategory
      */
     public function __construct(/** @var string Sanitised, machine-readable error category. */
         public string $errorcategory
     ) {
-        parent::__construct($errorcategory);
+        parent::__construct($errorcategory, 0, null);
     }
 }

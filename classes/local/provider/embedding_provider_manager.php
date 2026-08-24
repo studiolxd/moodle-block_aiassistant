@@ -46,6 +46,7 @@ final class embedding_provider_manager {
 
     /**
      * Resolve the embedding provider adapter for a provider code.
+     * @param string $providercode
      */
     public function get(string $providercode): embedding_provider_interface {
         if (!isset($this->providers[$providercode])) {

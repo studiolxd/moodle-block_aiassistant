@@ -46,6 +46,9 @@ final class test_tool_calling_provider implements chat_provider_interface {
 
     /**
      * Generate a buffered chat response.
+     * @param stdClass $connection
+     * @param string $apikey
+     * @param chat_request $request
      */
     public function create_response(stdClass $connection, string $apikey, chat_request $request): chat_response {
         $this->bufferedcalls++;
@@ -71,6 +74,10 @@ final class test_tool_calling_provider implements chat_provider_interface {
 
     /**
      * Stream a chat response as normalised, ordered provider events.
+     * @param stdClass $connection
+     * @param string $apikey
+     * @param chat_request $request
+     * @param cancellation_interface $cancellation
      */
     public function stream_response(
         stdClass $connection,

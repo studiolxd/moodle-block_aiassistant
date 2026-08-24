@@ -37,6 +37,10 @@ final class openai_embedding_adapter extends base_embedding_adapter {
 
     /**
      * Generate embedding vectors for the given texts.
+     * @param stdClass $connection
+     * @param string $apikey
+     * @param string $model
+     * @param array $texts
      */
     public function embed(stdClass $connection, string $apikey, string $model, array $texts): array {
         $headers = ['Authorization' => 'Bearer ' . $apikey];

@@ -48,6 +48,7 @@ final class provider_manager {
 
     /**
      * Resolve the discovery adapter for a provider code, preferring an injected override.
+     * @param string $providercode
      */
     public function get(string $providercode): provider_adapter_interface {
         if (isset($this->overrides[$providercode])) {

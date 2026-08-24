@@ -35,6 +35,8 @@ final class fake_vector_store implements \block_aiassistant\local\contract\vecto
 
     /**
      * Record that an index was created, without any real backend storage.
+     * @param stdClass $index
+     * @param int $dimension
      */
     public function create_index(stdClass $index, int $dimension): void {
         $this->indexcreated = true;
@@ -42,6 +44,8 @@ final class fake_vector_store implements \block_aiassistant\local\contract\vecto
 
     /**
      * Store chunk vectors in memory, keyed by chunk id.
+     * @param stdClass $index
+     * @param array $vectorsbychunkid
      */
     public function upsert(stdClass $index, array $vectorsbychunkid): void {
         $this->vectors += $vectorsbychunkid;
@@ -49,6 +53,8 @@ final class fake_vector_store implements \block_aiassistant\local\contract\vecto
 
     /**
      * Remove the given chunks' vectors from memory.
+     * @param stdClass $index
+     * @param array $chunkids
      */
     public function delete(stdClass $index, array $chunkids): void {
         foreach ($chunkids as $chunkid) {
@@ -58,6 +64,9 @@ final class fake_vector_store implements \block_aiassistant\local\contract\vecto
 
     /**
      * Brute-force cosine-similarity search over the in-memory vectors.
+     * @param stdClass $index
+     * @param array $queryvector
+     * @param int $topk
      */
     public function search(stdClass $index, array $queryvector, int $topk): array {
         $querynorm = sqrt(array_sum(array_map(static fn(float $v): float => $v * $v, $queryvector)));
@@ -79,6 +88,7 @@ final class fake_vector_store implements \block_aiassistant\local\contract\vecto
 
     /**
      * Clear all in-memory vectors.
+     * @param stdClass $index
      */
     public function drop_index(stdClass $index): void {
         $this->vectors = [];
@@ -86,6 +96,7 @@ final class fake_vector_store implements \block_aiassistant\local\contract\vecto
 
     /**
      * Check whether the connection is reachable and its credentials are valid.
+     * @param stdClass $index
      */
     public function health_check(stdClass $index): bool {
         return true;

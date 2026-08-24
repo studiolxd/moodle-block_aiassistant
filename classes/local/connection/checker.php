@@ -32,6 +32,8 @@ use context_system;
 final class checker {
     /**
      * Create the checker, optionally injecting its collaborators for tests.
+     * @param ?repository $repository
+     * @param ?provider_manager $providers
      */
     public function __construct(
         /** @var ?repository Connection repository. */
@@ -45,6 +47,7 @@ final class checker {
 
     /**
      * Check a connection's reachability and refresh its cached model catalogue.
+     * @param int $connectionid
      */
     public function check(int $connectionid): health_result {
         require_capability('block/aiassistant:managecredentials', context_system::instance());

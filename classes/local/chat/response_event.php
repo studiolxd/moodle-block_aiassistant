@@ -26,6 +26,7 @@ namespace block_aiassistant\local\chat;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class response_event {
+    /** @var string[] The event types a stream may emit. */
     public const TYPES = [
         'response.started', 'text.delta', 'usage.updated', 'response.completed',
         'response.cancelled', 'response.failed', 'tool_call.requested', 'tool_result.received',

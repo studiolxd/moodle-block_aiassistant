@@ -32,6 +32,7 @@ use GuzzleHttp\Exception\GuzzleException;
 abstract class base_embedding_adapter implements embedding_provider_interface {
     /**
      * Create the adapter, optionally injecting an HTTP client for tests.
+     * @param ?http_client $client
      */
     public function __construct(/** @var ?http_client Injected HTTP client, or null to create the default one. */
         protected ?http_client $client = null
@@ -83,9 +84,8 @@ abstract class base_embedding_adapter implements embedding_provider_interface {
      * Retry only network transport failures, provider rate limiting, and provider
      * server errors — the same categories the chat adapters retry.
      *
-     * @template T
-     * @param callable $attempt (callable(): T.)
-     * @return T
+     * @param callable $attempt Callable returning whatever the caller needs retried.
+     * @return mixed Whatever $attempt returned.
      */
     private function with_retries(callable $attempt) {
         $maxretries = max(0, (int) get_config('block_aiassistant', 'maxretries'));
@@ -103,6 +103,7 @@ abstract class base_embedding_adapter implements embedding_provider_interface {
 
     /**
      * Whether a sanitised remote exception represents a transient failure worth retrying.
+     * @param remote_exception $exception
      */
     private function is_retryable(remote_exception $exception): bool {
         if ($exception->errorcategory === 'transport') {

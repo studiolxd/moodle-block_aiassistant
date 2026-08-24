@@ -42,6 +42,7 @@ final class run_repository {
 
     /**
      * Create the repository, optionally injecting a conversation repository.
+     * @param ?repository $conversations
      */
     public function __construct(/** @var ?repository Conversation repository. */
         private ?repository $conversations = null
@@ -320,6 +321,11 @@ final class run_repository {
 
     /**
      * Close a run and its response message into their terminal states.
+     * @param stdClass $run
+     * @param string $runstatus
+     * @param string $messagestatus
+     * @param array $payload
+     * @param int $now
      */
     private function finish(stdClass $run, string $runstatus, string $messagestatus, array $payload, int $now): void {
         global $DB;
@@ -365,6 +371,9 @@ final class run_repository {
 
     /**
      * Persist normalised token usage for a run, from its terminal event payload.
+     * @param stdClass $run
+     * @param array $payload
+     * @param int $now
      */
     private function save_usage(stdClass $run, array $payload, int $now): void {
         global $DB;
@@ -425,6 +434,7 @@ final class run_repository {
 
     /**
      * Fetch a run's draft response message, which is still safe to mutate.
+     * @param stdClass $run
      */
     private function get_mutable_response(stdClass $run): stdClass {
         global $DB;
@@ -441,6 +451,14 @@ final class run_repository {
 
     /**
      * Insert a new message row at the next sequence position.
+     * @param int $conversationid
+     * @param int $sequence
+     * @param string $role
+     * @param string $status
+     * @param string $text
+     * @param ?int $createdby
+     * @param ?int $parentmessageid
+     * @param int $now
      */
     private function insert_message(
         int $conversationid,
@@ -466,6 +484,14 @@ final class run_repository {
 
     /**
      * Insert a message and its versioned content block in one call.
+     * @param int $conversationid
+     * @param int $sequence
+     * @param string $role
+     * @param string $status
+     * @param string $contentjson
+     * @param ?int $createdby
+     * @param ?int $parentmessageid
+     * @param int $now
      */
     private function insert_message_content(
         int $conversationid,
@@ -617,6 +643,8 @@ final class run_repository {
 
     /**
      * Throw if the given connection is missing, disabled, or outside the context's reach.
+     * @param int $connectionid
+     * @param int $contextid
      */
     private function require_connection_available(int $connectionid, int $contextid): void {
         global $DB;
@@ -642,6 +670,9 @@ final class run_repository {
 
     /**
      * Throw if the caller-supplied idempotency key, message text, or model code is malformed.
+     * @param string $clientrequestid
+     * @param string $text
+     * @param string $modelcode
      */
     private function validate_start_data(string $clientrequestid, string $text, string $modelcode): void {
         if (!preg_match('/^[A-Za-z0-9._:-]{1,64}$/', $clientrequestid)) {
@@ -654,6 +685,7 @@ final class run_repository {
 
     /**
      * Encode a config snapshot as JSON, redacting anything credential-shaped first.
+     * @param array $snapshot
      */
     private function encode_snapshot(array $snapshot): string {
         return json_encode(
@@ -685,6 +717,8 @@ final class run_repository {
 
     /**
      * Sanitise a caller-supplied identifier to a safe charset and length, or null if empty.
+     * @param mixed $value
+     * @param int $maxlength
      */
     private function clean_identifier(mixed $value, int $maxlength): ?string {
         if (!is_scalar($value) || trim((string) $value) === '') {
@@ -695,6 +729,8 @@ final class run_repository {
 
     /**
      * Whether a run's terminal status and an incoming event type describe the same outcome.
+     * @param string $status
+     * @param string $eventtype
      */
     private function is_same_terminal_event(string $status, string $eventtype): bool {
         return ($status === 'completed' && $eventtype === 'response.completed')

@@ -46,6 +46,7 @@ final class chat_provider_manager {
 
     /**
      * Resolve the chat provider adapter for a provider code.
+     * @param string $providercode
      */
     public function get(string $providercode): chat_provider_interface {
         if (!isset($this->providers[$providercode])) {

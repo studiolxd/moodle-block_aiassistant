@@ -37,6 +37,8 @@ final class anthropic_adapter extends base_adapter {
 
     /**
      * List the provider's available chat models.
+     * @param stdClass $connection
+     * @param string $apikey
      */
     public function list_models(stdClass $connection, string $apikey): array {
         $response = $this->get_json('https://api.anthropic.com/v1/models?limit=1000', [
