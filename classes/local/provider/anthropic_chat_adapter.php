@@ -36,10 +36,16 @@ use stdClass;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class anthropic_chat_adapter extends base_chat_adapter {
+    /**
+     * Return this adapter's provider code.
+     */
     public function get_provider_code(): string {
         return 'anthropic';
     }
 
+    /**
+     * Generate a buffered chat response.
+     */
     public function create_response(stdClass $connection, string $apikey, chat_request $request): chat_response {
         $data = $this->post_json(
             'https://api.anthropic.com/v1/messages',
@@ -49,6 +55,9 @@ final class anthropic_chat_adapter extends base_chat_adapter {
         return $this->normalise_response($data, $request);
     }
 
+    /**
+     * Stream a chat response as normalised, ordered provider events.
+     */
     public function stream_response(
         stdClass $connection,
         string $apikey,

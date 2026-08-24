@@ -30,8 +30,14 @@ use stdClass;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 interface chat_provider_interface {
+    /**
+     * Return this adapter's provider code.
+     */
     public function get_provider_code(): string;
 
+    /**
+     * Generate a buffered chat response.
+     */
     public function create_response(stdClass $connection, string $apikey, chat_request $request): chat_response;
 
     /**

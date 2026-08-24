@@ -26,7 +26,13 @@ namespace block_aiassistant\local\contract;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 interface cancellation_interface {
+    /**
+     * Whether cancellation has been requested.
+     */
     public function is_cancelled(): bool;
 
+    /**
+     * Throw if cancellation has been requested.
+     */
     public function throw_if_cancelled(): void;
 }

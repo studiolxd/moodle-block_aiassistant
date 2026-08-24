@@ -309,10 +309,16 @@ final class fake_embedding_provider implements embedding_provider_interface {
     ) {
     }
 
+    /**
+     * Return this adapter's provider code.
+     */
     public function get_provider_code(): string {
         return 'openai';
     }
 
+    /**
+     * Generate embedding vectors for the given texts.
+     */
     public function embed(stdClass $connection, string $apikey, string $model, array $texts): array {
         $vectors = array_map(fn(string $text): array => $this->vectorsbytext[$text]
             ?? throw new \coding_exception('Unexpected embedding input: ' . $text), $texts);
@@ -365,6 +371,9 @@ final class fake_vector_store implements \block_aiassistant\local\contract\vecto
         $this->vectors = [];
     }
 
+    /**
+     * Check whether the connection is reachable and its credentials are valid.
+     */
     public function health_check(stdClass $index): bool {
         return true;
     }

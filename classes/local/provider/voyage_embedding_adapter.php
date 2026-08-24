@@ -28,10 +28,16 @@ use stdClass;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class voyage_embedding_adapter extends base_embedding_adapter {
+    /**
+     * Return this adapter's provider code.
+     */
     public function get_provider_code(): string {
         return 'voyage';
     }
 
+    /**
+     * Generate embedding vectors for the given texts.
+     */
     public function embed(stdClass $connection, string $apikey, string $model, array $texts): array {
         $data = $this->post_json('https://api.voyageai.com/v1/embeddings', [
             'Authorization' => 'Bearer ' . $apikey,

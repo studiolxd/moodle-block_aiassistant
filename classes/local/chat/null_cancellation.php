@@ -28,10 +28,16 @@ use block_aiassistant\local\contract\cancellation_interface;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class null_cancellation implements cancellation_interface {
+    /**
+     * Whether cancellation has been requested.
+     */
     public function is_cancelled(): bool {
         return false;
     }
 
+    /**
+     * Throw if cancellation has been requested.
+     */
     public function throw_if_cancelled(): void {
     }
 }

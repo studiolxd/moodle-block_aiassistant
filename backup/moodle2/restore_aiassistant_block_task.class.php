@@ -30,25 +30,43 @@ require_once($CFG->dirroot . '/blocks/aiassistant/backup/moodle2/restore_aiassis
  * Specialised restore task for the aiassistant block.
  */
 class restore_aiassistant_block_task extends restore_block_task {
+    /**
+     * No block-specific backup settings; the default block settings suffice.
+     */
     protected function define_my_settings() {
     }
 
+    /**
+     * Register this task's structure step.
+     */
     protected function define_my_steps() {
         $this->add_step(new restore_aiassistant_block_structure_step('aiassistant_structure', 'aiassistant.xml'));
     }
 
+    /**
+     * This block stores no file areas of its own on the block instance.
+     */
     public function get_fileareas() {
         return ['knowledgedoc', 'avatar'];
     }
 
+    /**
+     * The block's configdata has no encoded (base64) attributes.
+     */
     public function get_configdata_encoded_attributes() {
         return [];
     }
 
+    /**
+     * No restored content needs link decoding.
+     */
     public static function define_decode_contents() {
         return [];
     }
 
+    /**
+     * No restored content needs link decoding rules.
+     */
     public static function define_decode_rules() {
         return [];
     }

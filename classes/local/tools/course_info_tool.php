@@ -28,15 +28,24 @@ use context;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class course_info_tool extends course_scoped_tool {
+    /**
+     * Return the tool's stable machine name sent to the provider.
+     */
     public function get_name(): string {
         return 'course_info';
     }
 
+    /**
+     * Return the tool's natural-language description guiding provider tool selection.
+     */
     public function get_description(): string {
         return 'Get the current course name, summary, and the sections and activities '
             . 'currently visible to the user.';
     }
 
+    /**
+     * Return the JSON schema describing this tool's accepted arguments.
+     */
     public function get_parameters_schema(): array {
         return ['type' => 'object', 'properties' => new \stdClass(), 'additionalProperties' => false];
     }

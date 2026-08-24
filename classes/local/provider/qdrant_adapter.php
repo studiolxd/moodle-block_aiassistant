@@ -31,6 +31,9 @@ use stdClass;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class qdrant_adapter extends base_adapter {
+    /**
+     * Return this adapter's provider code.
+     */
     public function get_provider_code(): string {
         return 'qdrant';
     }
@@ -45,6 +48,9 @@ final class qdrant_adapter extends base_adapter {
         return [];
     }
 
+    /**
+     * Check whether the connection is reachable and its credentials are valid.
+     */
     public function health_check(stdClass $connection, string $apikey): health_result {
         $options = json_decode((string) $connection->nonsecretjson, true) ?: [];
         $endpoint = rtrim((string) ($options['endpoint'] ?? ''), '/');

@@ -75,16 +75,25 @@ final class checker_test extends advanced_testcase {
             'clearapikey' => 0,
         ]);
         $adapter = new class implements provider_adapter_interface {
+            /**
+             * Return this adapter's provider code.
+             */
             public function get_provider_code(): string {
                 return 'openai';
             }
 
+            /**
+             * List the provider's available chat models.
+             */
             public function list_models(stdClass $connection, string $apikey): array {
                 return [new model_descriptor('gpt-test', 'GPT Test', [
                     'chat' => ['available' => true],
                 ])];
             }
 
+            /**
+             * Check whether the connection is reachable and its credentials are valid.
+             */
             public function health_check(stdClass $connection, string $apikey): health_result {
                 return new health_result(true, $this->list_models($connection, $apikey));
             }
@@ -126,14 +135,23 @@ final class checker_test extends advanced_testcase {
             new model_descriptor('gemini-test', 'Gemini Test'),
         ]);
         $adapter = new class implements provider_adapter_interface {
+            /**
+             * Return this adapter's provider code.
+             */
             public function get_provider_code(): string {
                 return 'gemini';
             }
 
+            /**
+             * List the provider's available chat models.
+             */
             public function list_models(stdClass $connection, string $apikey): array {
                 return [];
             }
 
+            /**
+             * Check whether the connection is reachable and its credentials are valid.
+             */
             public function health_check(stdClass $connection, string $apikey): health_result {
                 return new health_result(false, [], 'http_401');
             }

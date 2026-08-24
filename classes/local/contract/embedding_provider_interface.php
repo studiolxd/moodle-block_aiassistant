@@ -28,6 +28,9 @@ use stdClass;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 interface embedding_provider_interface {
+    /**
+     * Return this adapter's provider code.
+     */
     public function get_provider_code(): string;
 
     /**

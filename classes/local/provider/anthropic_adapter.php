@@ -28,10 +28,16 @@ use stdClass;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class anthropic_adapter extends base_adapter {
+    /**
+     * Return this adapter's provider code.
+     */
     public function get_provider_code(): string {
         return 'anthropic';
     }
 
+    /**
+     * List the provider's available chat models.
+     */
     public function list_models(stdClass $connection, string $apikey): array {
         $response = $this->get_json('https://api.anthropic.com/v1/models?limit=1000', [
             'x-api-key' => $apikey,

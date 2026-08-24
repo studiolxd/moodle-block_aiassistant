@@ -381,10 +381,16 @@ final class chat_adapters_test extends advanced_testcase {
 
     public function test_stream_cancellation_is_a_safe_terminal_event(): void {
         $cancellation = new class implements cancellation_interface {
+            /**
+             * Whether cancellation has been requested.
+             */
             public function is_cancelled(): bool {
                 return true;
             }
 
+            /**
+             * Throw if cancellation has been requested.
+             */
             public function throw_if_cancelled(): void {
                 throw new cancelled_exception('cancelled');
             }

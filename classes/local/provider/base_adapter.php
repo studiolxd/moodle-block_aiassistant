@@ -37,6 +37,9 @@ abstract class base_adapter implements provider_adapter_interface {
         $this->client = $client ?? new http_client();
     }
 
+    /**
+     * Check whether the connection is reachable and its credentials are valid.
+     */
     public function health_check(stdClass $connection, string $apikey): health_result {
         try {
             $models = $this->list_models($connection, $apikey);

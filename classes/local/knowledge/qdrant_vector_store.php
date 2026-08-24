@@ -130,6 +130,9 @@ final class qdrant_vector_store implements vector_store_interface {
         $DB->delete_records('block_aiassistant_vector', ['indexid' => $index->id]);
     }
 
+    /**
+     * Check whether the connection is reachable and its credentials are valid.
+     */
     public function health_check(stdClass $index): bool {
         try {
             $this->request('GET', '/collections');

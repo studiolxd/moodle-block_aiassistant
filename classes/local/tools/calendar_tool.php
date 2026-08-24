@@ -28,15 +28,24 @@ use context;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class calendar_tool extends course_scoped_tool {
+    /**
+     * Return the tool's stable machine name sent to the provider.
+     */
     public function get_name(): string {
         return 'calendar_events';
     }
 
+    /**
+     * Return the tool's natural-language description guiding provider tool selection.
+     */
     public function get_description(): string {
         return 'List the user\'s upcoming calendar events and due dates for the current '
             . 'course over a given number of days ahead (default 14, maximum 90).';
     }
 
+    /**
+     * Return the JSON schema describing this tool's accepted arguments.
+     */
     public function get_parameters_schema(): array {
         return [
             'type' => 'object',

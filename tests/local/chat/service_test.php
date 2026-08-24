@@ -483,10 +483,16 @@ final class test_chat_provider implements chat_provider_interface {
     ) {
     }
 
+    /**
+     * Return this adapter's provider code.
+     */
     public function get_provider_code(): string {
         return 'openai';
     }
 
+    /**
+     * Generate a buffered chat response.
+     */
     public function create_response(stdClass $connection, string $apikey, chat_request $request): chat_response {
         $this->bufferedcalls++;
         $this->lastapikey = $apikey;
@@ -503,6 +509,9 @@ final class test_chat_provider implements chat_provider_interface {
         );
     }
 
+    /**
+     * Stream a chat response as normalised, ordered provider events.
+     */
     public function stream_response(
         stdClass $connection,
         string $apikey,
@@ -533,10 +542,16 @@ final class test_tool_calling_provider implements chat_provider_interface {
     /** @var chat_request[] */
     public array $requests = [];
 
+    /**
+     * Return this adapter's provider code.
+     */
     public function get_provider_code(): string {
         return 'openai';
     }
 
+    /**
+     * Generate a buffered chat response.
+     */
     public function create_response(stdClass $connection, string $apikey, chat_request $request): chat_response {
         $this->bufferedcalls++;
         $this->requests[] = $request;
@@ -559,6 +574,9 @@ final class test_tool_calling_provider implements chat_provider_interface {
         );
     }
 
+    /**
+     * Stream a chat response as normalised, ordered provider events.
+     */
     public function stream_response(
         stdClass $connection,
         string $apikey,
@@ -591,10 +609,16 @@ final class test_knowledge_tool_provider implements chat_provider_interface {
     /** @var int Number of buffered create_response() calls made. */
     public int $bufferedcalls = 0;
 
+    /**
+     * Return this adapter's provider code.
+     */
     public function get_provider_code(): string {
         return 'openai';
     }
 
+    /**
+     * Generate a buffered chat response.
+     */
     public function create_response(stdClass $connection, string $apikey, chat_request $request): chat_response {
         $this->bufferedcalls++;
         if ($this->bufferedcalls === 1) {
@@ -622,6 +646,9 @@ final class test_knowledge_tool_provider implements chat_provider_interface {
         );
     }
 
+    /**
+     * Stream a chat response as normalised, ordered provider events.
+     */
     public function stream_response(
         stdClass $connection,
         string $apikey,
@@ -647,10 +674,16 @@ final class test_embedding_provider implements embedding_provider_interface {
     ) {
     }
 
+    /**
+     * Return this adapter's provider code.
+     */
     public function get_provider_code(): string {
         return 'openai';
     }
 
+    /**
+     * Generate embedding vectors for the given texts.
+     */
     public function embed(stdClass $connection, string $apikey, string $model, array $texts): array {
         $vectors = array_map(fn(string $text): array => $this->vectorsbytext[$text]
             ?? throw new \coding_exception('Unexpected embedding input: ' . $text), $texts);
