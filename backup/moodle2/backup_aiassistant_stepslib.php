@@ -39,6 +39,9 @@
  * restored source files.
  */
 class backup_aiassistant_block_structure_step extends backup_block_structure_step {
+    /**
+     * Build the XML structure for this placement, and its assistant's data when it is course-owned.
+     */
     protected function define_structure() {
         global $DB;
 
@@ -154,6 +157,9 @@ class backup_aiassistant_block_structure_step extends backup_block_structure_ste
         return $scope;
     }
 
+    /**
+     * Attach the given scope's own row as the data source for a scope XML branch.
+     */
     private function set_scope_branch_source(backup_nested_element $scope, int $scopeid): void {
         global $DB;
 

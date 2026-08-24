@@ -52,6 +52,9 @@ final class grades_tool extends course_scoped_tool {
         return ['type' => 'object', 'properties' => new \stdClass(), 'additionalProperties' => false];
     }
 
+    /**
+     * Return the acting user's own grades for the course.
+     */
     public function execute(context $context, int $userid, array $arguments): array {
         global $CFG;
         require_once($CFG->libdir . '/gradelib.php');

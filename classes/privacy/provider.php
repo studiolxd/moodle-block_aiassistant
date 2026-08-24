@@ -185,6 +185,9 @@ final class provider implements \core_privacy\local\metadata\provider, \core_pri
         }
     }
 
+    /**
+     * Delete one user's conversations and usage, and anonymise their audit records, in a context.
+     */
     private static function delete_for_user_in_context(context $context, int $userid): void {
         global $DB;
 
@@ -202,6 +205,9 @@ final class provider implements \core_privacy\local\metadata\provider, \core_pri
         ]);
     }
 
+    /**
+     * Export one user's conversations and their messages in a context.
+     */
     private static function export_conversations(context $context, int $userid): void {
         global $DB;
 
@@ -253,6 +259,9 @@ final class provider implements \core_privacy\local\metadata\provider, \core_pri
         };
     }
 
+    /**
+     * Export one user's normalised token usage records in a context.
+     */
     private static function export_usage(context $context, int $userid): void {
         global $DB;
 
@@ -275,6 +284,9 @@ final class provider implements \core_privacy\local\metadata\provider, \core_pri
         );
     }
 
+    /**
+     * Export one user's security audit records in a context.
+     */
     private static function export_audit(context $context, int $userid): void {
         global $DB;
 

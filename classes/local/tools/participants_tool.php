@@ -50,6 +50,9 @@ final class participants_tool extends course_scoped_tool {
         return ['type' => 'object', 'properties' => new \stdClass(), 'additionalProperties' => false];
     }
 
+    /**
+     * Return the course's enrolled participants visible to the acting user.
+     */
     public function execute(context $context, int $userid, array $arguments): array {
         $course = $this->resolve_course($context);
         if (!$course) {

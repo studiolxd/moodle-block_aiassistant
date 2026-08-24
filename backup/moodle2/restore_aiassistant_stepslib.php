@@ -61,6 +61,9 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
     /** @var array<int, int> New doc id => highest versionno seen so far, to pick currentversion. */
     private $doccurrentversion = [];
 
+    /**
+     * Register every XML element this step can restore, for the block and both its scopes.
+     */
     protected function define_structure() {
         $prefix = '/block/block_aiassistant';
 
@@ -86,10 +89,16 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
         return $paths;
     }
 
+    /**
+     * Buffer the placement row; it is materialised in after_execute() once ids are known.
+     */
     protected function process_aia_placement($data): void {
         $this->placementdata = (object) $data;
     }
 
+    /**
+     * Resolve or clone the assistant referenced by this placement, per its saved mode.
+     */
     protected function process_aia_assistantref($data): void {
         global $DB;
 
@@ -169,11 +178,17 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
         ]);
     }
 
+    /**
+     * Restore the placement's own configuration scope row.
+     */
     protected function process_aia_pscope($data): void {
         $newscopeid = $this->create_scope($data);
         $this->set_mapping('aia_pscope', $data['id'], $newscopeid);
     }
 
+    /**
+     * Restore the (cloned) assistant's own configuration scope row and wire it to the assistant.
+     */
     protected function process_aia_ascope($data): void {
         global $DB;
 
@@ -192,6 +207,9 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
         }
     }
 
+    /**
+     * Insert a new configuration scope row with a placeholder parent, patched later.
+     */
     private function create_scope(array $data): int {
         global $DB;
 
@@ -207,14 +225,23 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
         ]);
     }
 
+    /**
+     * Restore a chat/knowledge binding row on the placement scope.
+     */
     protected function process_aia_pbinding($data): void {
         $this->create_binding((array) $data, 'aia_pscope');
     }
 
+    /**
+     * Restore a chat/knowledge binding row on the assistant scope.
+     */
     protected function process_aia_abinding($data): void {
         $this->create_binding((array) $data, 'aia_ascope');
     }
 
+    /**
+     * Insert a binding row, dropping a connection reference that no longer exists on this site.
+     */
     private function create_binding(array $data, string $scopemapping): void {
         global $DB;
 
@@ -246,14 +273,23 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
         ]);
     }
 
+    /**
+     * Restore an explicit setting row on the placement scope.
+     */
     protected function process_aia_psetting($data): void {
         $this->create_setting((array) $data, 'aia_pscope');
     }
 
+    /**
+     * Restore an explicit setting row on the assistant scope.
+     */
     protected function process_aia_asetting($data): void {
         $this->create_setting((array) $data, 'aia_ascope');
     }
 
+    /**
+     * Insert a setting row against the given scope mapping.
+     */
     private function create_setting(array $data, string $scopemapping): void {
         global $DB;
 
@@ -266,16 +302,25 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
         ]);
     }
 
+    /**
+     * Restore the placement's overlay knowledge base row.
+     */
     protected function process_aia_pkbase($data): void {
         $newid = $this->create_kbase((array) $data, 'aia_pscope');
         $this->set_mapping('aia_pkbase', $data['id'], $newid);
     }
 
+    /**
+     * Restore the assistant's base knowledge base row.
+     */
     protected function process_aia_akbase($data): void {
         $newid = $this->create_kbase((array) $data, 'aia_ascope');
         $this->set_mapping('aia_akbase', $data['id'], $newid);
     }
 
+    /**
+     * Insert a knowledge base row against the given scope mapping.
+     */
     private function create_kbase(array $data, string $scopemapping): int {
         global $DB;
 
@@ -289,16 +334,25 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
         ]);
     }
 
+    /**
+     * Restore a logical document row in the placement's overlay knowledge base.
+     */
     protected function process_aia_pdoc($data): void {
         $newid = $this->create_doc((array) $data, 'aia_pkbase');
         $this->set_mapping('aia_pdoc', $data['id'], $newid, false, null);
     }
 
+    /**
+     * Restore a logical document row in the assistant's base knowledge base.
+     */
     protected function process_aia_adoc($data): void {
         $newid = $this->create_doc((array) $data, 'aia_akbase');
         $this->set_mapping('aia_adoc', $data['id'], $newid, false, null);
     }
 
+    /**
+     * Insert a document row, always starting pending and with no current version yet.
+     */
     private function create_doc(array $data, string $kbasemapping): int {
         global $DB;
 
@@ -322,10 +376,16 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
         return '_' . $this->task->get_blockid();
     }
 
+    /**
+     * Restore a document version row and its file for the placement's overlay knowledge base.
+     */
     protected function process_aia_pdocver($data): void {
         $this->create_docver((array) $data, 'aia_pdoc', 'aia_pdocver_placement' . $this->file_mapping_suffix(), true, null);
     }
 
+    /**
+     * Restore a document version row and its file for the assistant's base knowledge base.
+     */
     protected function process_aia_adocver($data): void {
         $oldassistantcontextid = $this->assistantref ? (int) $this->assistantref->oldcontextid : null;
         $this->create_docver(
@@ -337,6 +397,9 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
         );
     }
 
+    /**
+     * Insert a document version row, restore its file, and queue it for re-indexing.
+     */
     private function create_docver(
         array $data,
         string $docmapping,
@@ -376,6 +439,9 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
         \core\task\manager::queue_adhoc_task($task, true);
     }
 
+    /**
+     * Restore knowledge/avatar files, finalise the assistant's status, and create the placement.
+     */
     protected function after_execute(): void {
         global $DB;
 

@@ -50,6 +50,9 @@ final class course_info_tool extends course_scoped_tool {
         return ['type' => 'object', 'properties' => new \stdClass(), 'additionalProperties' => false];
     }
 
+    /**
+     * Return the course's name, summary, and section structure.
+     */
     public function execute(context $context, int $userid, array $arguments): array {
         $course = $this->resolve_course($context);
         if (!$course) {

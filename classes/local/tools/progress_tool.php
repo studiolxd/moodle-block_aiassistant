@@ -50,6 +50,9 @@ final class progress_tool extends course_scoped_tool {
         return ['type' => 'object', 'properties' => new \stdClass(), 'additionalProperties' => false];
     }
 
+    /**
+     * Return the acting user's own course completion progress.
+     */
     public function execute(context $context, int $userid, array $arguments): array {
         global $CFG;
         require_once($CFG->libdir . '/completionlib.php');

@@ -59,6 +59,9 @@ final class calendar_tool extends course_scoped_tool {
         ];
     }
 
+    /**
+     * Return the course's upcoming calendar events visible to the acting user.
+     */
     public function execute(context $context, int $userid, array $arguments): array {
         global $CFG;
         require_once($CFG->dirroot . '/calendar/lib.php');
