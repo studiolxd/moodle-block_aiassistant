@@ -22,12 +22,12 @@ use block_aiassistant\local\knowledge\indexer;
 use core\task\adhoc_task;
 
 /**
-      * Extract, chunk, embed, and index one knowledge document version.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * Extract, chunk, embed, and index one knowledge document version.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class process_document_task extends adhoc_task {
     public function execute(): void {
         $documentversionid = (int) ($this->get_custom_data()->documentversionid ?? 0);

@@ -16,10 +16,6 @@
 
 /**
  * Create the root configuration scope after XMLDB has created the tables.
- *
- * @package    block_aiassistant
- * @copyright  2026 StudioLXD
- * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 function xmldb_block_aiassistant_install(): void {
     global $DB;

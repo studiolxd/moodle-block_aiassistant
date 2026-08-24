@@ -25,12 +25,12 @@ use block_aiassistant\local\conversation\run_repository;
 use context_course;
 
 /**
-      * Conversation state external API tests.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * Conversation state external API tests.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class get_conversation_state_test extends advanced_testcase {
     /** The API returns only the current user's navigation and completed history. */
     public function test_returns_owned_conversation_state(): void {

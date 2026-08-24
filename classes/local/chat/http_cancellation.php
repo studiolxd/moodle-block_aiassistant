@@ -21,12 +21,12 @@ namespace block_aiassistant\local\chat;
 use block_aiassistant\local\contract\cancellation_interface;
 
 /**
-      * Cancels provider reads when the browser closes the streaming response.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * Cancels provider reads when the browser closes the streaming response.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class http_cancellation implements cancellation_interface {
     public function is_cancelled(): bool {
         return connection_aborted() !== 0;

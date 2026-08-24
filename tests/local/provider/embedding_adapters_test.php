@@ -24,12 +24,12 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 
 /**
-      * Contract fixtures for provider-neutral embedding adapters.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * Contract fixtures for provider-neutral embedding adapters.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class embedding_adapters_test extends advanced_testcase {
     public function test_openai_embeddings_are_normalised_and_reordered(): void {
         $mock = new MockHandler([new Response(200, [], json_encode([

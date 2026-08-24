@@ -21,12 +21,12 @@ namespace block_aiassistant\local\provider;
 use block_aiassistant\local\contract\chat_provider_interface;
 
 /**
-      * Resolve chat generation adapters by stable provider code.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * Resolve chat generation adapters by stable provider code.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class chat_provider_manager {
     /** @var array<string, chat_provider_interface> */
     private array $providers;

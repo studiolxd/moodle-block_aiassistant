@@ -24,12 +24,12 @@ use moodle_url;
 use stdClass;
 
 /**
-      * Build the shared Mustache context for every chat presentation mode.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * Build the shared Mustache context for every chat presentation mode.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class chat_view {
     /**
      * @param stdClass $placement

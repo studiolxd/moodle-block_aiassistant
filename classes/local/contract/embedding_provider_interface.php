@@ -21,12 +21,12 @@ namespace block_aiassistant\local\contract;
 use stdClass;
 
 /**
-      * Provider-neutral text embedding contract for the portable RAG pipeline.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * Provider-neutral text embedding contract for the portable RAG pipeline.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 interface embedding_provider_interface {
     public function get_provider_code(): string;
 

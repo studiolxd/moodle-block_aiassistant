@@ -29,12 +29,12 @@ use block_aiassistant\local\contract\cancellation_interface;
 use stdClass;
 
 /**
-      * OpenAI Responses API adapter.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * OpenAI Responses API adapter.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class openai_chat_adapter extends base_chat_adapter {
     public function get_provider_code(): string {
         return 'openai';

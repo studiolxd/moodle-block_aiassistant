@@ -27,12 +27,12 @@ use core\http_client;
 use GuzzleHttp\Exception\GuzzleException;
 
 /**
-      * Shared safe HTTP behaviour for content generation adapters.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * Shared safe HTTP behaviour for content generation adapters.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 abstract class base_chat_adapter implements chat_provider_interface {
     public function __construct(protected ?http_client $client = null) {
         $this->client = $client ?? new http_client();

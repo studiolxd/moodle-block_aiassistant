@@ -23,12 +23,12 @@ use block_aiassistant\local\chat\response_event;
 use context_course;
 
 /**
-      * Conversation, message, run, and usage persistence tests.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * Conversation, message, run, and usage persistence tests.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class repositories_test extends advanced_testcase {
     /** Conversations carry ownership, placement isolation, and configured retention. */
     public function test_conversation_creation_and_listing(): void {

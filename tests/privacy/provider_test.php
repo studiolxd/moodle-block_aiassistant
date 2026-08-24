@@ -30,12 +30,12 @@ use core_privacy\local\request\writer;
 use core_privacy\tests\provider_testcase;
 
 /**
-      * Privacy API export and erasure tests.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * Privacy API export and erasure tests.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class provider_test extends provider_testcase {
     /** A user's conversation context is discoverable and exports its content. */
     public function test_get_contexts_for_userid_and_export(): void {

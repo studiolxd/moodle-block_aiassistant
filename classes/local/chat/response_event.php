@@ -19,12 +19,12 @@ declare(strict_types=1);
 namespace block_aiassistant\local\chat;
 
 /**
-      * One ordered event emitted by a provider stream.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * One ordered event emitted by a provider stream.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class response_event {
     public const TYPES = [
         'response.started', 'text.delta', 'usage.updated', 'response.completed',

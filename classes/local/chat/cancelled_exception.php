@@ -19,11 +19,11 @@ declare(strict_types=1);
 namespace block_aiassistant\local\chat;
 
 /**
-      * Safe internal signal for a cooperatively cancelled stream.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * Safe internal signal for a cooperatively cancelled stream.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class cancelled_exception extends \RuntimeException {
 }

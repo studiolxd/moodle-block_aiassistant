@@ -21,12 +21,12 @@ namespace block_aiassistant\local\chat;
 use stdClass;
 
 /**
-      * A durable run and its provider-neutral stream.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * A durable run and its provider-neutral stream.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class stream_execution {
     /**
      * @param stdClass $run

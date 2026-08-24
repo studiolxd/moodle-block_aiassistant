@@ -24,12 +24,12 @@ use context_course;
 use context_system;
 
 /**
-      * Built-in read tool tests against a real course, run, and grade fixture.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * Built-in read tool tests against a real course, run, and grade fixture.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class registry_test extends advanced_testcase {
     /** The registry resolves every known tool name and drops unknown ones. */
     public function test_registry_resolves_known_tools_only(): void {

@@ -19,12 +19,12 @@ declare(strict_types=1);
 namespace block_aiassistant\local\chat;
 
 /**
-      * Completed normalised response.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * Completed normalised response.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class chat_response {
     /**
      * @param string $providerrequestid

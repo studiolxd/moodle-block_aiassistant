@@ -19,12 +19,12 @@ declare(strict_types=1);
 namespace block_aiassistant\local\contract;
 
 /**
-      * Cooperative cancellation boundary for provider streams.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * Cooperative cancellation boundary for provider streams.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 interface cancellation_interface {
     public function is_cancelled(): bool;
 

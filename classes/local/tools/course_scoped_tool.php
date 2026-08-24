@@ -22,12 +22,12 @@ use context;
 use stdClass;
 
 /**
-      * Shared helpers for tools that operate on the course containing the placement.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * Shared helpers for tools that operate on the course containing the placement.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 abstract class course_scoped_tool implements tool_interface {
     /**
      * Resolve the course record for the placement's context, or null outside a course.

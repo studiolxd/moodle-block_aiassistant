@@ -19,10 +19,6 @@
  *
  * @param int $oldversion Installed plugin version.
  * @return bool
- *
- * @package    block_aiassistant
- * @copyright  2026 StudioLXD
- * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 function xmldb_block_aiassistant_upgrade(int $oldversion): bool {
     global $DB;

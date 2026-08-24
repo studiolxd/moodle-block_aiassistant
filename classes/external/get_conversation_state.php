@@ -28,12 +28,12 @@ use core_external\external_single_structure;
 use core_external\external_value;
 
 /**
-      * Load the current user's conversation navigation and one message history.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * Load the current user's conversation navigation and one message history.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class get_conversation_state extends external_api {
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([

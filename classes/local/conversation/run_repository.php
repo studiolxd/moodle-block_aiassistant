@@ -27,12 +27,12 @@ use moodle_exception;
 use stdClass;
 
 /**
-      * Transactional lifecycle for one provider response execution.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * Transactional lifecycle for one provider response execution.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class run_repository {
     /** @var string[] Statuses that will never receive another event. */
     private const TERMINAL_STATUSES = ['completed', 'cancelled', 'failed'];

@@ -19,12 +19,12 @@ declare(strict_types=1);
 namespace block_aiassistant\local\knowledge;
 
 /**
-      * Splits extracted document text into overlapping, citable chunks.
-      *
-      * @package    block_aiassistant
-      * @copyright  2026 StudioLXD
-      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
-      */
+ * Splits extracted document text into overlapping, citable chunks.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 final class chunker {
     /** Rough characters-per-token ratio used only to size embedding batches. */
     private const CHARS_PER_TOKEN_ESTIMATE = 4;
