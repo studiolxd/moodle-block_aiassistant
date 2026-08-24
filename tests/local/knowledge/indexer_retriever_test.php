@@ -27,13 +27,16 @@ declare(strict_types=1);
 namespace block_aiassistant\local\knowledge;
 
 use advanced_testcase;
-use block_aiassistant\local\contract\embedding_provider_interface;
 use block_aiassistant\local\provider\embedding_provider_manager;
 use context_course;
 use context_user;
 use stdClass;
 
 defined('MOODLE_INTERNAL') || die();
+
+// Test doubles used only by this test case, one class per file per PSR-1.
+require_once(__DIR__ . '/fake_embedding_provider_fixture.php');
+require_once(__DIR__ . '/fake_vector_store_fixture.php');
 
 /**
  * End-to-end tests for the portable RAG pipeline: upload, index, and retrieve.
@@ -304,101 +307,3 @@ final class indexer_retriever_test extends advanced_testcase {
     }
 }
 
-/**
- * Deterministic embedding double keyed by exact input text.
- */
-final class fake_embedding_provider implements embedding_provider_interface {
-    /**
-     * Fake embedding provider returning a fixed vector for each known input text.
-     *
-     * @param array $vectorsbytext (array<string, float[]>.)
-     */
-    public function __construct(/** @var array Fixed embedding vector to return for each known input text. */
-        private array $vectorsbytext
-    ) {
-    }
-
-    /**
-     * Return this adapter's provider code.
-     */
-    public function get_provider_code(): string {
-        return 'openai';
-    }
-
-    /**
-     * Generate embedding vectors for the given texts.
-     */
-    public function embed(stdClass $connection, string $apikey, string $model, array $texts): array {
-        $vectors = array_map(fn(string $text): array => $this->vectorsbytext[$text]
-            ?? throw new \coding_exception('Unexpected embedding input: ' . $text), $texts);
-        return ['vectors' => $vectors, 'dimension' => count(reset($vectors))];
-    }
-}
-
-/**
- * In-memory double standing in for an external vector store (e.g. Qdrant) in tests.
- */
-final class fake_vector_store implements \block_aiassistant\local\contract\vector_store_interface {
-    /** @var bool Whether create_index() has been called. */
-    public bool $indexcreated = false;
-    /** @var array<int, float[]> */
-    public array $vectors = [];
-
-    /**
-     * Record that an index was created, without any real backend storage.
-     */
-    public function create_index(stdClass $index, int $dimension): void {
-        $this->indexcreated = true;
-    }
-
-    /**
-     * Store chunk vectors in memory, keyed by chunk id.
-     */
-    public function upsert(stdClass $index, array $vectorsbychunkid): void {
-        $this->vectors += $vectorsbychunkid;
-    }
-
-    /**
-     * Remove the given chunks' vectors from memory.
-     */
-    public function delete(stdClass $index, array $chunkids): void {
-        foreach ($chunkids as $chunkid) {
-            unset($this->vectors[$chunkid]);
-        }
-    }
-
-    /**
-     * Brute-force cosine-similarity search over the in-memory vectors.
-     */
-    public function search(stdClass $index, array $queryvector, int $topk): array {
-        $querynorm = sqrt(array_sum(array_map(static fn(float $v): float => $v * $v, $queryvector)));
-        $scored = [];
-        foreach ($this->vectors as $chunkid => $vector) {
-            $norm = sqrt(array_sum(array_map(static fn(float $v): float => $v * $v, $vector)));
-            if ($norm <= 0.0 || $querynorm <= 0.0) {
-                continue;
-            }
-            $dot = 0.0;
-            foreach ($vector as $position => $value) {
-                $dot += $value * $queryvector[$position];
-            }
-            $scored[$chunkid] = $dot / ($norm * $querynorm);
-        }
-        arsort($scored);
-        return array_slice($scored, 0, max(1, $topk), true);
-    }
-
-    /**
-     * Clear all in-memory vectors.
-     */
-    public function drop_index(stdClass $index): void {
-        $this->vectors = [];
-    }
-
-    /**
-     * Check whether the connection is reachable and its credentials are valid.
-     */
-    public function health_check(stdClass $index): bool {
-        return true;
-    }
-}

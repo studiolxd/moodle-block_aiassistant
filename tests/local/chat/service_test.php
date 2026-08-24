@@ -27,21 +27,23 @@ declare(strict_types=1);
 namespace block_aiassistant\local\chat;
 
 use advanced_testcase;
-use block_aiassistant\local\contract\cancellation_interface;
-use block_aiassistant\local\contract\chat_provider_interface;
-use block_aiassistant\local\contract\embedding_provider_interface;
 use block_aiassistant\local\conversation\message_content;
 use block_aiassistant\local\knowledge\indexer;
 use block_aiassistant\local\knowledge\repository as knowledge_repository;
 use block_aiassistant\local\knowledge\retriever;
 use block_aiassistant\local\provider\chat_provider_manager;
 use block_aiassistant\local\provider\embedding_provider_manager;
-use block_aiassistant\local\provider\remote_exception;
 use context_course;
 use context_user;
 use stdClass;
 
 defined('MOODLE_INTERNAL') || die();
+
+// Provider test doubles used only by this test case, one class per file per PSR-1.
+require_once(__DIR__ . '/test_chat_provider_fixture.php');
+require_once(__DIR__ . '/test_tool_calling_provider_fixture.php');
+require_once(__DIR__ . '/test_knowledge_tool_provider_fixture.php');
+require_once(__DIR__ . '/test_embedding_provider_fixture.php');
 
 /**
  * Application chat service tests with an in-memory provider boundary.
@@ -465,234 +467,5 @@ final class service_test extends advanced_testcase {
             $connectionid,
             $assistantid,
         ];
-    }
-}
-
-/**
- * Deterministic provider double used only at the contract boundary.
- */
-final class test_chat_provider implements chat_provider_interface {
-    /** @var int Number of buffered create_response() calls made. */
-    public int $bufferedcalls = 0;
-    /** @var int Number of stream_response() calls made. */
-    public int $streamcalls = 0;
-    /** @var string API key received by the most recent call. */
-    public string $lastapikey = '';
-    /** @var ?chat_request The chat_request received by the most recent call. */
-    public ?chat_request $lastrequest = null;
-
-    /**
-     * Fake chat provider that always fails, to test provider-error handling.
-     */
-    public function __construct(/** @var bool Whether the next call should throw to simulate a provider failure. */
-        private bool $fail = false
-    ) {
-    }
-
-    /**
-     * Return this adapter's provider code.
-     */
-    public function get_provider_code(): string {
-        return 'openai';
-    }
-
-    /**
-     * Generate a buffered chat response.
-     */
-    public function create_response(stdClass $connection, string $apikey, chat_request $request): chat_response {
-        $this->bufferedcalls++;
-        $this->lastapikey = $apikey;
-        $this->lastrequest = $request;
-        if ($this->fail) {
-            throw new remote_exception('transport');
-        }
-        return new chat_response(
-            'remote-buffered-1',
-            $request->model,
-            'Provider answer',
-            'stop',
-            new chat_usage(4, 2, 1, 0, ['region' => 'test'])
-        );
-    }
-
-    /**
-     * Stream a chat response as normalised, ordered provider events.
-     */
-    public function stream_response(
-        stdClass $connection,
-        string $apikey,
-        chat_request $request,
-        cancellation_interface $cancellation
-    ): \Traversable {
-        $this->streamcalls++;
-        $this->lastapikey = $apikey;
-        $this->lastrequest = $request;
-        yield new response_event('response.started', 0, ['providerrequestid' => 'remote-stream-1']);
-        yield new response_event('text.delta', 1, ['text' => 'Streamed answer']);
-        yield new response_event('usage.updated', 2, ['inputtokens' => 3, 'outputtokens' => 2]);
-        yield new response_event('response.completed', 3, [
-            'providerrequestid' => 'remote-stream-1',
-            'finishreason' => 'stop',
-        ]);
-    }
-}
-
-/**
- * Provider double that requests one tool call, then answers using its result.
- */
-final class test_tool_calling_provider implements chat_provider_interface {
-    /** @var int Number of buffered create_response() calls made. */
-    public int $bufferedcalls = 0;
-    /** @var int Number of stream_response() calls made. */
-    public int $streamcalls = 0;
-    /** @var chat_request[] */
-    public array $requests = [];
-
-    /**
-     * Return this adapter's provider code.
-     */
-    public function get_provider_code(): string {
-        return 'openai';
-    }
-
-    /**
-     * Generate a buffered chat response.
-     */
-    public function create_response(stdClass $connection, string $apikey, chat_request $request): chat_response {
-        $this->bufferedcalls++;
-        $this->requests[] = $request;
-        if ($this->bufferedcalls === 1) {
-            return new chat_response(
-                'remote-tool-1',
-                $request->model,
-                '',
-                'tool_call',
-                new chat_usage(4, 0, 0, 0, []),
-                [new chat_tool_call('call_progress_1', 'course_progress', [])]
-            );
-        }
-        return new chat_response(
-            'remote-tool-2',
-            $request->model,
-            'You are 0% done, keep going.',
-            'stop',
-            new chat_usage(6, 3, 0, 0, [])
-        );
-    }
-
-    /**
-     * Stream a chat response as normalised, ordered provider events.
-     */
-    public function stream_response(
-        stdClass $connection,
-        string $apikey,
-        chat_request $request,
-        cancellation_interface $cancellation
-    ): \Traversable {
-        $this->streamcalls++;
-        $this->requests[] = $request;
-        if ($this->streamcalls === 1) {
-            yield new response_event('response.started', 0, ['providerrequestid' => 'remote-tool-stream-1']);
-            yield new response_event('tool_call.requested', 1, [
-                'toolcalls' => [['id' => 'call_progress_1', 'name' => 'course_progress', 'arguments' => []]],
-            ]);
-            return;
-        }
-        yield new response_event('response.started', 0, ['providerrequestid' => 'remote-tool-stream-2']);
-        yield new response_event('text.delta', 1, ['text' => 'You are 0% done, keep going.']);
-        yield new response_event('usage.updated', 2, ['inputtokens' => 6, 'outputtokens' => 3]);
-        yield new response_event('response.completed', 3, [
-            'providerrequestid' => 'remote-tool-stream-2',
-            'finishreason' => 'stop',
-        ]);
-    }
-}
-
-/**
- * Provider double that requests the knowledge base search tool, then answers using its result.
- */
-final class test_knowledge_tool_provider implements chat_provider_interface {
-    /** @var int Number of buffered create_response() calls made. */
-    public int $bufferedcalls = 0;
-
-    /**
-     * Return this adapter's provider code.
-     */
-    public function get_provider_code(): string {
-        return 'openai';
-    }
-
-    /**
-     * Generate a buffered chat response.
-     */
-    public function create_response(stdClass $connection, string $apikey, chat_request $request): chat_response {
-        $this->bufferedcalls++;
-        if ($this->bufferedcalls === 1) {
-            $lastuser = null;
-            foreach ($request->messages as $message) {
-                if ($message->role === 'user') {
-                    $lastuser = $message->text;
-                }
-            }
-            return new chat_response(
-                'remote-knowledge-1',
-                $request->model,
-                '',
-                'tool_call',
-                new chat_usage(4, 0, 0, 0, []),
-                [new chat_tool_call('call_kb_1', 'search_knowledge_base', ['query' => $lastuser ?? ''])]
-            );
-        }
-        return new chat_response(
-            'remote-knowledge-2',
-            $request->model,
-            'The enrolment key is moodle-rocks.',
-            'stop',
-            new chat_usage(6, 4, 0, 0, [])
-        );
-    }
-
-    /**
-     * Stream a chat response as normalised, ordered provider events.
-     */
-    public function stream_response(
-        stdClass $connection,
-        string $apikey,
-        chat_request $request,
-        cancellation_interface $cancellation
-    ): \Traversable {
-        throw new \coding_exception('not used by this test');
-        yield;
-    }
-}
-
-/**
- * Deterministic embedding double keyed by exact input text.
- */
-final class test_embedding_provider implements embedding_provider_interface {
-    /**
-     * Fake embedding provider returning a fixed vector for each known input text.
-     *
-     * @param array $vectorsbytext (array<string, float[]>.)
-     */
-    public function __construct(/** @var array Fixed embedding vector to return for each known input text. */
-        private array $vectorsbytext
-    ) {
-    }
-
-    /**
-     * Return this adapter's provider code.
-     */
-    public function get_provider_code(): string {
-        return 'openai';
-    }
-
-    /**
-     * Generate embedding vectors for the given texts.
-     */
-    public function embed(stdClass $connection, string $apikey, string $model, array $texts): array {
-        $vectors = array_map(fn(string $text): array => $this->vectorsbytext[$text]
-            ?? throw new \coding_exception('Unexpected embedding input: ' . $text), $texts);
-        return ['vectors' => $vectors, 'dimension' => count(reset($vectors))];
     }
 }
