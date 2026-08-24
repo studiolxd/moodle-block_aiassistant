@@ -33,7 +33,9 @@ final class cleanup_task extends \core\task\scheduled_task {
         return get_string('task:cleanup', 'block_aiassistant');
     }
 
-    /** Purge expired conversations and prune usage, audit, and stale run error detail. */
+    /**
+     * Purge expired conversations and prune usage, audit, and stale run error detail.
+     */
     public function execute(): void {
         $now = time();
         $this->purge_expired_conversations($now);

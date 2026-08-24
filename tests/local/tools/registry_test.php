@@ -31,7 +31,9 @@ use context_system;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class registry_test extends advanced_testcase {
-    /** The registry resolves every known tool name and drops unknown ones. */
+    /**
+     * The registry resolves every known tool name and drops unknown ones.
+     */
     public function test_registry_resolves_known_tools_only(): void {
         $tools = registry::resolve(['course_info', 'not_a_real_tool', 'course_progress']);
 
@@ -41,7 +43,9 @@ final class registry_test extends advanced_testcase {
         $this->assertContains('course_participants', registry::names());
     }
 
-    /** course_info reports only sections and activities visible to the acting user. */
+    /**
+     * course_info reports only sections and activities visible to the acting user.
+     */
     public function test_course_info_tool_reports_visible_content(): void {
         $this->resetAfterTest();
         $generator = $this->getDataGenerator();
@@ -65,7 +69,9 @@ final class registry_test extends advanced_testcase {
         $this->assertNotContains('Hidden page', $activitynames);
     }
 
-    /** course_info reports as unavailable outside a course context. */
+    /**
+     * course_info reports as unavailable outside a course context.
+     */
     public function test_course_info_tool_unavailable_outside_course(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
@@ -83,7 +89,9 @@ final class registry_test extends advanced_testcase {
         $this->assertSame('not_in_a_course', $result['reason']);
     }
 
-    /** course_progress reports the user's own completion percentage and incomplete activities. */
+    /**
+     * course_progress reports the user's own completion percentage and incomplete activities.
+     */
     public function test_progress_tool_reports_incomplete_activities(): void {
         $this->resetAfterTest();
         $generator = $this->getDataGenerator();
@@ -106,7 +114,9 @@ final class registry_test extends advanced_testcase {
         $this->assertContains('Tracked page', $result['incompleteactivities']);
     }
 
-    /** course_participants requires the view-participants capability. */
+    /**
+     * course_participants requires the view-participants capability.
+     */
     public function test_participants_tool_requires_capability(): void {
         global $DB;
 
@@ -131,7 +141,9 @@ final class registry_test extends advanced_testcase {
         $this->assertSame('no_permission', $asstudent['reason']);
     }
 
-    /** course_submissions reports the user's own assignment status and due date. */
+    /**
+     * course_submissions reports the user's own assignment status and due date.
+     */
     public function test_submissions_tool_reports_status(): void {
         $this->resetAfterTest();
         $generator = $this->getDataGenerator();
@@ -155,7 +167,9 @@ final class registry_test extends advanced_testcase {
         $this->assertNotNull($result['submissions'][0]['duedate']);
     }
 
-    /** calendar_events lists an upcoming course event within the requested window. */
+    /**
+     * calendar_events lists an upcoming course event within the requested window.
+     */
     public function test_calendar_tool_lists_upcoming_events(): void {
         global $DB;
 

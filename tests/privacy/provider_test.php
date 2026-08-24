@@ -37,7 +37,9 @@ use core_privacy\tests\provider_testcase;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class provider_test extends provider_testcase {
-    /** A user's conversation context is discoverable and exports its content. */
+    /**
+     * A user's conversation context is discoverable and exports its content.
+     */
     public function test_get_contexts_for_userid_and_export(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
@@ -67,7 +69,9 @@ final class provider_test extends provider_testcase {
         $this->assertCount(2, $exported->messages);
     }
 
-    /** Deleting for a user removes their conversations and usage but keeps the audit trail anonymised. */
+    /**
+     * Deleting for a user removes their conversations and usage but keeps the audit trail anonymised.
+     */
     public function test_delete_data_for_user(): void {
         global $DB, $USER;
 
@@ -91,7 +95,9 @@ final class provider_test extends provider_testcase {
         $this->assertNull($auditrecord->actorid);
     }
 
-    /** The userlist provider surfaces conversation owners and honours bulk deletion by user. */
+    /**
+     * The userlist provider surfaces conversation owners and honours bulk deletion by user.
+     */
     public function test_userlist_provider(): void {
         global $DB, $USER;
 

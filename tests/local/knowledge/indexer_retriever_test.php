@@ -35,9 +35,13 @@ use stdClass;
 
 defined('MOODLE_INTERNAL') || die();
 
-/** End-to-end tests for the portable RAG pipeline: upload, index, and retrieve. */
+/**
+ * End-to-end tests for the portable RAG pipeline: upload, index, and retrieve.
+ */
 final class indexer_retriever_test extends advanced_testcase {
-    /** A document is chunked, embedded, indexed, and retrievable by a similar query. */
+    /**
+     * A document is chunked, embedded, indexed, and retrievable by a similar query.
+     */
     public function test_document_is_indexed_and_retrieved_by_similarity(): void {
         global $DB, $USER;
 
@@ -103,7 +107,9 @@ final class indexer_retriever_test extends advanced_testcase {
         $this->assertGreaterThan(0.9, $results[0]['similarity']);
     }
 
-    /** A re-upload of byte-identical content is a no-op: no new version, no re-embedding. */
+    /**
+     * A re-upload of byte-identical content is a no-op: no new version, no re-embedding.
+     */
     public function test_duplicate_upload_is_a_no_op(): void {
         global $DB, $USER;
 
@@ -140,7 +146,9 @@ final class indexer_retriever_test extends advanced_testcase {
         $this->assertSame(1, $DB->count_records('block_aiassistant_docver'));
     }
 
-    /** End-to-end indexing and retrieval against a simulated Qdrant backend (no real network). */
+    /**
+     * End-to-end indexing and retrieval against a simulated Qdrant backend (no real network).
+     */
     public function test_document_is_indexed_and_retrieved_with_a_qdrant_backend(): void {
         global $DB, $USER;
 
@@ -200,7 +208,9 @@ final class indexer_retriever_test extends advanced_testcase {
         $this->assertSame('biology.txt', $results[0]['document']);
     }
 
-    /** A knowledge index is not created with the Qdrant backend unless it is fully configured. */
+    /**
+     * A knowledge index is not created with the Qdrant backend unless it is fully configured.
+     */
     public function test_qdrant_backend_selected_without_a_ready_connection_fails_indexing(): void {
         global $DB, $USER;
 
@@ -285,7 +295,9 @@ final class indexer_retriever_test extends advanced_testcase {
     }
 }
 
-/** Deterministic embedding double keyed by exact input text. */
+/**
+ * Deterministic embedding double keyed by exact input text.
+ */
 final class fake_embedding_provider implements embedding_provider_interface {
     /**
      * @param array $vectorsbytext (array<string, float[]>.)
@@ -304,7 +316,9 @@ final class fake_embedding_provider implements embedding_provider_interface {
     }
 }
 
-/** In-memory double standing in for an external vector store (e.g. Qdrant) in tests. */
+/**
+ * In-memory double standing in for an external vector store (e.g. Qdrant) in tests.
+ */
 final class fake_vector_store implements \block_aiassistant\local\contract\vector_store_interface {
     public bool $indexcreated = false;
     /** @var array<int, float[]> */

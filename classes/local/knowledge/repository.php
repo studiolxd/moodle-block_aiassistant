@@ -158,7 +158,9 @@ final class repository {
         return $doc;
     }
 
-    /** Delete a document, its versions, chunks, vectors (local and remote), and stored files. */
+    /**
+     * Delete a document, its versions, chunks, vectors (local and remote), and stored files.
+     */
     /**
      * Drop every index (and its backend-side collection, for external backends
      * such as Qdrant) belonging to one knowledge base. Callers are responsible for

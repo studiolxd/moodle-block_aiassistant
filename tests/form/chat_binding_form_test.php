@@ -60,7 +60,9 @@ final class chat_binding_form_test extends advanced_testcase {
         $this->assertStringNotContainsString('temperature', strtolower($html));
     }
 
-    /** "Extend" is offered for list/text settings but not for the plain boolean toggles. */
+    /**
+     * "Extend" is offered for list/text settings but not for the plain boolean toggles.
+     */
     public function test_extend_mode_is_offered_only_where_it_is_meaningful(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
@@ -91,7 +93,9 @@ final class chat_binding_form_test extends advanced_testcase {
         $this->assertFalse($selects['chatmode'] ?? true);
     }
 
-    /** Submitting the tools value mode without selecting any tool is rejected. */
+    /**
+     * Submitting the tools value mode without selecting any tool is rejected.
+     */
     public function test_tools_value_mode_requires_a_selection(): void {
         $this->resetAfterTest();
         $this->setAdminUser();

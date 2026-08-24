@@ -43,9 +43,13 @@ use stdClass;
 
 defined('MOODLE_INTERNAL') || die();
 
-/** Application chat service tests with an in-memory provider boundary. */
+/**
+ * Application chat service tests with an in-memory provider boundary.
+ */
 final class service_test extends advanced_testcase {
-    /** Buffered execution resolves config, persists output, and avoids duplicate calls. */
+    /**
+     * Buffered execution resolves config, persists output, and avoids duplicate calls.
+     */
     public function test_execute_is_durable_and_idempotent(): void {
         global $DB;
 
@@ -72,7 +76,9 @@ final class service_test extends advanced_testcase {
         $this->assertSame(1, $DB->count_records('block_aiassistant_usage', ['runid' => $run->id]));
     }
 
-    /** Streaming events are persisted before exposure and retries cannot call twice. */
+    /**
+     * Streaming events are persisted before exposure and retries cannot call twice.
+     */
     public function test_stream_persists_events_and_claims_run_once(): void {
         global $DB;
 
@@ -102,7 +108,9 @@ final class service_test extends advanced_testcase {
         $this->assertSame(1, $provider->streamcalls);
     }
 
-    /** Provider errors become safe terminal runs without leaking remote details. */
+    /**
+     * Provider errors become safe terminal runs without leaking remote details.
+     */
     public function test_provider_failure_is_sanitised(): void {
         global $DB;
 
@@ -121,7 +129,9 @@ final class service_test extends advanced_testcase {
         $this->assertSame('failed', $message->status);
     }
 
-    /** A rate limit blocks a genuinely new request but never an idempotent retry. */
+    /**
+     * A rate limit blocks a genuinely new request but never an idempotent retry.
+     */
     public function test_rate_limit_blocks_new_requests_not_retries(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
@@ -141,7 +151,9 @@ final class service_test extends advanced_testcase {
         $service->execute($conversationid, 'limited-2', 'This should be blocked');
     }
 
-    /** A tool call round trips through the buffered path and lands in the final answer. */
+    /**
+     * A tool call round trips through the buffered path and lands in the final answer.
+     */
     public function test_execute_runs_a_tool_round_before_answering(): void {
         global $DB;
 
@@ -165,7 +177,9 @@ final class service_test extends advanced_testcase {
         $this->assertSame('call_progress_1', $secondrequest->messages[2]->toolcallid);
     }
 
-    /** A tool call round trips through the streaming path with real turn-by-turn events. */
+    /**
+     * A tool call round trips through the streaming path with real turn-by-turn events.
+     */
     public function test_stream_runs_a_tool_round_before_answering(): void {
         global $DB;
 
@@ -189,7 +203,9 @@ final class service_test extends advanced_testcase {
         $this->assertSame('You are 0% done, keep going.', message_content::get_text($message->contentjson));
     }
 
-    /** Automatic context appends the current course's information to every turn's instructions. */
+    /**
+     * Automatic context appends the current course's information to every turn's instructions.
+     */
     public function test_autocontext_appends_course_information_to_instructions(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
@@ -206,7 +222,9 @@ final class service_test extends advanced_testcase {
         $this->assertStringContainsString('Current Moodle course context:', $provider->lastrequest->instructions);
     }
 
-    /** A ready knowledge base is offered as a search tool and its results reach the final answer. */
+    /**
+     * A ready knowledge base is offered as a search tool and its results reach the final answer.
+     */
     public function test_knowledge_base_is_searchable_as_a_tool(): void {
         global $DB, $USER;
 
@@ -263,7 +281,9 @@ final class service_test extends advanced_testcase {
         $this->assertStringContainsString('enrolment key', json_decode($toolcall->resultjson, true)['matches'][0]['text']);
     }
 
-    /** The default "inherit" knowledge mode searches only the global knowledge base, not the assistant's own. */
+    /**
+     * The default "inherit" knowledge mode searches only the global knowledge base, not the assistant's own.
+     */
     public function test_default_knowledgemode_searches_only_the_global_knowledge_base(): void {
         global $DB, $USER;
 
@@ -436,7 +456,9 @@ final class service_test extends advanced_testcase {
     }
 }
 
-/** Deterministic provider double used only at the contract boundary. */
+/**
+ * Deterministic provider double used only at the contract boundary.
+ */
 final class test_chat_provider implements chat_provider_interface {
     public int $bufferedcalls = 0;
     public int $streamcalls = 0;
@@ -485,7 +507,9 @@ final class test_chat_provider implements chat_provider_interface {
     }
 }
 
-/** Provider double that requests one tool call, then answers using its result. */
+/**
+ * Provider double that requests one tool call, then answers using its result.
+ */
 final class test_tool_calling_provider implements chat_provider_interface {
     public int $bufferedcalls = 0;
     public int $streamcalls = 0;
@@ -543,7 +567,9 @@ final class test_tool_calling_provider implements chat_provider_interface {
     }
 }
 
-/** Provider double that requests the knowledge base search tool, then answers using its result. */
+/**
+ * Provider double that requests the knowledge base search tool, then answers using its result.
+ */
 final class test_knowledge_tool_provider implements chat_provider_interface {
     public int $bufferedcalls = 0;
 
@@ -589,7 +615,9 @@ final class test_knowledge_tool_provider implements chat_provider_interface {
     }
 }
 
-/** Deterministic embedding double keyed by exact input text. */
+/**
+ * Deterministic embedding double keyed by exact input text.
+ */
 final class test_embedding_provider implements embedding_provider_interface {
     /**
      * @param array $vectorsbytext (array<string, float[]>.)

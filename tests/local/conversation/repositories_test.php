@@ -30,7 +30,9 @@ use context_course;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class repositories_test extends advanced_testcase {
-    /** Conversations carry ownership, placement isolation, and configured retention. */
+    /**
+     * Conversations carry ownership, placement isolation, and configured retention.
+     */
     public function test_conversation_creation_and_listing(): void {
         global $DB, $USER;
 
@@ -55,7 +57,9 @@ final class repositories_test extends advanced_testcase {
         $this->assertTrue($DB->record_exists('block_aiassistant_conv', ['publicid' => $conversation->publicid]));
     }
 
-    /** A repeated client request returns the same run and never duplicates messages. */
+    /**
+     * A repeated client request returns the same run and never duplicates messages.
+     */
     public function test_run_start_is_idempotent_and_allocates_stable_sequences(): void {
         global $DB;
 
@@ -108,7 +112,9 @@ final class repositories_test extends advanced_testcase {
         $this->assertStringNotContainsString('must-not-persist', $first->configsnapshot);
     }
 
-    /** Stream events update only drafts, persist usage, and make terminal state immutable. */
+    /**
+     * Stream events update only drafts, persist usage, and make terminal state immutable.
+     */
     public function test_stream_event_lifecycle_and_terminal_immutability(): void {
         global $DB;
 
@@ -164,7 +170,9 @@ final class repositories_test extends advanced_testcase {
         $repository->apply_event((int) $run->id, new response_event('text.delta', 6, ['text' => '!']));
     }
 
-    /** A tool round persists its own messages and toolcall rows, then resumes the run. */
+    /**
+     * A tool round persists its own messages and toolcall rows, then resumes the run.
+     */
     public function test_tool_call_round_trip_persists_messages_and_resumes(): void {
         global $DB;
 
@@ -218,7 +226,9 @@ final class repositories_test extends advanced_testcase {
         $this->assertSame('course_progress', $toolcall->toolname);
     }
 
-    /** Users cannot read or write another user's placement conversation. */
+    /**
+     * Users cannot read or write another user's placement conversation.
+     */
     public function test_conversations_are_isolated_by_owner(): void {
         $this->resetAfterTest();
         $this->setAdminUser();

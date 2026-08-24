@@ -33,7 +33,9 @@ use moodle_exception;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class rate_limiter_test extends advanced_testcase {
-    /** A user is blocked once they reach the rolling window request limit. */
+    /**
+     * A user is blocked once they reach the rolling window request limit.
+     */
     public function test_enforce_blocks_at_window_limit(): void {
         global $USER;
 
@@ -58,7 +60,9 @@ final class rate_limiter_test extends advanced_testcase {
         $limiter->enforce($blockcontext, (int) $USER->id);
     }
 
-    /** A user is blocked once they reach the daily request limit. */
+    /**
+     * A user is blocked once they reach the daily request limit.
+     */
     public function test_enforce_blocks_at_daily_limit(): void {
         global $USER;
 
@@ -76,7 +80,9 @@ final class rate_limiter_test extends advanced_testcase {
         (new rate_limiter())->enforce($blockcontext, (int) $USER->id);
     }
 
-    /** A user is blocked once their active generations reach the concurrency limit. */
+    /**
+     * A user is blocked once their active generations reach the concurrency limit.
+     */
     public function test_enforce_blocks_at_concurrent_user_limit(): void {
         global $USER;
 
@@ -94,7 +100,9 @@ final class rate_limiter_test extends advanced_testcase {
         (new rate_limiter())->enforce($blockcontext, (int) $USER->id);
     }
 
-    /** A course is blocked once its active generations reach the course concurrency limit. */
+    /**
+     * A course is blocked once its active generations reach the course concurrency limit.
+     */
     public function test_enforce_blocks_at_concurrent_course_limit(): void {
         global $USER;
 

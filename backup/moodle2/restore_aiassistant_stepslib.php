@@ -313,7 +313,9 @@ class restore_aiassistant_block_structure_step extends restore_structure_step {
         ]);
     }
 
-    /** Unique per-block suffix so file-restore mapping names never collide across placements. */
+    /**
+     * Unique per-block suffix so file-restore mapping names never collide across placements.
+     */
     private function file_mapping_suffix(): string {
         return '_' . $this->task->get_blockid();
     }

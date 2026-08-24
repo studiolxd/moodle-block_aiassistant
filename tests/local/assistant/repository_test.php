@@ -152,7 +152,9 @@ final class repository_test extends advanced_testcase {
         $repository->create(context_module::instance($page->cmid), $this->assistant_data());
     }
 
-    /** The avatar filemanager area round-trips: save, resolve URL, replace, and delete. */
+    /**
+     * The avatar filemanager area round-trips: save, resolve URL, replace, and delete.
+     */
     public function test_avatar_is_saved_resolved_and_cleaned_up(): void {
         $this->resetAfterTest();
         $this->setAdminUser();

@@ -71,7 +71,9 @@ final class block_aiassistant_test extends advanced_testcase {
         $this->assertStringContainsString('Pending configuration', $content->text);
     }
 
-    /** With no explicit override, a placement follows the site-wide default presentation. */
+    /**
+     * With no explicit override, a placement follows the site-wide default presentation.
+     */
     public function test_instance_config_inherits_site_default_presentation(): void {
         global $DB;
 
@@ -129,7 +131,9 @@ final class block_aiassistant_test extends advanced_testcase {
         $this->assertSame(context_course::instance($course->id)->id, (int) $assistant->contextid);
     }
 
-    /** Presentation is selected independently for each block placement. */
+    /**
+     * Presentation is selected independently for each block placement.
+     */
     public function test_instance_config_saves_presentation_mode(): void {
         global $DB;
 

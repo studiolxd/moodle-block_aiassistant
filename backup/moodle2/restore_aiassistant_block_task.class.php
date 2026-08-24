@@ -24,7 +24,9 @@ defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->dirroot . '/blocks/aiassistant/backup/moodle2/restore_aiassistant_stepslib.php');
 
-/** Specialised restore task for the aiassistant block. */
+/**
+ * Specialised restore task for the aiassistant block.
+ */
 class restore_aiassistant_block_task extends restore_block_task {
     protected function define_my_settings() {
     }

@@ -26,7 +26,9 @@ namespace block_aiassistant\local\knowledge;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class chunker {
-    /** Rough characters-per-token ratio used only to size embedding batches. */
+    /**
+     * Rough characters-per-token ratio used only to size embedding batches.
+     */
     private const CHARS_PER_TOKEN_ESTIMATE = 4;
 
     /**

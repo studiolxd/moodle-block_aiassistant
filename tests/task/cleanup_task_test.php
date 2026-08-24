@@ -32,7 +32,9 @@ use context_course;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class cleanup_task_test extends advanced_testcase {
-    /** Conversations past their retention deadline are cascade-deleted with their runs and usage. */
+    /**
+     * Conversations past their retention deadline are cascade-deleted with their runs and usage.
+     */
     public function test_cleanup_deletes_expired_conversations_and_cascades(): void {
         global $DB;
 
@@ -64,7 +66,9 @@ final class cleanup_task_test extends advanced_testcase {
         $this->assertFalse($DB->record_exists('block_aiassistant_usage', ['runid' => $run->id]));
     }
 
-    /** Usage and audit records are pruned by age, and old failed-run error detail is scrubbed in place. */
+    /**
+     * Usage and audit records are pruned by age, and old failed-run error detail is scrubbed in place.
+     */
     public function test_cleanup_prunes_old_usage_audit_and_scrubs_run_errors(): void {
         global $DB, $USER;
 

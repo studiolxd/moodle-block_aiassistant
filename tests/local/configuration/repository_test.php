@@ -177,7 +177,9 @@ final class repository_test extends advanced_testcase {
         ], MUST_EXIST));
     }
 
-    /** Tools are validated against the registry, persisted, and resolvable per scope. */
+    /**
+     * Tools are validated against the registry, persisted, and resolvable per scope.
+     */
     public function test_tools_setting_is_validated_and_resolved(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
@@ -214,7 +216,9 @@ final class repository_test extends advanced_testcase {
         ]);
     }
 
-    /** "Extend" appends each scope's own contribution instead of replacing the inherited value. */
+    /**
+     * "Extend" appends each scope's own contribution instead of replacing the inherited value.
+     */
     public function test_extend_mode_appends_to_the_inherited_value_per_scope(): void {
         $this->resetAfterTest();
         $this->setAdminUser();

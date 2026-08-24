@@ -29,7 +29,9 @@ use context_user;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class extractor_chunker_test extends advanced_testcase {
-    /** Plain text and HTML are extracted; unsupported formats are rejected. */
+    /**
+     * Plain text and HTML are extracted; unsupported formats are rejected.
+     */
     public function test_extractor_supports_the_v1_format_set(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
@@ -51,7 +53,9 @@ final class extractor_chunker_test extends advanced_testcase {
         $this->assertSame('Hello there', $extractor->extract($htmlfile));
     }
 
-    /** A malformed/corrupt PDF fails cleanly with a sanitised moodle_exception. */
+    /**
+     * A malformed/corrupt PDF fails cleanly with a sanitised moodle_exception.
+     */
     public function test_corrupt_pdf_fails_cleanly(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
@@ -62,7 +66,9 @@ final class extractor_chunker_test extends advanced_testcase {
         $extractor->extract($pdffile);
     }
 
-    /** A real PDF (generated with Moodle's bundled TCPDF) is parsed back to its text. */
+    /**
+     * A real PDF (generated with Moodle's bundled TCPDF) is parsed back to its text.
+     */
     public function test_pdf_text_is_extracted(): void {
         global $CFG;
 
@@ -86,7 +92,9 @@ final class extractor_chunker_test extends advanced_testcase {
         $this->assertStringContainsString('Photosynthesis converts sunlight', $text);
     }
 
-    /** A .docx package is parsed back to its paragraph text. */
+    /**
+     * A .docx package is parsed back to its paragraph text.
+     */
     public function test_docx_text_is_extracted(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
@@ -104,7 +112,9 @@ final class extractor_chunker_test extends advanced_testcase {
         $this->assertStringContainsString('Second paragraph with more detail.', $text);
     }
 
-    /** A .docx package with no extractable text fails cleanly. */
+    /**
+     * A .docx package with no extractable text fails cleanly.
+     */
     public function test_empty_docx_fails_cleanly(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
@@ -162,7 +172,9 @@ final class extractor_chunker_test extends advanced_testcase {
         return $content;
     }
 
-    /** Chunking respects the size limit, preserves order, and carries overlap context. */
+    /**
+     * Chunking respects the size limit, preserves order, and carries overlap context.
+     */
     public function test_chunker_splits_with_overlap_and_preserves_order(): void {
         $chunker = new chunker();
         $paragraphs = [];
@@ -184,7 +196,9 @@ final class extractor_chunker_test extends advanced_testcase {
         $this->assertStringContainsString(trim($tail), $chunks[1]);
     }
 
-    /** Empty input produces no chunks, and estimates scale with text length. */
+    /**
+     * Empty input produces no chunks, and estimates scale with text length.
+     */
     public function test_chunker_handles_empty_input_and_estimates_tokens(): void {
         $chunker = new chunker();
 

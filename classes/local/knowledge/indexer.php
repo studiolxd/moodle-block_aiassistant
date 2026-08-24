@@ -39,7 +39,9 @@ final class indexer {
         'voyage' => 'voyage-3',
     ];
 
-    /** Batch size kept well under provider request limits. */
+    /**
+     * Batch size kept well under provider request limits.
+     */
     private const EMBED_BATCH_SIZE = 32;
 
     public function __construct(

@@ -33,10 +33,14 @@ use context;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 interface tool_interface {
-    /** Stable machine name sent to the provider, e.g. 'course_info'. */
+    /**
+     * Stable machine name sent to the provider, e.g. 'course_info'.
+     */
     public function get_name(): string;
 
-    /** Natural-language description sent to the provider to guide tool selection. */
+    /**
+     * Natural-language description sent to the provider to guide tool selection.
+     */
     public function get_description(): string;
 
     /** @return array<string, mixed> JSON schema object describing accepted arguments. */

@@ -146,7 +146,9 @@ class block_aiassistant extends block_base {
         return true;
     }
 
-    /** Render the selected assistant and its first Bootstrap chat surface. */
+    /**
+     * Render the selected assistant and its first Bootstrap chat surface.
+     */
     public function get_content(): stdClass {
         global $OUTPUT;
 

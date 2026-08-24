@@ -32,7 +32,9 @@ use context_course;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class get_conversation_state_test extends advanced_testcase {
-    /** The API returns only the current user's navigation and completed history. */
+    /**
+     * The API returns only the current user's navigation and completed history.
+     */
     public function test_returns_owned_conversation_state(): void {
         global $DB, $USER;
 
@@ -101,7 +103,9 @@ final class get_conversation_state_test extends advanced_testcase {
         $this->assertStringNotContainsString('<script>', $state['messages'][1]['formattedtext']);
     }
 
-    /** A conversation that used a tool round exposes only its final visible messages. */
+    /**
+     * A conversation that used a tool round exposes only its final visible messages.
+     */
     public function test_tool_round_messages_are_hidden_and_do_not_error(): void {
         global $DB, $USER;
 

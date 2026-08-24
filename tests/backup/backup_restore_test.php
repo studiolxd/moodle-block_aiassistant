@@ -200,7 +200,9 @@ final class backup_restore_test extends advanced_testcase {
         $this->assertSame(1, $DB->count_records('block_aiassistant_asst', ['name' => 'Shared platform assistant']));
     }
 
-    /** A shared assistant that can no longer be resolved falls back to a pending placeholder. */
+    /**
+     * A shared assistant that can no longer be resolved falls back to a pending placeholder.
+     */
     public function test_unresolvable_shared_assistant_falls_back_to_pending_placeholder(): void {
         global $DB;
 

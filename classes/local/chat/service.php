@@ -42,10 +42,14 @@ use stdClass;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class service {
-    /** Synthetic tool name for the portable RAG knowledge base search, outside the tools registry. */
+    /**
+     * Synthetic tool name for the portable RAG knowledge base search, outside the tools registry.
+     */
     private const KNOWLEDGE_TOOL_NAME = 'search_knowledge_base';
 
-    /** Chunks returned per knowledge base search. */
+    /**
+     * Chunks returned per knowledge base search.
+     */
     private const KNOWLEDGE_TOP_K = 5;
 
     public function __construct(
