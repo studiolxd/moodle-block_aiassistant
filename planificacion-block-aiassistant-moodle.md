@@ -3527,7 +3527,7 @@ CI local (moodle-plugin-ci real, ver 36.9):
   savepoints              OK
   mustache                OK
   phpdoc                  OK (0 errores)
-  phpcs                   391 errores / 47 avisos (bajado desde 1104/554; ver 36.9)
+  phpcs                   74 errores / 25 avisos (bajado desde 1104/554; ver 36.9)
   behat                   8/8 escenarios, 70/70 pasos, con Selenium/Chrome real
 ```
 
@@ -4178,14 +4178,26 @@ código):
    - Añadidas cabeceras `@package`/`@copyright`/`@license` a 82 ficheros que
      no las tenían (21 con docblock de fichero nuevo, 61 añadidas al
      docblock de clase/interfaz ya existente).
-   Lo que **queda pendiente de verdad, sin resolver**, son las categorías
-   más mecánicas y voluminosas, todas puramente de documentación (ningún
-   hallazgo de lógica/corrección):
+   **Actualización de la misma sesión, tras seguir cerrando categorías con el
+   mismo patrón de script + verificación real**: `phpcs` bajó de nuevo, de
+   391/47 a **74 errores / 25 avisos**. Se completaron por entero las
+   categorías `DocblockDescription.Missing` (137→0, la mayoría era solo
+   reformateo de docblocks de una línea a multilínea — el comprobador de
+   Moodle rechaza explícitamente los docblocks de una sola línea aunque ya
+   tengan descripción real, otro hallazgo no documentado hasta ahora) y
+   `VariableComment.Missing` (82→0, añadiendo `/** @var Tipo Descripción. */`
+   real a cada propiedad promovida de constructor, reutilizando cuando existía
+   la descripción ya escrita en el `@param` correspondiente y escribiendo
+   descripciones nuevas a mano donde no la había). `MissingDocblock.Function`
+   bajó de 160 a 62 (interfaces, adaptadores de proveedor, herramientas,
+   backup/restore, y varios helpers de `run_repository.php`/`repository.php`
+   ya documentados con descripciones reales, no genéricas).
+   Lo que **queda pendiente de verdad, sin resolver** al cierre de esta
+   sesión:
    ```
-   160  moodle.Commenting.MissingDocblock.Function       (funciones sin ningún docblock)
-   137  moodle.Commenting.DocblockDescription.Missing     (docblock sin línea de descripción)
-    82  moodle.Commenting.VariableComment.Missing         (propiedades sin /** @var */)
-    40  moodle.Commenting.MissingDocblock.MissingTestcaseMethodDescription
+    62  moodle.Commenting.MissingDocblock.Function       (funciones sin ningún docblock, ~15 ficheros)
+    18  moodle.Commenting.MissingDocblock.MissingTestcaseMethodDescription
+     6  PSR1.Classes.ClassDeclaration.MultipleClasses    (varias clases de test double por fichero)
      5  moodle.Files.LineLength.TooLong
      4  moodle.Commenting.MissingDocblock.Constant
      2  moodle.Commenting.ValidTags.Invalid
@@ -4196,10 +4208,13 @@ código):
    mismo tipo de trabajo mecánico que las categorías ya resueltas, y el
    patrón de arreglo (script + verificación contra `phpcs` real +
    `simulate_moodlecheck.php`) ya está establecido y podría reutilizarse en
-   el siguiente incremento.
-6. [x] Verificación final: 121 pruebas, 551 aserciones, 0 fallos en el
-   entorno de desarrollo real tras cada bloque de cambios (varios commits
-   incrementales, cada uno verificado antes del siguiente). `push` a
+   el siguiente incremento. `PSR1.Classes.ClassDeclaration.MultipleClasses`
+   es distinto de los demás: no es de documentación, exige separar clases de
+   test double a ficheros propios, un cambio estructural más que mecánico.
+6. [x] Verificación final: 121 pruebas, 551 aserciones, 0 fallos, y los 8
+   escenarios/70 pasos de Behat (incluida accesibilidad) siguen en verde tras
+   cada bloque de cambios de esta sesión (varios commits incrementales, cada
+   uno verificado antes del siguiente). `push` a
    `https://github.com/studiolxd/moodle-block_aiassistant` confirmado.
 
 Errores propios de proceso durante este incremento, anotados con honestidad:
