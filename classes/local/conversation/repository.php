@@ -109,6 +109,8 @@ final class repository {
     }
 
     /**
+     * List a conversation's messages after checking the caller may view it.
+     *
      * @param int $conversationid
      * @return stdClass[] Messages in stable conversation order.
      */
@@ -118,6 +120,8 @@ final class repository {
     }
 
     /**
+     * List a conversation's messages after checking the caller owns it and it isn't archived.
+     *
      * @param int $conversationid
      * @return stdClass[] Messages for an owned, writable conversation.
      */
@@ -127,6 +131,8 @@ final class repository {
     }
 
     /**
+     * Fetch a conversation's messages in sequence order, without any permission check.
+     *
      * @param int $conversationid
      * @return stdClass[]
      */
@@ -141,6 +147,8 @@ final class repository {
     }
 
     /**
+     * List conversations for a placement, own or supervised, after a capability check.
+     *
      * @param int $placementid
      * @param int $limitfrom
      * @param int $limitnum
@@ -171,6 +179,8 @@ final class repository {
     }
 
     /**
+     * List only the current user's own conversations for a placement, never anyone else's.
+     *
      * @param int $placementid
      * @param int $limitnum
      * @return stdClass[] Only the current user's conversations, including for supervisors.

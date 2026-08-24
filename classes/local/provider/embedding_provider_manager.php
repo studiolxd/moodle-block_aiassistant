@@ -32,6 +32,8 @@ final class embedding_provider_manager {
     private array $providers;
 
     /**
+     * Create the manager, optionally injecting test embedding provider adapters.
+     *
      * @param ?array $providers (array<string, embedding_provider_interface>|null.)
      */
     public function __construct(?array $providers = null) {

@@ -121,7 +121,11 @@ final class rate_limiter_test extends advanced_testcase {
         (new rate_limiter())->enforce($coursecontext, (int) $USER->id);
     }
 
-    /** @return array{0: int, 1: int, 2: object, 3: context_block} */
+    /**
+     * Create a course, block placement, assistant, and connection for rate-limit tests.
+     *
+     * @return array{0: int, 1: int, 2: object, 3: context_block}
+     */
     private function create_placement_and_connection(): array {
         global $DB, $USER;
 

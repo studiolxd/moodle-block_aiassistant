@@ -44,6 +44,8 @@ final class repository {
     ];
 
     /**
+     * List a knowledge base's documents after checking the caller can manage it.
+     *
      * @param int $knowledgebaseid
      * @param context $context
      * @return stdClass[] Documents in a knowledge base, most recently modified first.

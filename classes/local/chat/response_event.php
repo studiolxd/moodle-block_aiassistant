@@ -32,6 +32,8 @@ final class response_event {
     ];
 
     /**
+     * Create one ordered stream event, rejecting an unknown type or negative sequence.
+     *
      * @param string $type
      * @param int $sequence
      * @param array $payload (array<string, mixed>.)

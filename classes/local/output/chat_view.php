@@ -32,6 +32,8 @@ use stdClass;
  */
 final class chat_view {
     /**
+     * Build the Mustache context for one placement's chat surface, in its resolved presentation.
+     *
      * @param stdClass $placement
      * @param context $usecontext
      * @param string $rootid

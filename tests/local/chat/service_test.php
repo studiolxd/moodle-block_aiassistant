@@ -373,7 +373,12 @@ final class service_test extends advanced_testcase {
         return $draftitemid;
     }
 
-    /** @return array{0: int, 1: int} */
+    /**
+     * Build a conversation whose assistant has the course_progress tool enabled, owned by an
+     * enrolled student on a course with completion tracking on.
+     *
+     * @return array{0: int, 1: int}
+     */
     private function create_configured_conversation_with_tools(): array {
         global $DB;
 
@@ -405,7 +410,11 @@ final class service_test extends advanced_testcase {
         return [$conversationid, $connectionid];
     }
 
-    /** @return array{0: int, 1: int, 2: int} */
+    /**
+     * Build a fully configured course, assistant, OpenAI connection/model, and conversation.
+     *
+     * @return array{0: int, 1: int, 2: int} Conversation id, connection id, assistant id.
+     */
     private function create_configured_conversation(): array {
         global $DB;
 
@@ -620,6 +629,8 @@ final class test_knowledge_tool_provider implements chat_provider_interface {
  */
 final class test_embedding_provider implements embedding_provider_interface {
     /**
+     * Fake embedding provider returning a fixed vector for each known input text.
+     *
      * @param array $vectorsbytext (array<string, float[]>.)
      */
     public function __construct(private array $vectorsbytext) {

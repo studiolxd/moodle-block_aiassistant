@@ -27,6 +27,8 @@ namespace block_aiassistant\local\chat;
  */
 final class chat_usage {
     /**
+     * Create a normalised token-usage record, rejecting a negative count.
+     *
      * @param int $inputtokens
      * @param int $outputtokens
      * @param int $cachedtokens

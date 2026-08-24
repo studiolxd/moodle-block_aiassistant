@@ -300,6 +300,8 @@ final class indexer_retriever_test extends advanced_testcase {
  */
 final class fake_embedding_provider implements embedding_provider_interface {
     /**
+     * Fake embedding provider returning a fixed vector for each known input text.
+     *
      * @param array $vectorsbytext (array<string, float[]>.)
      */
     public function __construct(private array $vectorsbytext) {

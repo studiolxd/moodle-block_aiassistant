@@ -102,6 +102,8 @@ final class repository_test extends advanced_testcase {
     }
 
     /**
+     * Build minimal valid assistant creation data with the given name.
+     *
      * @param string $name
      * @return array<string, mixed>
      */

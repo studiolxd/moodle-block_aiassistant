@@ -121,6 +121,8 @@ final class gemini_chat_adapter extends base_chat_adapter {
     }
 
     /**
+     * Serialise a normalised chat request into a Gemini generateContent payload.
+     *
      * @param chat_request $request
      * @return array<string, mixed>
      */
@@ -153,6 +155,8 @@ final class gemini_chat_adapter extends base_chat_adapter {
     }
 
     /**
+     * Convert one normalised message into Gemini content parts.
+     *
      * @param chat_message $message
      * @return array<int, array<string, mixed>>
      */
@@ -227,6 +231,9 @@ final class gemini_chat_adapter extends base_chat_adapter {
     }
 
     /**
+     * Decode one Gemini functionCall part into a normalised tool call, synthesising an id
+     * from the fallback index since Gemini does not send one.
+     *
      * @param array $call (array<string, mixed>.)
      * @param int $fallbackindex
      * @return array{id: string, name: string, arguments: array<string, mixed>}|null
@@ -247,6 +254,8 @@ final class gemini_chat_adapter extends base_chat_adapter {
     }
 
     /**
+     * Normalise Gemini's token usage payload into the plugin's common shape.
+     *
      * @param array $usage
      * @return array{inputtokens: int, outputtokens: int, cachedtokens: int, reasoningtokens: int}
      */

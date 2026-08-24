@@ -127,7 +127,11 @@ final class cleanup_task_test extends advanced_testcase {
         $this->assertNull($scrubbedrun->providerrequestid);
     }
 
-    /** @return array{0: int, 1: int, 2: object} */
+    /**
+     * Create a course, block placement, and assistant for cleanup task tests.
+     *
+     * @return array{0: int, 1: int, 2: object}
+     */
     private function create_placement_and_connection(): array {
         global $DB, $USER;
 

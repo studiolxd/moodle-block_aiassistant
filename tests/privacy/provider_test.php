@@ -115,7 +115,11 @@ final class provider_test extends provider_testcase {
         $this->assertSame(0, $DB->count_records('block_aiassistant_conv', ['contextid' => $blockcontext->id]));
     }
 
-    /** @return array{0: int, 1: int, 2: object, 3: context_block} */
+    /**
+     * Create a course, block placement, assistant, and connection for privacy tests.
+     *
+     * @return array{0: int, 1: int, 2: object, 3: context_block}
+     */
     private function create_placement_and_connection(): array {
         global $DB, $USER;
 

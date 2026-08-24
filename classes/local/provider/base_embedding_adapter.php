@@ -35,6 +35,8 @@ abstract class base_embedding_adapter implements embedding_provider_interface {
     }
 
     /**
+     * POST a JSON payload with retry-with-backoff, decoding the JSON response body.
+     *
      * @param string $url
      * @param array $headers (array<string, string>.)
      * @param array $payload (array<string, mixed>.)

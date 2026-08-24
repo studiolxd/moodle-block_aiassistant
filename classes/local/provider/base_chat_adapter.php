@@ -39,6 +39,8 @@ abstract class base_chat_adapter implements chat_provider_interface {
     }
 
     /**
+     * POST a JSON payload with retry-with-backoff, decoding the JSON response body.
+     *
      * @param string $url
      * @param array $headers (array<string, string>.)
      * @param array $payload (array<string, mixed>.)
@@ -182,6 +184,8 @@ abstract class base_chat_adapter implements chat_provider_interface {
     }
 
     /**
+     * Decode one buffered SSE "data:" block into its JSON payload, or null if it has none.
+     *
      * @param string $block
      * @return array<string, mixed>|null
      */

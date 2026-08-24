@@ -27,6 +27,8 @@ namespace block_aiassistant\local\provider;
  */
 final class health_result {
     /**
+     * Create a credential-safe connection health check result.
+     *
      * @param bool $available
      * @param model_descriptor[] $models
      * @param ?string $errorcode

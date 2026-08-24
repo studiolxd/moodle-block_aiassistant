@@ -35,6 +35,8 @@ interface chat_provider_interface {
     public function create_response(stdClass $connection, string $apikey, chat_request $request): chat_response;
 
     /**
+     * Stream a chat response as normalised, ordered provider events.
+     *
      * @param stdClass $connection
      * @param string $apikey
      * @param chat_request $request

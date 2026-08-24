@@ -48,6 +48,8 @@ final class get_conversation_state extends external_api {
     }
 
     /**
+     * Return the caller's conversation history and welcome message for a placement.
+     *
      * @param string $placement
      * @param string $conversation
      * @return array<string, mixed>

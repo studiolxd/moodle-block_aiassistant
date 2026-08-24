@@ -200,6 +200,8 @@ final class service {
     }
 
     /**
+     * Resolve the provider adapter, connection, and API key frozen into a run's config snapshot.
+     *
      * @param stdClass $run
      * @return array{0: chat_provider_interface, 1: stdClass, 2: string}
      */
@@ -308,6 +310,8 @@ final class service {
     }
 
     /**
+     * Build the tool definitions offered to the provider for this run's config and knowledge state.
+     *
      * @param stdClass $run
      * @param array $config (array<string, mixed>.)
      * @return chat_tool[]
@@ -399,6 +403,8 @@ final class service {
     }
 
     /**
+     * Whether any of the given knowledge bases has at least one ready, indexed document.
+     *
      * @param int[] $knowledgebaseids
      */
     private function knowledge_base_has_ready_documents(array $knowledgebaseids): bool {

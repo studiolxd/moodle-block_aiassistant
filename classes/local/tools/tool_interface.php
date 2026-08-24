@@ -43,7 +43,11 @@ interface tool_interface {
      */
     public function get_description(): string;
 
-    /** @return array<string, mixed> JSON schema object describing accepted arguments. */
+    /**
+     * Describe the arguments this tool accepts, for the provider to validate calls against.
+     *
+     * @return array<string, mixed> JSON schema object describing accepted arguments.
+     */
     public function get_parameters_schema(): array;
 
     /**

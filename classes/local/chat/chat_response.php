@@ -27,6 +27,8 @@ namespace block_aiassistant\local\chat;
  */
 final class chat_response {
     /**
+     * Create a completed normalised response, rejecting an empty answer with no tool calls.
+     *
      * @param string $providerrequestid
      * @param string $model
      * @param string $text

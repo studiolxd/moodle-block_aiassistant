@@ -145,6 +145,8 @@ final class anthropic_chat_adapter extends base_chat_adapter {
     }
 
     /**
+     * Build the Anthropic Messages API request headers.
+     *
      * @param string $apikey
      * @return array<string, string>
      */
@@ -153,6 +155,8 @@ final class anthropic_chat_adapter extends base_chat_adapter {
     }
 
     /**
+     * Serialise a normalised chat request into an Anthropic Messages API payload.
+     *
      * @param chat_request $request
      * @return array<string, mixed>
      */
@@ -208,6 +212,8 @@ final class anthropic_chat_adapter extends base_chat_adapter {
     }
 
     /**
+     * Convert one normalised message into Anthropic's content-block array.
+     *
      * @param chat_message $message
      * @return array<int, array<string, mixed>>
      */
@@ -273,6 +279,8 @@ final class anthropic_chat_adapter extends base_chat_adapter {
     }
 
     /**
+     * Normalise Anthropic's token usage payload into the plugin's common shape.
+     *
      * @param array $usage
      * @return array{inputtokens: int, outputtokens: int, cachedtokens: int, reasoningtokens: int}
      */

@@ -255,7 +255,11 @@ final class repositories_test extends advanced_testcase {
         (new repository())->get((int) $conversation->id);
     }
 
-    /** @return array{0: int, 1: int, 2: object} */
+    /**
+     * Create a course, block placement, and assistant for conversation repository tests.
+     *
+     * @return array{0: int, 1: int, 2: object}
+     */
     private function create_placement_and_connection(): array {
         global $DB, $USER;
 

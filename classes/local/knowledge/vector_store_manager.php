@@ -32,6 +32,8 @@ use stdClass;
  */
 final class vector_store_manager {
     /**
+     * Create the manager, optionally injecting test vector store backends.
+     *
      * @param ?connection_repository $connections
      * @param ?array $overrides (array<string, vector_store_interface>|null.) Test doubles keyed
      *        by backend code (e.g. 'qdrant'), bypassing real connection resolution.

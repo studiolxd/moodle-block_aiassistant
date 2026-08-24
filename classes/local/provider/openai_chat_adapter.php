@@ -111,6 +111,8 @@ final class openai_chat_adapter extends base_chat_adapter {
     }
 
     /**
+     * Build the OpenAI Responses API request headers, including an optional organisation/project.
+     *
      * @param stdClass $connection
      * @param string $apikey
      * @return array<string, string>
@@ -128,6 +130,8 @@ final class openai_chat_adapter extends base_chat_adapter {
     }
 
     /**
+     * Serialise a normalised chat request into an OpenAI Responses API payload.
+     *
      * @param chat_request $request
      * @return array<string, mixed>
      */
@@ -165,6 +169,8 @@ final class openai_chat_adapter extends base_chat_adapter {
     }
 
     /**
+     * Convert one normalised message into OpenAI Responses API input items.
+     *
      * @param chat_message $message
      * @return array<int, array<string, mixed>>
      */
@@ -239,6 +245,8 @@ final class openai_chat_adapter extends base_chat_adapter {
     }
 
     /**
+     * Decode one OpenAI output item into a normalised tool call, or null if it isn't one.
+     *
      * @param array $item (array<string, mixed>.)
      * @return array{id: string, name: string, arguments: array<string, mixed>}|null
      */
@@ -256,6 +264,8 @@ final class openai_chat_adapter extends base_chat_adapter {
     }
 
     /**
+     * Normalise OpenAI's token usage payload into the plugin's common shape.
+     *
      * @param array $usage
      * @return array{inputtokens: int, outputtokens: int, cachedtokens: int, reasoningtokens: int}
      */
@@ -269,6 +279,8 @@ final class openai_chat_adapter extends base_chat_adapter {
     }
 
     /**
+     * Keep only the scalar/null entries of a raw usage payload, for safe persistence.
+     *
      * @param array $usage
      * @return array<string, int|float|string|bool|null>
      */

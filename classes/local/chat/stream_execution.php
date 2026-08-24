@@ -29,6 +29,8 @@ use stdClass;
  */
 final class stream_execution {
     /**
+     * Pair a run record with its live event stream and whether this call claimed the run.
+     *
      * @param stdClass $run
      * @param \Traversable $events (\Traversable<response_event>.)
      * @param bool $claimed

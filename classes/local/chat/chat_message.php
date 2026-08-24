@@ -27,6 +27,8 @@ namespace block_aiassistant\local\chat;
  */
 final class chat_message {
     /**
+     * Create a normalised conversation message.
+     *
      * @param string $role 'user' | 'assistant' | 'tool'.
      * @param string $text Visible text. Empty for an assistant turn that only requests tools.
      * @param chat_tool_call[] $toolcalls Tool calls requested by an assistant turn.

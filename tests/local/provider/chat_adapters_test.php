@@ -603,6 +603,8 @@ final class chat_adapters_test extends advanced_testcase {
     }
 
     /**
+     * Encode a list of decoded event payloads as a raw SSE response body.
+     *
      * @param array $events (array<int, array<string, mixed>>.)
      */
     private function sse(array $events): string {

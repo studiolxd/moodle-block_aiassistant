@@ -39,6 +39,8 @@ use stdClass;
  */
 final class provider implements \core_privacy\local\metadata\provider, \core_privacy\local\request\core_userlist_provider, \core_privacy\local\request\plugin\provider {
     /**
+     * Declare the personal data this plugin stores, including data sent to chat providers.
+     *
      * @param collection $collection
      * @return collection
      */
@@ -79,6 +81,8 @@ final class provider implements \core_privacy\local\metadata\provider, \core_pri
     }
 
     /**
+     * List every context holding personal data for the given user.
+     *
      * @param int $userid
      * @return contextlist
      */

@@ -27,6 +27,8 @@ namespace block_aiassistant\local\provider;
  */
 final class model_descriptor {
     /**
+     * Create a normalised, cacheable description of one remote model.
+     *
      * @param string $modelcode
      * @param string $displayname
      * @param array $capabilities (array<string, mixed>.)

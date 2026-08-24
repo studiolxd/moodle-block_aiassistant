@@ -28,7 +28,11 @@ use block_aiassistant\local\conversation\cascade_deleter;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class cleanup_task extends \core\task\scheduled_task {
-    /** @return string */
+    /**
+     * Return the task's name shown in the scheduled tasks admin page.
+     *
+     * @return string
+     */
     public function get_name(): string {
         return get_string('task:cleanup', 'block_aiassistant');
     }

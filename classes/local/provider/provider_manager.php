@@ -34,6 +34,8 @@ final class provider_manager {
     private array $overrides;
 
     /**
+     * Create the manager, optionally injecting test/extension adapters keyed by provider code.
+     *
      * @param array $overrides (array<string, provider_adapter_interface>.) Test or extension adapters.
      * @param ?http_client $client
      */

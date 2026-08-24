@@ -36,7 +36,11 @@ final class registry {
         'course_participants' => participants_tool::class,
     ];
 
-    /** @return string[] All known tool names, in a stable order. */
+    /**
+     * List the tool names offered by this plugin.
+     *
+     * @return string[] All known tool names, in a stable order.
+     */
     public static function names(): array {
         return array_keys(self::TOOLS);
     }

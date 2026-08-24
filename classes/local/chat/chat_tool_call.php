@@ -27,6 +27,8 @@ namespace block_aiassistant\local\chat;
  */
 final class chat_tool_call {
     /**
+     * Create a tool call requested by the provider, rejecting a blank id or name.
+     *
      * @param string $id
      * @param string $name
      * @param array $arguments (array<string, mixed>.) Decoded, model-supplied arguments.

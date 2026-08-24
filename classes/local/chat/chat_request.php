@@ -27,6 +27,8 @@ namespace block_aiassistant\local\chat;
  */
 final class chat_request {
     /**
+     * Create a provider-neutral chat request, rejecting an empty model or message list.
+     *
      * @param string $model
      * @param chat_message[] $messages
      * @param string $instructions

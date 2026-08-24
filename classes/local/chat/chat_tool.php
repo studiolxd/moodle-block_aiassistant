@@ -27,6 +27,8 @@ namespace block_aiassistant\local\chat;
  */
 final class chat_tool {
     /**
+     * Create a tool definition, rejecting a blank name or description.
+     *
      * @param string $name
      * @param string $description
      * @param array $parameters (array<string, mixed>.) JSON schema object describing accepted arguments.

@@ -42,6 +42,8 @@ final class retriever {
     }
 
     /**
+     * Search one or more knowledge bases and return the top-k most similar chunks.
+     *
      * @param int[] $knowledgebaseids
      * @param string $query
      * @param int $topk
@@ -76,6 +78,8 @@ final class retriever {
     }
 
     /**
+     * Score one index's chunks by cosine similarity against the query, via its vector store.
+     *
      * @param \stdClass $index
      * @param string $query
      * @param int $topk
@@ -98,6 +102,8 @@ final class retriever {
     }
 
     /**
+     * Load chunk text/document metadata for the given chunk ids, attaching their scores.
+     *
      * @param int[] $chunkids
      * @param array $scores (array<int, float>.)
      * @return array<int, array{text: string, document: string, chunkno: int, similarity: float}>

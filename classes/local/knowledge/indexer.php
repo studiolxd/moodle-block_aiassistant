@@ -123,6 +123,8 @@ final class indexer {
     }
 
     /**
+     * Replace a document version's stored chunks with the given texts.
+     *
      * @param int $documentversionid
      * @param array $chunktexts
      * @return int[] Chunk ids, in order.
@@ -148,6 +150,8 @@ final class indexer {
     }
 
     /**
+     * Embed the given chunks in batches and store their vectors in the index's backend.
+     *
      * @param stdClass $index
      * @param int[] $chunkids
      * @param string[] $chunktexts
@@ -256,6 +260,8 @@ final class indexer {
     }
 
     /**
+     * Pick the first enabled embedding connection available to this context, by provider priority.
+     *
      * @param context $context
      * @return array{0: string, 1: stdClass}
      */

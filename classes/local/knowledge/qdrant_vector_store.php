@@ -152,6 +152,8 @@ final class qdrant_vector_store implements vector_store_interface {
     }
 
     /**
+     * Send one authenticated JSON request to the Qdrant REST API and decode its response.
+     *
      * @param string $method
      * @param string $path
      * @param ?array $payload (array<string, mixed>|null.)

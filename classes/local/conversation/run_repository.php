@@ -634,6 +634,8 @@ final class run_repository {
     }
 
     /**
+     * Mask values keyed by anything that looks like a credential, before it is persisted.
+     *
      * @param array $values
      * @return array<string|int, mixed>
      */

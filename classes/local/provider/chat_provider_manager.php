@@ -32,6 +32,8 @@ final class chat_provider_manager {
     private array $providers;
 
     /**
+     * Create the manager, optionally injecting test chat provider adapters.
+     *
      * @param ?array $providers (array<string, chat_provider_interface>|null.)
      */
     public function __construct(?array $providers = null) {

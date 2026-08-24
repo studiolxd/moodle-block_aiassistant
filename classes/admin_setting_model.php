@@ -32,6 +32,8 @@ final class admin_setting_model extends admin_setting {
     private array $catalogues;
 
     /**
+     * Create the setting, exposing each connection's cached model catalogue as choices.
+     *
      * @param string $name Full admin setting name.
      * @param string $visiblename Visible label.
      * @param string $description Help text.
