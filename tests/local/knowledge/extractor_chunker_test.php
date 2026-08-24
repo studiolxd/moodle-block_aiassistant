@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 declare(strict_types=1);
 
@@ -113,27 +121,33 @@ final class extractor_chunker_test extends advanced_testcase {
         $tmpfile = tempnam(sys_get_temp_dir(), 'aiassistant_docx');
         $zip = new \ZipArchive();
         $zip->open($tmpfile, \ZipArchive::OVERWRITE);
-        $zip->addFromString('[Content_Types].xml',
+        $zip->addFromString(
+            '[Content_Types].xml',
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
             . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
             . '<Override PartName="/word/document.xml"'
             . ' ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
-            . '</Types>');
-        $zip->addFromString('_rels/.rels',
+            . '</Types>'
+        );
+        $zip->addFromString(
+            '_rels/.rels',
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
             . '<Relationship Id="rId1"'
             . ' Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument"'
-            . ' Target="word/document.xml"/></Relationships>');
+            . ' Target="word/document.xml"/></Relationships>'
+        );
         $body = '';
         foreach ($paragraphs as $paragraph) {
             $body .= '<w:p><w:r><w:t>' . htmlspecialchars($paragraph, ENT_XML1) . '</w:t></w:r></w:p>';
         }
-        $zip->addFromString('word/document.xml',
+        $zip->addFromString(
+            'word/document.xml',
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             . '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
-            . '<w:body>' . $body . '</w:body></w:document>');
+            . '<w:body>' . $body . '</w:body></w:document>'
+        );
         $zip->close();
         $content = file_get_contents($tmpfile);
         unlink($tmpfile);

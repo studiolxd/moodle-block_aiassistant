@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 declare(strict_types=1);
 
@@ -51,8 +59,11 @@ foreach ($repository->get_models($connectionid) as $model) {
 
 echo $OUTPUT->header();
 block_aiassistant_print_admin_tabs('connections');
-echo $OUTPUT->heading(get_string('connection:modelcataloguefor', 'block_aiassistant',
-    format_string($connection->name)));
+echo $OUTPUT->heading(get_string(
+    'connection:modelcataloguefor',
+    'block_aiassistant',
+    format_string($connection->name)
+));
 echo $OUTPUT->render_from_template('block_aiassistant/models', [
     'models' => $rows,
     'hasmodels' => !empty($rows),

@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 declare(strict_types=1);
 
@@ -62,9 +70,11 @@ final class repository {
         $available = [];
         foreach ($connections as $connection) {
             $included = $includeconnectionid !== null && (int) $connection->id === $includeconnectionid;
-            if ((!$connection->enabled && !$included)
+            if (
+                (!$connection->enabled && !$included)
                     || ($providercodes !== null
-                        && !in_array($connection->providercode, $providercodes, true))) {
+                        && !in_array($connection->providercode, $providercodes, true))
+            ) {
                 continue;
             }
             $allowedcontexts = array_map('intval', $DB->get_fieldset_select(
@@ -204,10 +214,12 @@ final class repository {
 
         require_capability('block/aiassistant:managecredentials', context_system::instance());
         $this->get($connectionid);
-        if ((int) get_config('block_aiassistant', 'defaultchatconnection') === $connectionid
+        if (
+            (int) get_config('block_aiassistant', 'defaultchatconnection') === $connectionid
                 || $DB->record_exists('block_aiassistant_binding', ['connectionid' => $connectionid])
                 || $DB->record_exists('block_aiassistant_remote', ['connectionid' => $connectionid])
-                || $DB->record_exists('block_aiassistant_usage', ['connectionid' => $connectionid])) {
+                || $DB->record_exists('block_aiassistant_usage', ['connectionid' => $connectionid])
+        ) {
             throw new moodle_exception('error:connectioninuse', 'block_aiassistant');
         }
 

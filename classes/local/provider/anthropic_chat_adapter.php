@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 declare(strict_types=1);
 
@@ -52,12 +60,14 @@ final class anthropic_chat_adapter extends base_chat_adapter {
         try {
             $payload = $this->payload($request);
             $payload['stream'] = true;
-            foreach ($this->post_sse(
-                'https://api.anthropic.com/v1/messages',
-                $this->headers($apikey),
-                $payload,
-                $cancellation
-            ) as $event) {
+            foreach (
+                $this->post_sse(
+                    'https://api.anthropic.com/v1/messages',
+                    $this->headers($apikey),
+                    $payload,
+                    $cancellation
+                ) as $event
+            ) {
                 $type = (string) ($event['type'] ?? '');
                 if ($type === 'message_start') {
                     $requestid = (string) ($event['message']['id'] ?? '');
@@ -171,8 +181,10 @@ final class anthropic_chat_adapter extends base_chat_adapter {
         foreach ($messages as $message) {
             $role = $message->role === 'tool' ? 'user' : $message->role;
             $last = $apimessages ? $apimessages[array_key_last($apimessages)] : null;
-            if ($message->role === 'tool' && $last !== null && $last['role'] === 'user'
-                    && ($last['content'][0]['type'] ?? '') === 'tool_result') {
+            if (
+                $message->role === 'tool' && $last !== null && $last['role'] === 'user'
+                    && ($last['content'][0]['type'] ?? '') === 'tool_result'
+            ) {
                 $lastindex = array_key_last($apimessages);
                 $apimessages[$lastindex]['content'] = array_merge(
                     $apimessages[$lastindex]['content'],
@@ -214,8 +226,10 @@ final class anthropic_chat_adapter extends base_chat_adapter {
             }
             if (($content['type'] ?? '') === 'text') {
                 $text .= (string) ($content['text'] ?? '');
-            } else if (($content['type'] ?? '') === 'tool_use'
-                    && !empty($content['id']) && !empty($content['name'])) {
+            } else if (
+                ($content['type'] ?? '') === 'tool_use'
+                    && !empty($content['id']) && !empty($content['name'])
+            ) {
                 $toolcalls[] = new chat_tool_call(
                     (string) $content['id'],
                     (string) $content['name'],

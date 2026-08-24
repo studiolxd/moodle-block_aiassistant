@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -27,10 +35,12 @@ $ADMIN->add($categoryname, new admin_externalpage(
     'moodle/site:config'
 ));
 
-if ($hassiteconfig || has_capability(
+if (
+    $hassiteconfig || has_capability(
         'block/aiassistant:managecredentials',
         context_system::instance()
-    )) {
+    )
+) {
     $ADMIN->add($categoryname, new admin_externalpage(
         'block_aiassistant_connections',
         get_string('connections', 'block_aiassistant'),
@@ -39,10 +49,12 @@ if ($hassiteconfig || has_capability(
     ));
 }
 
-if ($hassiteconfig || has_capability(
+if (
+    $hassiteconfig || has_capability(
         'block/aiassistant:manageassistant',
         context_system::instance()
-    )) {
+    )
+) {
     $ADMIN->add($categoryname, new admin_externalpage(
         'block_aiassistant_assistants',
         get_string('assistants', 'block_aiassistant'),

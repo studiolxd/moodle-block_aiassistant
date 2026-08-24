@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 declare(strict_types=1);
 
@@ -107,8 +115,10 @@ final class repository {
 
         if ($placement) {
             $assistantswitched = (int) $placement->assistantid !== $assistantid;
-            if ($assistantswitched
-                    && $DB->record_exists('block_aiassistant_conv', ['placementid' => $placement->id])) {
+            if (
+                $assistantswitched
+                    && $DB->record_exists('block_aiassistant_conv', ['placementid' => $placement->id])
+            ) {
                 throw new moodle_exception('error:placementhasconversations', 'block_aiassistant');
             }
 
@@ -188,9 +198,11 @@ final class repository {
         }
 
         $knowledgebase = $DB->get_record('block_aiassistant_kbase', ['scopeid' => $placement->configscopeid]);
-        if ($knowledgebase && $DB->record_exists('block_aiassistant_doc', [
+        if (
+            $knowledgebase && $DB->record_exists('block_aiassistant_doc', [
                 'knowledgebaseid' => $knowledgebase->id,
-            ])) {
+            ])
+        ) {
             throw new moodle_exception('error:placementknowledgeexists', 'block_aiassistant');
         }
 
@@ -222,8 +234,10 @@ final class repository {
 
         $assistant = $DB->get_record('block_aiassistant_asst', ['id' => $assistantid], '*', MUST_EXIST);
         $contextids = array_map('intval', explode('/', trim($blockcontext->path, '/')));
-        if (!in_array((int) $assistant->contextid, $contextids, true)
-                || in_array($assistant->status, ['disabled', 'deleting'], true)) {
+        if (
+            !in_array((int) $assistant->contextid, $contextids, true)
+                || in_array($assistant->status, ['disabled', 'deleting'], true)
+        ) {
             $current = $this->get_by_block_instance((int) $blockcontext->instanceid);
             if (!$current || (int) $current->assistantid !== $assistantid || $assistant->status === 'deleting') {
                 throw new moodle_exception('error:assistantnotavailable', 'block_aiassistant');

@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 declare(strict_types=1);
 
@@ -56,10 +64,10 @@ $connectionrepository = new connection_repository();
 $connections = [];
 $catalogues = [];
 $availableconnections = $connectionrepository->get_available(
-        $context,
-        configuration_repository::CHAT_PROVIDERS,
-        $currentbinding && $currentbinding->connectionid ? (int) $currentbinding->connectionid : null
-    );
+    $context,
+    configuration_repository::CHAT_PROVIDERS,
+    $currentbinding && $currentbinding->connectionid ? (int) $currentbinding->connectionid : null
+);
 foreach ($availableconnections as $connection) {
     $connections[(int) $connection->id] = format_string($connection->name)
         . ' — ' . provider_registry::choices()[$connection->providercode];
@@ -140,8 +148,12 @@ if ($data = $form->get_configuration_data()) {
         throw new moodle_exception('error:assistantcontextmismatch', 'block_aiassistant');
     }
     $configurationrepository->save_assistant_configuration($assistantid, (array) $data);
-    redirect($returnurl, get_string('configuration:saved', 'block_aiassistant'), null,
-        \core\output\notification::NOTIFY_SUCCESS);
+    redirect(
+        $returnurl,
+        get_string('configuration:saved', 'block_aiassistant'),
+        null,
+        \core\output\notification::NOTIFY_SUCCESS
+    );
 }
 
 echo $OUTPUT->header();

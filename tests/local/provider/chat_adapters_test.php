@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 declare(strict_types=1);
 
@@ -331,7 +339,10 @@ final class chat_adapters_test extends advanced_testcase {
         $mock = new MockHandler([new Response(200, ['Content-Type' => 'text/event-stream'], $body)]);
         $adapter = new anthropic_chat_adapter(new http_client(['mock' => $mock]));
         $events = iterator_to_array($adapter->stream_response(
-            (object) [], 'secret-test', $this->request('claude-test'), new null_cancellation()
+            (object) [],
+            'secret-test',
+            $this->request('claude-test'),
+            new null_cancellation()
         ));
 
         $this->assertSame([
@@ -353,14 +364,19 @@ final class chat_adapters_test extends advanced_testcase {
         $mock = new MockHandler([new Response(200, ['Content-Type' => 'text/event-stream'], $body)]);
         $adapter = new gemini_chat_adapter(new http_client(['mock' => $mock]));
         $events = iterator_to_array($adapter->stream_response(
-            (object) [], 'secret-test', $this->request('gemini-test'), new null_cancellation()
+            (object) [],
+            'secret-test',
+            $this->request('gemini-test'),
+            new null_cancellation()
         ));
 
         $this->assertSame([
             'response.started', 'text.delta', 'text.delta', 'usage.updated', 'response.completed',
         ], array_column($events, 'type'));
-        $this->assertStringContainsString(':streamGenerateContent?alt=sse',
-            (string) $mock->getLastRequest()->getUri());
+        $this->assertStringContainsString(
+            ':streamGenerateContent?alt=sse',
+            (string) $mock->getLastRequest()->getUri()
+        );
     }
 
     public function test_stream_cancellation_is_a_safe_terminal_event(): void {
@@ -375,7 +391,10 @@ final class chat_adapters_test extends advanced_testcase {
         };
         $adapter = new openai_chat_adapter(new http_client(['mock' => new MockHandler([])]));
         $events = iterator_to_array($adapter->stream_response(
-            (object) ['nonsecretjson' => '{}'], 'secret-test', $this->request('gpt-test'), $cancellation
+            (object) ['nonsecretjson' => '{}'],
+            'secret-test',
+            $this->request('gpt-test'),
+            $cancellation
         ));
 
         $this->assertCount(1, $events);

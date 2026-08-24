@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 declare(strict_types=1);
 
@@ -28,9 +36,13 @@ final class knowledge_upload_form extends moodleform {
     protected function definition(): void {
         $mform = $this->_form;
 
-        $mform->addElement('filepicker', 'documentfile',
-            get_string('knowledge:document', 'block_aiassistant'), null,
-            knowledge_repository::UPLOAD_FILE_OPTIONS);
+        $mform->addElement(
+            'filepicker',
+            'documentfile',
+            get_string('knowledge:document', 'block_aiassistant'),
+            null,
+            knowledge_repository::UPLOAD_FILE_OPTIONS
+        );
         $mform->addRule('documentfile', null, 'required', null, 'client');
         $mform->addHelpButton('documentfile', 'knowledge:document', 'block_aiassistant');
 

@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 declare(strict_types=1);
 
@@ -64,11 +72,13 @@ if ($data = $form->get_data()) {
         $message = get_string('connection:created', 'block_aiassistant');
     }
     $messagetype = \core\output\notification::NOTIFY_SUCCESS;
-    if (!empty($data->enabled) && in_array(
+    if (
+        !empty($data->enabled) && in_array(
             (string) $data->providercode,
             \block_aiassistant\local\configuration\repository::CHAT_PROVIDERS,
             true
-        )) {
+        )
+    ) {
         $result = (new checker($repository))->check($savedconnectionid);
         $message = get_string(
             $result->available ? 'connection:savedandchecked' : 'connection:savedcheckfailed',

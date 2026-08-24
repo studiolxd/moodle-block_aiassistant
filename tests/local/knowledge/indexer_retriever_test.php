@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 declare(strict_types=1);
 
@@ -108,10 +116,16 @@ final class indexer_retriever_test extends advanced_testcase {
         $text = 'The same content, twice.';
 
         $repository->upload_document(
-            (int) $kbase->id, $context, $this->create_draft_file('notes.txt', $text), (int) $USER->id
+            (int) $kbase->id,
+            $context,
+            $this->create_draft_file('notes.txt', $text),
+            (int) $USER->id
         );
         $repository->upload_document(
-            (int) $kbase->id, $context, $this->create_draft_file('notes.txt', $text), (int) $USER->id
+            (int) $kbase->id,
+            $context,
+            $this->create_draft_file('notes.txt', $text),
+            (int) $USER->id
         );
 
         $this->assertSame(1, $DB->count_records('block_aiassistant_doc', ['knowledgebaseid' => $kbase->id]));
@@ -200,7 +214,10 @@ final class indexer_retriever_test extends advanced_testcase {
         $kbase = $DB->get_record('block_aiassistant_kbase', ['scopeid' => $assistant->configscopeid], '*', MUST_EXIST);
         $repository = new repository();
         $doc = $repository->upload_document(
-            (int) $kbase->id, $context, $this->create_draft_file('notes.txt', 'Some content.'), (int) $USER->id
+            (int) $kbase->id,
+            $context,
+            $this->create_draft_file('notes.txt', 'Some content.'),
+            (int) $USER->id
         );
         $doc = $DB->get_record('block_aiassistant_doc', ['id' => $doc->id], '*', MUST_EXIST);
 

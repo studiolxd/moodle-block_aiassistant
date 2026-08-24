@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 declare(strict_types=1);
 
@@ -29,10 +37,12 @@ final class message_content {
     /** Append a streamed text delta while preserving the versioned envelope. */
     public static function append_text(string $contentjson, string $delta): string {
         $content = json_decode($contentjson, true, 32, JSON_THROW_ON_ERROR);
-        if (($content['version'] ?? null) !== 1
+        if (
+            ($content['version'] ?? null) !== 1
                 || ($content['blocks'][0]['type'] ?? null) !== 'text'
                 || ($content['blocks'][0]['version'] ?? null) !== 1
-                || !is_string($content['blocks'][0]['text'] ?? null)) {
+                || !is_string($content['blocks'][0]['text'] ?? null)
+        ) {
             throw new \coding_exception('Invalid persisted message content');
         }
         $content['blocks'][0]['text'] .= $delta;
@@ -86,9 +96,11 @@ final class message_content {
     public static function get_tool_calls(string $contentjson): array {
         $content = json_decode($contentjson, true, 32, JSON_THROW_ON_ERROR);
         $toolcalls = $content['blocks'][0]['toolcalls'] ?? null;
-        if (($content['version'] ?? null) !== 1
+        if (
+            ($content['version'] ?? null) !== 1
                 || ($content['blocks'][0]['type'] ?? null) !== 'tool_calls'
-                || !is_array($toolcalls)) {
+                || !is_array($toolcalls)
+        ) {
             throw new \coding_exception('Invalid persisted message content');
         }
         return $toolcalls;
@@ -116,12 +128,14 @@ final class message_content {
     public static function get_tool_result(string $contentjson): array {
         $content = json_decode($contentjson, true, 32, JSON_THROW_ON_ERROR);
         $block = $content['blocks'][0] ?? null;
-        if (($content['version'] ?? null) !== 1
+        if (
+            ($content['version'] ?? null) !== 1
                 || !is_array($block)
                 || ($block['type'] ?? null) !== 'tool_result'
                 || !is_string($block['toolcallid'] ?? null)
                 || !is_string($block['name'] ?? null)
-                || !is_array($block['result'] ?? null)) {
+                || !is_array($block['result'] ?? null)
+        ) {
             throw new \coding_exception('Invalid persisted message content');
         }
         return [

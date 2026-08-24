@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 declare(strict_types=1);
 
@@ -150,8 +158,10 @@ final class repository_test extends advanced_testcase {
 
         $settings = $repository->get_settings($assistantid);
         $this->assertSame('value', $settings['instructions']->valuemode);
-        $this->assertSame('Answer using the course terminology.',
-            json_decode($settings['instructions']->valuejson, true));
+        $this->assertSame(
+            'Answer using the course terminology.',
+            json_decode($settings['instructions']->valuejson, true)
+        );
         $this->assertSame(1024, json_decode($settings['maxoutputtokens']->valuejson, true));
         $this->assertSame(
             ['Summarise this course', 'What is due this week?'],
@@ -300,8 +310,10 @@ final class repository_test extends advanced_testcase {
         $this->assertSame('gemini-test-model', $effective->chat->modelcode);
         $this->assertNull($effective->settings->instructions);
         $this->assertSame(2048, $effective->settings->maxoutputtokens);
-        $this->assertSame(['Placement one', 'Placement two'],
-            $effective->settings->conversationstarters);
+        $this->assertSame(
+            ['Placement one', 'Placement two'],
+            $effective->settings->conversationstarters
+        );
         $this->assertSame([1, 2, 2], $effective->revisions);
     }
 

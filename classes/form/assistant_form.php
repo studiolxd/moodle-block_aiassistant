@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 declare(strict_types=1);
 
@@ -59,8 +67,13 @@ final class assistant_form extends moodleform {
         $mform->setDefault('enabled', 1);
         $mform->addHelpButton('enabled', 'assistant:enabled', 'block_aiassistant');
 
-        $mform->addElement('filemanager', 'avatarfile', get_string('assistant:avatar', 'block_aiassistant'),
-            null, \block_aiassistant\local\assistant\repository::AVATAR_FILE_OPTIONS);
+        $mform->addElement(
+            'filemanager',
+            'avatarfile',
+            get_string('assistant:avatar', 'block_aiassistant'),
+            null,
+            \block_aiassistant\local\assistant\repository::AVATAR_FILE_OPTIONS
+        );
         $mform->addHelpButton('avatarfile', 'assistant:avatar', 'block_aiassistant');
 
         $this->add_action_buttons(true, get_string('savechanges'));
