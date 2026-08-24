@@ -28,7 +28,13 @@ use block_aiassistant\local\chat\response_event;
 use block_aiassistant\local\contract\cancellation_interface;
 use stdClass;
 
-/** Google Gemini generateContent adapter. */
+/**
+      * Google Gemini generateContent adapter.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class gemini_chat_adapter extends base_chat_adapter {
     public function get_provider_code(): string {
         return 'gemini';

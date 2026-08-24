@@ -20,7 +20,13 @@ namespace block_aiassistant\local\provider;
 
 use stdClass;
 
-/** Voyage AI embeddings API adapter. */
+/**
+      * Voyage AI embeddings API adapter.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class voyage_embedding_adapter extends base_embedding_adapter {
     public function get_provider_code(): string {
         return 'voyage';

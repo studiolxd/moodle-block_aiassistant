@@ -31,6 +31,9 @@ use stdClass;
  * configured prefix and the index id, so tenant isolation never depends on a
  * caller-supplied filter. Never falls back silently to another backend: any
  * transport or HTTP failure surfaces as a {@see remote_exception}.
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class qdrant_vector_store implements vector_store_interface {
     public function __construct(

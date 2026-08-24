@@ -24,7 +24,13 @@ use block_aiassistant\local\conversation\repository;
 use block_aiassistant\local\conversation\run_repository;
 use context_course;
 
-/** Retention cleanup task tests. */
+/**
+      * Retention cleanup task tests.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class cleanup_task_test extends advanced_testcase {
     /** Conversations past their retention deadline are cascade-deleted with their runs and usage. */
     public function test_cleanup_deletes_expired_conversations_and_cascades(): void {

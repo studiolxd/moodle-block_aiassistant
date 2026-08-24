@@ -22,7 +22,13 @@ use context;
 use grade_grade;
 use grade_item;
 
-/** The user's own grades in the current course. */
+/**
+      * The user's own grades in the current course.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class grades_tool extends course_scoped_tool {
     public function get_name(): string {
         return 'course_grades';

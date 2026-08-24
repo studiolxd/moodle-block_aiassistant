@@ -21,7 +21,13 @@ namespace block_aiassistant\local\knowledge;
 use advanced_testcase;
 use context_user;
 
-/** Text extraction and chunking tests. */
+/**
+      * Text extraction and chunking tests.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class extractor_chunker_test extends advanced_testcase {
     /** Plain text and HTML are extracted; unsupported formats are rejected. */
     public function test_extractor_supports_the_v1_format_set(): void {

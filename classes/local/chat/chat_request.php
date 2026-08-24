@@ -18,7 +18,13 @@ declare(strict_types=1);
 
 namespace block_aiassistant\local\chat;
 
-/** Immutable provider-neutral chat request. */
+/**
+      * Immutable provider-neutral chat request.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class chat_request {
     /**
      * @param string $model

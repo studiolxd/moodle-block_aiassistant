@@ -14,6 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
+/**
+ * Spanish language strings.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 $string['pluginname'] = 'Asistente de IA';
 $string['notconfigured'] = 'Esta colocación del asistente de IA todavía no está configurada.';
 $string['connections'] = 'Conexiones de proveedores de IA';

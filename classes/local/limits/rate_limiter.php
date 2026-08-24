@@ -22,7 +22,13 @@ use block_aiassistant\local\conversation\run_repository;
 use context;
 use moodle_exception;
 
-/** Enforces the site-wide request rate, daily quota, and concurrency limits. */
+/**
+      * Enforces the site-wide request rate, daily quota, and concurrency limits.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class rate_limiter {
     /**
      * Reject a new generation request that would exceed a configured limit.

@@ -22,7 +22,13 @@ use block_aiassistant\local\contract\embedding_provider_interface;
 use core\http_client;
 use GuzzleHttp\Exception\GuzzleException;
 
-/** Shared safe HTTP behaviour for embedding provider adapters. */
+/**
+      * Shared safe HTTP behaviour for embedding provider adapters.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 abstract class base_embedding_adapter implements embedding_provider_interface {
     public function __construct(protected ?http_client $client = null) {
         $this->client = $client ?? new http_client();

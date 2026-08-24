@@ -18,7 +18,13 @@ declare(strict_types=1);
 
 namespace block_aiassistant\local\conversation;
 
-/** Shared cascade deletion for conversations, used by retention cleanup and the Privacy API. */
+/**
+      * Shared cascade deletion for conversations, used by retention cleanup and the Privacy API.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class cascade_deleter {
     /**
      * Delete conversations and everything that references them: tool calls, usage,

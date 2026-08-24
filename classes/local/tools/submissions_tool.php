@@ -21,7 +21,13 @@ namespace block_aiassistant\local\tools;
 use context;
 use context_module;
 
-/** The user's own assignment submission status in the current course. */
+/**
+      * The user's own assignment submission status in the current course.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class submissions_tool extends course_scoped_tool {
     public function get_name(): string {
         return 'course_submissions';

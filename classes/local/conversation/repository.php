@@ -24,7 +24,13 @@ use core_text;
 use moodle_exception;
 use stdClass;
 
-/** Authorised persistence boundary for user conversations. */
+/**
+      * Authorised persistence boundary for user conversations.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class repository {
     /**
      * Create an active conversation owned by the authenticated user.

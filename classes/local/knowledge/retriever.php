@@ -25,6 +25,10 @@ use block_aiassistant\local\provider\embedding_provider_manager;
  * Exact (brute-force) cosine-similarity search over the portable Moodle-backed
  * vector store. Safe for the modest knowledge base sizes expected in v1; a
  * future external vector backend can replace this without changing callers.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class retriever {
     public function __construct(

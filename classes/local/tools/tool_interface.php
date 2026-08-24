@@ -27,6 +27,10 @@ use context;
  * only. They must never accept a userid, courseid, or other scope-widening
  * identifier from $arguments, since arguments originate from the model and
  * are not trustworthy input.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 interface tool_interface {
     /** Stable machine name sent to the provider, e.g. 'course_info'. */

@@ -20,7 +20,13 @@ namespace block_aiassistant\local\chat;
 
 use block_aiassistant\local\contract\cancellation_interface;
 
-/** Cancellation token for callers that do not expose cancellation yet. */
+/**
+      * Cancellation token for callers that do not expose cancellation yet.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class null_cancellation implements cancellation_interface {
     public function is_cancelled(): bool {
         return false;

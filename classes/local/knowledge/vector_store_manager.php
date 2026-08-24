@@ -23,7 +23,13 @@ use block_aiassistant\local\contract\vector_store_interface;
 use block_aiassistant\local\provider\remote_exception;
 use stdClass;
 
-/** Resolve the vector store backend for one knowledge index. */
+/**
+      * Resolve the vector store backend for one knowledge index.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class vector_store_manager {
     /**
      * @param ?connection_repository $connections

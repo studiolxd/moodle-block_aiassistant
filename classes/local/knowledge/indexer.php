@@ -24,7 +24,13 @@ use context;
 use moodle_exception;
 use stdClass;
 
-/** Extracts, chunks, embeds, and indexes one document version. */
+/**
+      * Extracts, chunks, embeds, and indexes one document version.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class indexer {
     /** @var array<string, string> Default embedding model per provider, when none is configured. */
     private const DEFAULT_MODELS = [

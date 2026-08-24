@@ -22,7 +22,13 @@ use block_aiassistant\local\chat\chat_request;
 use block_aiassistant\local\chat\chat_response;
 use stdClass;
 
-/** Provider-neutral content generation contract. */
+/**
+      * Provider-neutral content generation contract.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 interface chat_provider_interface {
     public function get_provider_code(): string;
 

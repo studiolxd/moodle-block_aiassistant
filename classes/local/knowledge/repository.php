@@ -24,7 +24,13 @@ use core\uuid;
 use moodle_exception;
 use stdClass;
 
-/** Component and filearea storing permanent knowledge document files. */
+/**
+      * Component and filearea storing permanent knowledge document files.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class repository {
     public const FILE_COMPONENT = 'block_aiassistant';
     public const FILE_AREA = 'knowledgedoc';

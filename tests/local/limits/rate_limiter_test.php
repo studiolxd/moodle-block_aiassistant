@@ -25,7 +25,13 @@ use context_block;
 use context_course;
 use moodle_exception;
 
-/** Rate, daily quota, and concurrency limit enforcement tests. */
+/**
+      * Rate, daily quota, and concurrency limit enforcement tests.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class rate_limiter_test extends advanced_testcase {
     /** A user is blocked once they reach the rolling window request limit. */
     public function test_enforce_blocks_at_window_limit(): void {

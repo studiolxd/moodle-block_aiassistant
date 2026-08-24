@@ -34,7 +34,13 @@ use context;
 use moodle_exception;
 use stdClass;
 
-/** Orchestrates effective config, durable runs, credentials, and providers. */
+/**
+      * Orchestrates effective config, durable runs, credentials, and providers.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class service {
     /** Synthetic tool name for the portable RAG knowledge base search, outside the tools registry. */
     private const KNOWLEDGE_TOOL_NAME = 'search_knowledge_base';

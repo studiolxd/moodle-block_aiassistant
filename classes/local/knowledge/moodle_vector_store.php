@@ -25,6 +25,10 @@ use stdClass;
  * Default portable vector backend: stores vectors in the Moodle database and
  * searches them by brute-force cosine similarity. Safe for the modest knowledge
  * base sizes expected in v1.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class moodle_vector_store implements vector_store_interface {
     /**

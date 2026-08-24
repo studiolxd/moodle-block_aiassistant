@@ -23,7 +23,13 @@ use core\http_client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 
-/** Qdrant connectivity check contract fixtures. */
+/**
+      * Qdrant connectivity check contract fixtures.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class qdrant_adapter_test extends advanced_testcase {
     public function test_health_check_succeeds_when_the_endpoint_responds(): void {
         $this->resetAfterTest();

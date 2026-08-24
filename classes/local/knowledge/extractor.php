@@ -28,6 +28,10 @@ use stored_file;
  * documents (.docx, a ZIP of XML parts) are parsed directly with ZipArchive and
  * DOMDocument. Legacy binary .doc, scanned/image-only PDFs (would require OCR),
  * and encrypted PDFs remain intentionally out of scope.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class extractor {
     /** @var string[] Mimetypes this extractor can process. */

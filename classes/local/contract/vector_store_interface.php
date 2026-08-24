@@ -28,6 +28,10 @@ use stdClass;
  * rather than dedicated value objects — kept consistent here) instead of the
  * dedicated index_definition/index_handle value objects sketched in the design
  * doc, to stay consistent with the rest of the knowledge module.
+ *
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 interface vector_store_interface {
     /**

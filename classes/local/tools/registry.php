@@ -18,7 +18,13 @@ declare(strict_types=1);
 
 namespace block_aiassistant\local\tools;
 
-/** Registry of the built-in v1 read-only Moodle tools. */
+/**
+      * Registry of the built-in v1 read-only Moodle tools.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class registry {
     /** @var array<string, class-string<tool_interface>> */
     private const TOOLS = [

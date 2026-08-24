@@ -20,7 +20,13 @@ namespace block_aiassistant\local\tools;
 
 use context;
 
-/** Upcoming calendar events visible to the user in the current course. */
+/**
+      * Upcoming calendar events visible to the user in the current course.
+      *
+      * @package    block_aiassistant
+      * @copyright  2026 StudioLXD
+      * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+      */
 final class calendar_tool extends course_scoped_tool {
     public function get_name(): string {
         return 'calendar_events';
