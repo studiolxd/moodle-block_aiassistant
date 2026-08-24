@@ -3511,16 +3511,24 @@ y el razonamiento detallados.
 ### 36.1 Estado verificado actual
 
 ```text
-Fecha                  21 de agosto de 2026
-Versión                0.22.0-alpha (2026082118)
+Fecha                   24 de agosto de 2026
+Versión                 0.22.0-alpha (2026082118, sin cambio de esquema)
 Moodle probado          5.2.2 (build 20260810)
 PHP de PHPUnit          8.4.22
 Suite                   121 pruebas, 551 aserciones, 0 fallos
 Instalación local       /Users/suvi/Dev/studiolxd/learn/moodle
 Plugin fuente           /Users/suvi/Dev/studiolxd/moodle-block_ai_assistant
 URL administrativa      https://learn.studiolxd.test/blocks/aiassistant/general.php
-CI                      .github/workflows/ci.yml (moodle-plugin-ci), sin ejecutar aún
-                        porque el repositorio local no tiene remoto en GitHub
+Repositorio             https://github.com/studiolxd/moodle-block_aiassistant (público, con push)
+CI en GitHub Actions    sin verificar en verde (sin créditos en la cuenta del usuario)
+CI local (moodle-plugin-ci real, ver 36.9):
+  phplint                OK
+  validate                OK
+  savepoints              OK
+  mustache                OK
+  phpdoc                  OK (0 errores)
+  phpcs                   391 errores / 47 avisos (bajado desde 1104/554; ver 36.9)
+  behat                   8/8 escenarios, 70/70 pasos, con Selenium/Chrome real
 ```
 
 Nota: esta cabecera y el registro de "terminado"/"pendiente" de 36.2-36.4 se
@@ -3775,11 +3783,15 @@ aserciones y 0 fallos, además del notice externo conocido.
 - [~] Matriz de instalación y pruebas en Moodle 4.5, 5.0, 5.1 y 5.2: la
   infraestructura de CI está lista y publicada (`https://github.com/studiolxd/moodle-block_aiassistant`,
   ver 36.8), con escenarios Behat reales (incluida accesibilidad vía axe-core)
-  para las tres superficies de UI más relevantes del plugin, verificados
-  sintácticamente pero no ejecutados en un navegador local (ver 36.8 para el
-  porqué). Solo falta un run real en verde en GitHub Actions, bloqueado por
-  falta de créditos en la cuenta del usuario — no por trabajo pendiente del
-  plugin.
+  para las tres superficies de UI más relevantes del plugin — **ejecutados de
+  verdad en local con Selenium/Chrome (ver 36.9): 8/8 escenarios, 70/70
+  pasos, en verde**, no solo verificados sintácticamente. `phplint`,
+  `validate`, `savepoints`, `mustache` y `phpdoc` también corren en verde en
+  local. `phpcs` bajó de 1104/554 a 391/47 pero no llega a cero (ver 36.9
+  para el desglose exacto de lo que queda, todo mecánico/documentación). El
+  único bloqueo real para dar esto por cerrado del todo es un run verde en
+  GitHub Actions, que sigue sin poder verificarse por falta de créditos en la
+  cuenta del usuario — no por trabajo pendiente del plugin.
 
 ### 36.6 Incremento completado — backup, restore y duplicación
 
@@ -4079,6 +4091,138 @@ cuenta del usuario — no por trabajo pendiente de este plugin.
 Archivos: `.github/workflows/ci.yml`, `README.md`, `tests/behat/block_placement.feature`,
 `tests/behat/connections.feature`, `tests/behat/knowledge_base.feature`,
 `tests/fixtures/sample.txt`.
+
+### 36.9 Incremento completado — CI local real (moodle-plugin-ci ejecutado de verdad) y limpieza de estilo
+
+**Estado: terminado en gran parte; `phpcs` queda con avances grandes pero
+sin llegar a cero. Versión sin cambio (`0.22.0-alpha`, `2026082118`, sin
+tocar esquema).**
+
+Objetivo: responder a "¿el CI no podemos ejecutarlo sin GitHub?" instalando
+`moodle-plugin-ci` y un Moodle 5.2 limpio en local (sin depender de GitHub
+Actions ni de sus créditos), y usarlo para arreglar de verdad — no solo
+documentar — todo lo que 36.8 había dejado como "verificado solo por
+inspección de código".
+
+Lo que se resolvió, con evidencia real de ejecución (no solo lectura de
+código):
+
+1. [x] **`moodle-plugin-ci` corre en local** sin GitHub: se instaló en
+   `/Users/suvi/Dev/studiolxd/learn/ci` (v4.5.11) contra un Moodle 5.2.2
+   limpio propio en `/Users/suvi/Dev/studiolxd/learn/ci-moodle`, con MariaDB
+   de pruebas separada de la base de desarrollo. Node 22 (vía nvm) y PHP 8.4
+   (Homebrew) se usan explícitamente, igual que en el resto del proyecto.
+2. [x] **Selenium/Chrome real funcionando en local**, resolviendo lo que
+   36.8 dejó sin resolver: la causa raíz del vhost de Apache nunca fue un
+   problema de Apache — era que, con Docker Desktop en macOS, `localhost`
+   dentro del contenedor de Selinium apunta al contenedor, no al Mac
+   anfitrión. La solución real fue lanzar Selenium vía Docker
+   (`selenium/standalone-chrome:4`, ya lo soporta `moodle-plugin-ci
+   behat --start-servers`) y apuntar `$CFG->behat_wwwroot` a la IP LAN del
+   Mac (`192.168.1.76`, no `localhost` ni `host.docker.internal`, que no
+   resuelve desde el host para el preflight de Behat), regenerando la config
+   con `admin/tool/behat/cli/util_single_run.php --enable`.
+3. [x] **Los 3 escenarios Behat de 36.8 se ejecutaron de verdad, en verde: 8
+   escenarios, 70 pasos, 8/8 y 70/70 pasando**, incluidos los tres de
+   `@accessibility` vía axe-core real dentro del contenedor Chrome. Esto
+   sustituye la "confianza por inspección de código" que 36.8 dejó anotada.
+   En el proceso se encontraron y corrigieron fallos reales (no solo de
+   redacción del escenario):
+   - **Bug real en 3 formularios** (`connection_form.php`, `assistant_form.php`,
+     `knowledge_upload_form.php`): la regla `required` se registraba con
+     `addRule($campo, null, 'required', ...)` — mensaje `null` en vez de un
+     string — así que aunque el campo síse marcaba como obligatorio, nunca se
+     mostraba ningún texto de error al usuario al dejarlo vacío. Corregido a
+     `get_string('required')` (cadena core de Moodle).
+   - El escenario de conexión deshabilitada no rellenaba la API key
+     obligatoria de OpenAI, así que el guardado nunca llegaba a completarse
+     tal como estaba escrito — corregido añadiendo el campo al escenario.
+   - El escenario de bloque de accesibilidad no tenía en cuenta que
+     Moodle abre el formulario de configuración *dentro* del propio diálogo
+     "Add a block" para bloques con `edit_form` (sufijo "..." en el enlace) —
+     corregido para usar directamente ese diálogo en vez de un paso
+     "configure" separado que no encontraba el bloque.
+   - El título del bloque cambia a mostrar el nombre del asistente
+     configurado ("Course helper") tras guardarlo, así que el escenario que
+     lo comprobaba después de guardar necesitaba usar ese nombre como
+     localizador de bloque, no "AI assistant".
+4. [x] **Todas las demás comprobaciones de `moodle-plugin-ci` se ejecutaron
+   de verdad y están en verde**: `phplint`, `validate`, `savepoints`,
+   `mustache` (se añadió "Example context" a las 9 plantillas que lo
+   necesitaban), `phpdoc` (**0 errores**, bajado desde ~350 iniciales).
+5. [~] **`phpcs` (Moodle Code Checker): 1104 errores / 554 avisos → 391
+   errores / 47 avisos.** Gran reducción real, verificada en cada paso
+   contra el `phpcs` real de `moodle-plugin-ci`, pero **no llegó a cero**.
+   Se corrigió mediante scripts propios (no a mano fichero a fichero, dado
+   el volumen):
+   - Reescritura completa de los bloques `@param` de ~190 funciones para que
+     coincidan en número, nombre **y orden posicional exacto** con la firma
+     real — se descubrió que el comprobador de Moodle (`local_moodlecheck`)
+     compara los `@param` por índice contra los parámetros reales, no por
+     nombre, así que un `@param` de más o en el orden equivocado hace fallar
+     la función entera aunque todos los parámetros estén documentados.
+   - Simplificación de ~53 tipos de `@param` con genéricos estilo
+     PHPStan/Psalm (`array<K, V>`, `Traversable<T>`, `callable(): T`) que el
+     comprobador no sabe interpretar, al tipo real de PHP de la firma,
+     moviendo el tipo rico original a la descripción en vez de borrarlo.
+   - Eliminación de 98 comprobaciones `defined('MOODLE_INTERNAL') || die();`
+     redundantes en ficheros de clases autocargadas.
+   - Colapso de la resolución dinámica de `config.php` en los 11 scripts de
+     entrada (`general.php`, `chat.php`, etc.) a una única expresión
+     `require_once(...)` literal, ya que el comprobador exige que la
+     inclusión de `config.php` sea el primer statement relevante del fichero
+     de un modo que reconoce textualmente — se simplificó también el
+     fallback de tres vías (`DOCUMENT_ROOT` → `getcwd()` → `is_file()`) a dos
+     vías (`DOCUMENT_ROOT` → `__DIR__`), un cambio de comportamiento menor y
+     deliberado, documentado aquí.
+   - Añadidas cabeceras `@package`/`@copyright`/`@license` a 82 ficheros que
+     no las tenían (21 con docblock de fichero nuevo, 61 añadidas al
+     docblock de clase/interfaz ya existente).
+   Lo que **queda pendiente de verdad, sin resolver**, son las categorías
+   más mecánicas y voluminosas, todas puramente de documentación (ningún
+   hallazgo de lógica/corrección):
+   ```
+   160  moodle.Commenting.MissingDocblock.Function       (funciones sin ningún docblock)
+   137  moodle.Commenting.DocblockDescription.Missing     (docblock sin línea de descripción)
+    82  moodle.Commenting.VariableComment.Missing         (propiedades sin /** @var */)
+    40  moodle.Commenting.MissingDocblock.MissingTestcaseMethodDescription
+     5  moodle.Files.LineLength.TooLong
+     4  moodle.Commenting.MissingDocblock.Constant
+     2  moodle.Commenting.ValidTags.Invalid
+     1  moodle.Commenting.InlineComment.NotCapital
+     1  Generic.CodeAnalysis.UselessOverridingMethod.Found
+   ```
+   No se abordaron por límite de tiempo/turno, no por dificultad — son el
+   mismo tipo de trabajo mecánico que las categorías ya resueltas, y el
+   patrón de arreglo (script + verificación contra `phpcs` real +
+   `simulate_moodlecheck.php`) ya está establecido y podría reutilizarse en
+   el siguiente incremento.
+6. [x] Verificación final: 121 pruebas, 551 aserciones, 0 fallos en el
+   entorno de desarrollo real tras cada bloque de cambios (varios commits
+   incrementales, cada uno verificado antes del siguiente). `push` a
+   `https://github.com/studiolxd/moodle-block_aiassistant` confirmado.
+
+Errores propios de proceso durante este incremento, anotados con honestidad:
+un `git checkout -- $(git diff --name-only)` demasiado amplio revirtió por
+accidente trabajo ya hecho (arreglos de formularios, escenarios Behat, y
+"Example context" de plantillas) en dos ocasiones distintas — la primera vez
+por confundir el alcance de la lista de ficheros modificados, la segunda por
+incluir por error `db/install.php`/`db/upgrade.php` en un revert dirigido a
+otro conjunto de ficheros. Ambas veces se recuperó rehaciendo el trabajo
+desde memoria/commits previos, verificado de nuevo antes de continuar; no se
+perdió trabajo de forma permanente, pero costó tiempo de turno.
+
+Criterio de cierre parcial: el cierre completo de `phpcs` en cero queda
+como trabajo futuro explícito, con el patrón de solución ya probado.
+
+Archivos principales: `classes/form/connection_form.php`,
+`classes/form/assistant_form.php`, `classes/form/knowledge_upload_form.php`,
+`tests/behat/*.feature`, `templates/*.mustache` (9 ficheros), ~110 ficheros
+PHP con docblocks corregidos (ver `git log` de este rango de commits para
+el listado completo), `db/install.php`, `db/upgrade.php`, y los 11 scripts
+de entrada raíz (`general.php`, `assistant.php`, `assistants.php`,
+`assistant_config.php`, `chat.php`, `connection.php`, `connections.php`,
+`knowledge.php`, `models.php`, `placement_config.php`, `stream.php`).
 
 ### 36.5 Regla de mantenimiento del plan
 
