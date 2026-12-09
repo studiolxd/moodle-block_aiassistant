@@ -59,7 +59,7 @@ final class block_aiassistant_test extends advanced_testcase {
         $configdata = $DB->get_field('block_instances', 'configdata', [
             'id' => $block->instance->id,
         ], MUST_EXIST);
-        $config = unserialize(base64_decode($configdata));
+        $config = unserialize_object(base64_decode($configdata));
 
         $this->assertSame($assistantid, (int) $placement->assistantid);
         $this->assertEquals((object) [
@@ -96,7 +96,7 @@ final class block_aiassistant_test extends advanced_testcase {
         $configdata = $DB->get_field('block_instances', 'configdata', [
             'id' => $block->instance->id,
         ], MUST_EXIST);
-        $block->config = unserialize(base64_decode($configdata));
+        $block->config = unserialize_object(base64_decode($configdata));
 
         $this->assertSame('inherit', $block->config->presentation);
         $content = $block->get_content()->text;
@@ -156,7 +156,7 @@ final class block_aiassistant_test extends advanced_testcase {
         $configdata = $DB->get_field('block_instances', 'configdata', [
             'id' => $block->instance->id,
         ], MUST_EXIST);
-        $block->config = unserialize(base64_decode($configdata));
+        $block->config = unserialize_object(base64_decode($configdata));
 
         $this->assertSame('modal', $block->config->presentation);
         $content = $block->get_content()->text;

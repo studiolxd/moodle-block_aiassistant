@@ -1,6 +1,6 @@
 # AI Assistant block for Moodle
 
-`block_aiassistant` is a provider-neutral AI assistant block for Moodle 4.5–5.2.
+`block_aiassistant` is a provider-neutral AI assistant block for Moodle 5.1–5.3.
 The initial architecture targets OpenAI, Anthropic, and Google Gemini as equal chat
 providers, with portable RAG and optional provider-native knowledge engines.
 
@@ -147,7 +147,7 @@ documented in `planificacion-block-aiassistant-moodle.md`.
   `moodlehq/moodle-plugin-ci` pipeline (PHP lint, PHPCPD, PHPMD, Moodle code
   checker, PHPDoc checker, plugin structure validation, upgrade savepoint
   checks, Mustache lint, Grunt, PHPUnit, and Behat) across a matrix covering
-  Moodle 4.5, 5.0, 5.1, and 5.2 on PHP 8.3/8.4 and both PostgreSQL and MariaDB.
+  Moodle 5.1, 5.2 and 5.3 on PHP 8.2–8.4 and both PostgreSQL and MariaDB.
   Vendored third-party code declared in `thirdpartylibs.xml` is excluded from
   the linting and coding-style checks.
 - Behat acceptance scenarios (`tests/behat/`): adding the block and creating
@@ -163,7 +163,8 @@ documented in `planificacion-block-aiassistant-moodle.md`.
 
 ## Requirements
 
-- Moodle 4.5 or later, up to Moodle 5.2 in the initial support target.
+- Moodle 5.1 to 5.3 (`$plugin->supported = [501, 503]`). Moodle 4.5 is not supported: the block's
+  interface relies on Bootstrap 5 (modal and offcanvas toggles), which Moodle ships from 5.0.
 - PHP and database versions supported by the corresponding Moodle release.
 
 ## Continuous integration

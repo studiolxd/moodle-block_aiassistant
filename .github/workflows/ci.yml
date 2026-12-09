@@ -1,67 +1,71 @@
+# Moodle Plugin CI — block_aiassistant (Studio LXD)
+# Basada en la plantilla oficial de moodle-plugin-ci 4 (gha.dist.yml).
+#
+# Versiones soportadas: Moodle 5.1 a Moodle 5.3 LTS (version.php: supported = [501, 503]).
+# La matriz prueba la mínima y la máxima con el PHP más bajo y el más alto que admiten, y las intermedias
+# con soporte. Con cada nueva versión de Moodle, revisar la matriz y version.php.
 name: Moodle Plugin CI
 
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+on: [push, pull_request]
+
+permissions:
+  contents: read
 
 jobs:
   test:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
-    # Paths excluded from linting/coding-style/copy-paste/mess-detector checks:
-    # vendored third-party code declared in thirdpartylibs.xml is not our code.
+    # Código de terceros declarado en thirdpartylibs.xml: fuera de phpcs, phpmd y demás comprobaciones de estilo.
     env:
       IGNORE_PATHS: thirdpartylibs
 
     services:
       postgres:
-        image: postgres:13
+        image: ${{ matrix.database == 'pgsql' && 'postgres:17' || '' }}
         env:
           POSTGRES_USER: 'postgres'
           POSTGRES_HOST_AUTH_METHOD: 'trust'
         ports:
           - 5432:5432
-        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 3
+
       mariadb:
-        image: mariadb:10.11
+        image: ${{ matrix.database == 'mariadb' && 'mariadb:11.4' || '' }}
         env:
-          MYSQL_USER: 'root'
-          MYSQL_ALLOW_EMPTY_PASSWORD: "true"
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
+          MYSQL_CHARACTER_SET_SERVER: "utf8mb4"
+          MYSQL_COLLATION_SERVER: "utf8mb4_unicode_ci"
         ports:
           - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval 10s --health-timeout 5s --health-retries 3
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval 10s --health-timeout 5s --health-retries 3
 
     strategy:
       fail-fast: false
       matrix:
         include:
-          - php: '8.3'
-            moodle-branch: 'MOODLE_405_STABLE'
-            database: 'pgsql'
-          - php: '8.3'
-            moodle-branch: 'MOODLE_500_STABLE'
-            database: 'mariadb'
-          - php: '8.4'
-            moodle-branch: 'MOODLE_501_STABLE'
-            database: 'pgsql'
-          - php: '8.4'
-            moodle-branch: 'MOODLE_502_STABLE'
-            database: 'mariadb'
+          # Moodle 5.1.
+          - {php: '8.2', moodle-branch: 'MOODLE_501_STABLE', database: pgsql}
+          - {php: '8.4', moodle-branch: 'MOODLE_501_STABLE', database: mariadb}
+          # Moodle 5.2.
+          - {php: '8.3', moodle-branch: 'MOODLE_502_STABLE', database: mariadb}
+          # Moodle 5.3 LTS.
+          - {php: '8.3', moodle-branch: 'MOODLE_503_STABLE', database: pgsql}
+          - {php: '8.4', moodle-branch: 'MOODLE_503_STABLE', database: mariadb}
 
     steps:
-      - name: Check out plugin repository
-        uses: actions/checkout@v4
+      - name: Check out repository code
+        uses: actions/checkout@v6
         with:
           path: plugin
+          persist-credentials: false
 
-      - name: Setup PHP
+      - name: Setup PHP ${{ matrix.php }}
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: pgsql, zip, gd, xmlrpc, soap, intl, mbstring
-          ini-values: max_input_vars=5000
+          extensions: ${{ matrix.extensions }}
+          ini-values: max_input_vars=5000, opcache.enable_cli=1
+          # Sin cobertura: "none". Si se necesita, usar "pcov" o "xdebug".
           coverage: none
 
       - name: Initialise moodle-plugin-ci
@@ -72,48 +76,67 @@ jobs:
           sudo locale-gen en_AU.UTF-8
           echo "NVM_DIR=$HOME/.nvm" >> $GITHUB_ENV
 
-      - name: Install Moodle and the plugin
+      # block_aiassistant no depende de otros plugins: no hace falta `moodle-plugin-ci add-plugin`.
+
+      - name: Install moodle-plugin-ci
         run: moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1
         env:
           DB: ${{ matrix.database }}
           MOODLE_BRANCH: ${{ matrix.moodle-branch }}
 
-      - name: PHP lint
+      - name: PHP Lint
+        if: ${{ !cancelled() }}
         run: moodle-plugin-ci phplint
 
-      - name: PHP copy/paste detector
-        continue-on-error: true
-        run: moodle-plugin-ci phpcpd
-
-      - name: PHP mess detector
-        continue-on-error: true
+      - name: PHP Mess Detector
+        continue-on-error: true # Muestra los avisos pero no falla el job (único paso tolerante).
+        if: ${{ !cancelled() }}
         run: moodle-plugin-ci phpmd
 
-      - name: Moodle code checker
+      - name: Moodle Code Checker
+        if: ${{ !cancelled() }}
         run: moodle-plugin-ci phpcs --max-warnings 0
 
-      - name: Moodle PHPDoc checker
-        run: moodle-plugin-ci phpdoc
+      - name: Moodle PHPDoc Checker
+        if: ${{ !cancelled() }}
+        run: moodle-plugin-ci phpdoc --max-warnings 0
 
-      - name: Validate plugin structure
+      - name: Validating
+        if: ${{ !cancelled() }}
         run: moodle-plugin-ci validate
 
       - name: Check upgrade savepoints
+        if: ${{ !cancelled() }}
         run: moodle-plugin-ci savepoints
 
-      - name: Mustache lint
+      - name: Mustache Lint
+        if: ${{ !cancelled() }}
         run: moodle-plugin-ci mustache
 
-      - name: Grunt tasks
+      # amd/build se compila con la cadena de Grunt de Moodle 5.3; en otras versiones Babel genera otro código y
+      # el paso daría un falso error de «build desactualizado». Se comprueba solo en 5.3.
+      - name: Grunt
+        if: ${{ !cancelled() && matrix.moodle-branch == 'MOODLE_503_STABLE' }}
         run: moodle-plugin-ci grunt --max-lint-warnings 0
 
       - name: PHPUnit tests
+        if: ${{ !cancelled() }}
         run: moodle-plugin-ci phpunit --fail-on-warning
 
       - name: Behat features
         id: behat
-        run: moodle-plugin-ci behat --profile chrome
+        if: ${{ !cancelled() }}
+        run: moodle-plugin-ci behat --profile chrome --scss-deprecations
 
-      - name: Mark cancelled jobs as failed
+      - name: Upload Behat Faildump
+        if: ${{ failure() && steps.behat.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: Behat Faildump (${{ join(matrix.*, ', ') }})
+          path: ${{ github.workspace }}/moodledata/behat_dump
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Mark cancelled jobs as failed.
         if: ${{ cancelled() }}
         run: exit 1

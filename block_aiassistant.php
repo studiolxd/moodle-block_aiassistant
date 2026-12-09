@@ -135,7 +135,7 @@ class block_aiassistant extends block_base {
         }
         $placementid = $repository->save((int) $this->instance->id, (int) $source->assistantid);
         $sourceconfigdata = $DB->get_field('block_instances', 'configdata', ['id' => (int) $fromid]);
-        $sourceconfig = $sourceconfigdata ? unserialize(base64_decode($sourceconfigdata)) : null;
+        $sourceconfig = $sourceconfigdata ? unserialize_object(base64_decode($sourceconfigdata)) : null;
         $presentation = in_array(($sourceconfig->presentation ?? ''), self::STORABLE_PRESENTATIONS, true)
             ? $sourceconfig->presentation
             : 'inherit';
