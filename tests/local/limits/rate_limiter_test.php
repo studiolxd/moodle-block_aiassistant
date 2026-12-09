@@ -25,12 +25,14 @@ use context_block;
 use context_course;
 use moodle_exception;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\limits\rate_limiter::class)]
 /**
  * Rate, daily quota, and concurrency limit enforcement tests.
  *
  * @package    block_aiassistant
  * @copyright  2026 StudioLXD
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \block_aiassistant\local\limits\rate_limiter
  */
 final class rate_limiter_test extends advanced_testcase {
     /**

@@ -22,12 +22,16 @@ use advanced_testcase;
 use context_course;
 use context_system;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\configuration\repository::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\configuration\resolver::class)]
 /**
  * Inherited configuration repository tests.
  *
  * @package    block_aiassistant
  * @copyright  2026 StudioLXD
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \block_aiassistant\local\configuration\repository
+ * @covers \block_aiassistant\local\configuration\resolver
  */
 final class repository_test extends advanced_testcase {
     /**

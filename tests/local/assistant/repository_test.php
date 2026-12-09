@@ -24,12 +24,14 @@ use context_coursecat;
 use context_module;
 use context_system;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\assistant\repository::class)]
 /**
  * Assistant repository tests.
  *
  * @package    block_aiassistant
  * @copyright  2026 StudioLXD
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \block_aiassistant\local\assistant\repository
  */
 final class repository_test extends advanced_testcase {
     /**

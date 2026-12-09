@@ -23,12 +23,18 @@ use core\http_client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\provider\openai_embedding_adapter::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\provider\gemini_embedding_adapter::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\provider\voyage_embedding_adapter::class)]
 /**
  * Contract fixtures for provider-neutral embedding adapters.
  *
  * @package    block_aiassistant
  * @copyright  2026 StudioLXD
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \block_aiassistant\local\provider\openai_embedding_adapter
+ * @covers \block_aiassistant\local\provider\gemini_embedding_adapter
+ * @covers \block_aiassistant\local\provider\voyage_embedding_adapter
  */
 final class embedding_adapters_test extends advanced_testcase {
     public function test_openai_embeddings_are_normalised_and_reordered(): void {

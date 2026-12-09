@@ -22,12 +22,16 @@ use advanced_testcase;
 use block_aiassistant\local\chat\response_event;
 use context_course;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\conversation\repository::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\conversation\run_repository::class)]
 /**
  * Conversation, message, run, and usage persistence tests.
  *
  * @package    block_aiassistant
  * @copyright  2026 StudioLXD
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \block_aiassistant\local\conversation\repository
+ * @covers \block_aiassistant\local\conversation\run_repository
  */
 final class repositories_test extends advanced_testcase {
     /**

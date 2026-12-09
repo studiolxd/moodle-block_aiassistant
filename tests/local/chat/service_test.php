@@ -45,8 +45,10 @@ require_once(__DIR__ . '/test_tool_calling_provider_fixture.php');
 require_once(__DIR__ . '/test_knowledge_tool_provider_fixture.php');
 require_once(__DIR__ . '/test_embedding_provider_fixture.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\chat\service::class)]
 /**
  * Application chat service tests with an in-memory provider boundary.
+ * @covers \block_aiassistant\local\chat\service
  */
 final class service_test extends advanced_testcase {
     /**

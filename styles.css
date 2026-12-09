@@ -3,11 +3,14 @@
     z-index: var(--block-aiassistant-floating-zindex, 1060);
 }
 
+/* Valid CSS that Moodle's stylelint (csstree) does not parse: min() and a dvh fallback for browsers without it. */
+/* stylelint-disable csstree/validator, declaration-block-no-duplicate-properties */
 .block-aiassistant-floating-panel {
     width: min(28rem, calc(100vw - 2rem));
     max-height: min(40rem, calc(100vh - 12rem));
     max-height: min(40rem, calc(100dvh - 12rem));
 }
+/* stylelint-enable csstree/validator, declaration-block-no-duplicate-properties */
 
 .block-aiassistant-placement [data-region="messages"] {
     max-height: 28rem;

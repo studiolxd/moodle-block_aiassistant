@@ -30,8 +30,14 @@ use core\http_client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\provider\openai_chat_adapter::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\provider\anthropic_chat_adapter::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\provider\gemini_chat_adapter::class)]
 /**
  * Contract fixtures for provider-neutral generation adapters.
+ * @covers \block_aiassistant\local\provider\openai_chat_adapter
+ * @covers \block_aiassistant\local\provider\anthropic_chat_adapter
+ * @covers \block_aiassistant\local\provider\gemini_chat_adapter
  */
 final class chat_adapters_test extends advanced_testcase {
     public function test_openai_responses_are_normalised(): void {

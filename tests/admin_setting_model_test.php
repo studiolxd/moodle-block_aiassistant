@@ -25,12 +25,14 @@ defined('MOODLE_INTERNAL') || die();
 $CFG = $GLOBALS['CFG'];
 require_once($CFG->libdir . '/adminlib.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\admin_setting_model::class)]
 /**
  * Global model selector rendering tests.
  *
  * @package    block_aiassistant
  * @copyright  2026 StudioLXD
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \block_aiassistant\admin_setting_model
  */
 final class admin_setting_model_test extends advanced_testcase {
     public function test_catalogue_and_manual_controls_are_rendered(): void {

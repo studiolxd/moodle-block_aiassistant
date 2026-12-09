@@ -21,12 +21,14 @@ namespace block_aiassistant\form;
 use advanced_testcase;
 use context_system;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\form\chat_binding_form::class)]
 /**
  * Render checks for the provider-neutral configuration form.
  *
  * @package    block_aiassistant
  * @copyright  2026 StudioLXD
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \block_aiassistant\form\chat_binding_form
  */
 final class chat_binding_form_test extends advanced_testcase {
     /**

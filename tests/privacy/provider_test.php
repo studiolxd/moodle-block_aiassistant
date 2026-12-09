@@ -29,12 +29,14 @@ use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 use core_privacy\tests\provider_testcase;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\privacy\provider::class)]
 /**
  * Privacy API export and erasure tests.
  *
  * @package    block_aiassistant
  * @copyright  2026 StudioLXD
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \block_aiassistant\privacy\provider
  */
 final class provider_test extends provider_testcase {
     /**

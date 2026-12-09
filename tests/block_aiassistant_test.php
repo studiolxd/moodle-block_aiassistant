@@ -22,12 +22,20 @@ use advanced_testcase;
 use context_course;
 use moodle_page;
 
+defined('MOODLE_INTERNAL') || die();
+
+global $CFG;
+require_once($CFG->dirroot . '/blocks/moodleblock.class.php');
+require_once($CFG->dirroot . '/blocks/aiassistant/block_aiassistant.php');
+
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant::class)]
 /**
  * Block lifecycle integration tests.
  *
  * @package    block_aiassistant
  * @copyright  2026 StudioLXD
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \block_aiassistant
  */
 final class block_aiassistant_test extends advanced_testcase {
     /**

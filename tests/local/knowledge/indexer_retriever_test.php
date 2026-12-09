@@ -38,8 +38,12 @@ defined('MOODLE_INTERNAL') || die();
 require_once(__DIR__ . '/fake_embedding_provider_fixture.php');
 require_once(__DIR__ . '/fake_vector_store_fixture.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\knowledge\indexer::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\knowledge\retriever::class)]
 /**
  * End-to-end tests for the portable RAG pipeline: upload, index, and retrieve.
+ * @covers \block_aiassistant\local\knowledge\indexer
+ * @covers \block_aiassistant\local\knowledge\retriever
  */
 final class indexer_retriever_test extends advanced_testcase {
     /**

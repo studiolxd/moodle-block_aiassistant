@@ -25,12 +25,14 @@ use block_aiassistant\local\provider\model_descriptor;
 use block_aiassistant\local\provider\provider_manager;
 use stdClass;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\connection\checker::class)]
 /**
  * Connection check orchestration tests.
  *
  * @package    block_aiassistant
  * @copyright  2026 StudioLXD
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \block_aiassistant\local\connection\checker
  */
 final class checker_test extends advanced_testcase {
     public function test_disabled_connection_remains_disabled_without_remote_check(): void {

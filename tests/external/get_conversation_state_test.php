@@ -24,12 +24,14 @@ use block_aiassistant\local\conversation\repository as conversation_repository;
 use block_aiassistant\local\conversation\run_repository;
 use context_course;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\external\get_conversation_state::class)]
 /**
  * Conversation state external API tests.
  *
  * @package    block_aiassistant
  * @copyright  2026 StudioLXD
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \block_aiassistant\external\get_conversation_state
  */
 final class get_conversation_state_test extends advanced_testcase {
     /**

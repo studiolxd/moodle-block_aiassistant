@@ -23,12 +23,14 @@ use context_block;
 use context_course;
 use context_system;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\tools\registry::class)]
 /**
  * Built-in read tool tests against a real course, run, and grade fixture.
  *
  * @package    block_aiassistant
  * @copyright  2026 StudioLXD
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \block_aiassistant\local\tools\registry
  */
 final class registry_test extends advanced_testcase {
     /**

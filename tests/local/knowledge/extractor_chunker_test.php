@@ -21,12 +21,16 @@ namespace block_aiassistant\local\knowledge;
 use advanced_testcase;
 use context_user;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\knowledge\extractor::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\knowledge\chunker::class)]
 /**
  * Text extraction and chunking tests.
  *
  * @package    block_aiassistant
  * @copyright  2026 StudioLXD
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \block_aiassistant\local\knowledge\extractor
+ * @covers \block_aiassistant\local\knowledge\chunker
  */
 final class extractor_chunker_test extends advanced_testcase {
     /**

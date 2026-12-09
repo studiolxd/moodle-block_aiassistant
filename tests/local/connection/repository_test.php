@@ -20,12 +20,14 @@ namespace block_aiassistant\local\connection;
 
 use advanced_testcase;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\block_aiassistant\local\connection\repository::class)]
 /**
  * Connection repository tests.
  *
  * @package    block_aiassistant
  * @copyright  2026 StudioLXD
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers \block_aiassistant\local\connection\repository
  */
 final class repository_test extends advanced_testcase {
     /**
