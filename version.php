@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'block_aiassistant';
-$plugin->version = 2026121100;
+$plugin->version = 2026121101;
 $plugin->requires = 2025100600; // Moodle 5.1.
 $plugin->supported = [501, 503]; // Moodle 5.1 to Moodle 5.3.
 $plugin->maturity = MATURITY_ALPHA;

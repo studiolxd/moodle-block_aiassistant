@@ -20,3 +20,8 @@
     min-height: 16rem;
     max-height: 55vh;
 }
+
+/* Let the conversation list shrink in narrow blocks, so a long title does not push the New button out. */
+[data-region="conversation-navigation"] [data-region="conversation"] {
+    min-width: 0;
+}
