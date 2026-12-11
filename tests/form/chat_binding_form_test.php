@@ -124,6 +124,41 @@ final class chat_binding_form_test extends advanced_testcase {
     }
 
     /**
+     * Submitted tool names keep their underscores and reach the form data.
+     */
+    public function test_submitted_tools_are_kept(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $customdata = [
+            'assistantid' => 1,
+            'returncontextid' => context_system::instance()->id,
+            'assistantname' => 'Test assistant',
+            'connections' => [1 => 'OpenAI'],
+            'catalogues' => [],
+            'defaultvalues' => [],
+        ];
+        chat_binding_form::mock_submit([
+            'assistantid' => 1,
+            'chatmode' => 'inherit',
+            'instructionsmode' => 'inherit',
+            'maxoutputtokensmode' => 'inherit',
+            'welcomemessagemode' => 'inherit',
+            'conversationstartersmode' => 'inherit',
+            'websearchmode' => 'inherit',
+            'autocontextmode' => 'inherit',
+            'knowledgemode' => 'inherit',
+            'toolsmode' => 'value',
+            'tools' => ['course_info', 'course_grades'],
+        ]);
+        $form = new chat_binding_form(null, $customdata);
+        $data = $form->get_data();
+
+        $this->assertNotNull($data);
+        $this->assertSame(['course_info', 'course_grades'], array_values($data->tools));
+    }
+
+    /**
      * Discovered provider models are offered without removing the manual escape hatch.
      */
     public function test_discovered_models_are_rendered_as_choices(): void {

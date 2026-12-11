@@ -248,7 +248,9 @@ final class chat_binding_form extends moodleform {
             $toolchoices,
             ['multiple' => true]
         );
-        $mform->setType('tools', PARAM_ALPHA);
+        // Tool names contain underscores (course_info): PARAM_ALPHA would strip them
+        // and the select would then drop every value as unknown.
+        $mform->setType('tools', PARAM_ALPHANUMEXT);
         $mform->addHelpButton('tools', 'configuration:tools', 'block_aiassistant');
         $mform->hideIf('tools', 'toolsmode', 'eq', 'inherit');
         $mform->hideIf('tools', 'toolsmode', 'eq', 'disabled');
