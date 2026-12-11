@@ -38,6 +38,9 @@ use GuzzleHttp\Psr7\Response;
  * @covers \block_aiassistant\local\provider\openai_chat_adapter
  * @covers \block_aiassistant\local\provider\anthropic_chat_adapter
  * @covers \block_aiassistant\local\provider\gemini_chat_adapter
+ * @package    block_aiassistant
+ * @copyright  2026 StudioLXD
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class chat_adapters_test extends advanced_testcase {
     public function test_openai_responses_are_normalised(): void {
