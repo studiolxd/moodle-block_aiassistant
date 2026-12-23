@@ -24,10 +24,7 @@
 
 declare(strict_types=1);
 
-// Prefer the web root so development symlinks resolve correctly.
-require_once(!empty($_SERVER['DOCUMENT_ROOT'])
-    ? rtrim($_SERVER['DOCUMENT_ROOT'], '/') . '/config.php'
-    : __DIR__ . '/../../config.php');
+require(__DIR__ . '/../../config.php');
 
 $publicid = required_param('placement', PARAM_ALPHANUMEXT);
 $placement = (new \block_aiassistant\local\placement\repository())

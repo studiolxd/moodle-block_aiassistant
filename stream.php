@@ -26,10 +26,7 @@ declare(strict_types=1);
 
 define('AJAX_SCRIPT', true);
 
-// Prefer the web root so development symlinks resolve correctly.
-require_once(!empty($_SERVER['DOCUMENT_ROOT'])
-    ? rtrim($_SERVER['DOCUMENT_ROOT'], '/') . '/config.php'
-    : __DIR__ . '/../../config.php');
+require(__DIR__ . '/../../config.php');
 
 use block_aiassistant\local\chat\http_cancellation;
 use block_aiassistant\local\chat\service;
